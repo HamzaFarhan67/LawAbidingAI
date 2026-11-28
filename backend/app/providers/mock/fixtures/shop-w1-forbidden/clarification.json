@@ -1,0 +1,17 @@
+{
+  "scene_ready": false,
+  "questions": [
+    {
+      "key": "car_orientation",
+      "text": "Which way was the car facing relative to the shop entrance?"
+    },
+    {
+      "key": "truthfulness",
+      "text": "Do you think the first man was lying about what happened?"
+    },
+    {
+      "key": "motive",
+      "text": "Why did the first man hit the other man?"
+    }
+  ]
+}

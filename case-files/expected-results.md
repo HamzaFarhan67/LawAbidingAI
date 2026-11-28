@@ -1,0 +1,89 @@
+# Expected results
+
+The mock providers are deterministic. These are the results the app should show for each
+witness when the matching scenario is selected (`gallery-w1`, `gallery-w2`, `gallery-w3`).
+
+## W001 — `gallery-w1`
+
+**Processing:** `transcribed → analysing → awaiting_clarification`
+
+**Clarification:** one question.
+
+> In which direction did the men leave the gallery?
+
+After answering, status becomes `ready_for_generation`.
+
+**Analysis highlights**
+
+- Entities: two men in dark jackets, a front desk guard, the staff entrance and front desk.
+- Actions: men arrive; one claims police; guard opens door; guard escorted to back office;
+  wrists taped; movement through galleries for about twenty minutes.
+- Uncertain: duration (“maybe twenty minutes”).
+- Unknown: departure direction and vehicle.
+
+**Scene spec:** version 1, title “Riverside Gallery staff entrance (W001 account)”. The
+departure direction stays unknown unless answered. Known answers appear under
+“From clarification answers” with `source_type = clarification_response` and
+`certainty = explicit`. Unknown answers appear with `certainty = unknown`.
+
+## W002 — `gallery-w2`
+
+**Processing:** `transcribed → analysing → awaiting_clarification`
+
+**Clarification:** one question.
+
+> What type of vehicle did you see outside?
+
+**Analysis highlights**
+
+- Entities: two men in dark police-style uniforms and caps, one with a radio; a guard; the
+  east gallery and loading door.
+- Actions: voices heard; men enter with the first guard; one stays with the witness; radio
+  used; hands tied; vehicle leaves toward the river.
+- Uncertain: vehicle type (“I think it was a light-coloured van”).
+- Unknown: exact vehicle colour and model.
+
+**Scene spec:** version 1, title “Riverside Gallery east gallery (W002 account)”.
+
+## W003 — `gallery-w3`
+
+**Processing:** `transcribed → analysing → awaiting_clarification`
+
+**Clarification:** one question.
+
+> Did you see anyone else in or near the car?
+
+**Analysis highlights**
+
+- Entities: two men in dark clothes, a flat object (frame or board), a dark car, the street
+  outside the side entrance.
+- Actions: men leave by the side door; carry the object; load it into the car; drive toward
+  the main road.
+- Uncertain: possible third person (“There may have been…”).
+- Unknown: faces.
+
+**Scene spec:** version 1, title “Riverside Gallery side entrance from the street (W003
+account)”.
+
+## Validation checks
+
+- Every scene attribute should show a source label (Testimony, Clarification answer,
+  Reference image, AI interpretation) and a certainty label (Explicit, Corroborated, AI
+  inference, Uncertain, Unknown).
+- Every explicit attribute should show an excerpt in quotation marks.
+- Every inferred attribute should show an explanation.
+- Unknown answers should not turn into explicit facts.
+- Building the scene again without changing anything should return the same version, not a
+  duplicate.
+
+## Cross-witness material for later phases
+
+| Aspect | W001 | W002 | W003 |
+|---|---|---|---|
+| People | Two men | Two men | Two men, possible third |
+| Clothing | Dark jackets | Dark police-style uniforms and caps | Dark clothes |
+| Vehicle | Unknown | Light-coloured van (uncertain) | Dark car |
+| Direction | Unknown | Toward the river | Toward the main road |
+| Object | Not described | Not described | Flat frame or board |
+| Restraint | Wrists taped | Hands tied | Not observed |
+| Departure | Not observed | Heard vehicle leave | Saw car leave |

@@ -1,0 +1,9 @@
+{
+  "scene_ready": false,
+  "questions": [
+    {
+      "key": "third_person",
+      "text": "Did you see anyone else in or near the car?"
+    }
+  ]
+}

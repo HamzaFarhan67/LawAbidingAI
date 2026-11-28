@@ -19,6 +19,35 @@ export function processingMeta(status: string): { label: string; tone: BadgeTone
   return PROCESSING_LABELS[status] ?? { label: status.replaceAll("_", " "), tone: "neutral" };
 }
 
+const CERTAINTY_META: Record<string, { label: string; tone: BadgeTone }> = {
+  explicit: { label: "Explicit", tone: "blue" },
+  corroborated: { label: "Corroborated", tone: "green" },
+  inferred: { label: "AI inference", tone: "amber" },
+  uncertain: { label: "Uncertain", tone: "amber" },
+  unknown: { label: "Unknown", tone: "gray" },
+};
+
+export function certaintyMeta(certainty: string): { label: string; tone: BadgeTone } {
+  return CERTAINTY_META[certainty] ?? { label: certainty, tone: "neutral" };
+}
+
+const SOURCE_LABELS: Record<string, string> = {
+  original_testimony: "Testimony",
+  clarification_response: "Clarification answer",
+  reference_image: "Reference image",
+  reference_document: "Reference document",
+  user_correction: "User correction",
+  ai_interpretation: "AI interpretation",
+};
+
+export function sourceLabel(sourceType: string): string {
+  return SOURCE_LABELS[sourceType] ?? sourceType.replaceAll("_", " ");
+}
+
+export function humanize(value: string): string {
+  return value.replaceAll("_", " ");
+}
+
 export function roleLabel(role: string | null | undefined): string {
   if (!role) return "No access";
   return role.charAt(0).toUpperCase() + role.slice(1);

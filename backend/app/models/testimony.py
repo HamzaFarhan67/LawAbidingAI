@@ -47,6 +47,8 @@ class Testimony(Base, TimestampMixin):
     processing_status: Mapped[str] = mapped_column(
         String(32), default=ProcessingStatus.DRAFT.value, nullable=False
     )
+    # Demo/mock fixture selector. Not shown as evidence; used by mock providers only.
+    scenario_key: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     case: Mapped[Case] = relationship(back_populates="testimonies")

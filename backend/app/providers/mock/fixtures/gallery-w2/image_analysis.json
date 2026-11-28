@@ -1,0 +1,25 @@
+{
+  "visible": [
+    {
+      "value": "a stone gallery facade with a central entrance",
+      "source_type": "reference_image",
+      "certainty": "explicit",
+      "excerpt": "Visible in the supplied reference image."
+    },
+    {
+      "value": "a side door beside a loading entrance",
+      "source_type": "reference_image",
+      "certainty": "explicit",
+      "excerpt": "Visible in the supplied reference image."
+    }
+  ],
+  "interpretations": [
+    {
+      "value": "the side entrance opens onto a street that connects to a main road",
+      "source_type": "ai_interpretation",
+      "certainty": "inferred",
+      "explanation": "Estimated from the visible street layout in the reference image."
+    }
+  ],
+  "notes": ["Reference images are context only and are not proof of the incident."]
+}

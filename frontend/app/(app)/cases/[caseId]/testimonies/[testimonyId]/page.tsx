@@ -6,13 +6,16 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import {
   AuthenticatedAudio,
-  AuthenticatedImage,
 } from "@/components/media/AuthenticatedMedia";
+import { AnalysisPanel } from "@/components/testimony/AnalysisPanel";
+import { ClarificationPanel } from "@/components/testimony/ClarificationPanel";
+import { ProcessingActions } from "@/components/testimony/ProcessingActions";
+import { ReferenceImages } from "@/components/testimony/ReferenceImages";
+import { SceneSpecPanel } from "@/components/testimony/SceneSpecPanel";
 import {
   Badge,
   Button,
   Card,
-  EmptyState,
   ErrorNote,
   Field,
   Notice,
@@ -23,11 +26,23 @@ import { ApiError, apiFetch } from "@/lib/api";
 import { formatBytes, formatDateTime, processingMeta } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import type {
+  AnalysisResult,
   CaseSummary,
+  ClarificationState,
   MediaAsset,
+  SceneSpecificationRecord,
   Testimony,
   TranscriptVersion,
 } from "@/types/api";
+
+async function optional<T>(promise: Promise<T>): Promise<T | null> {
+  try {
+    return await promise;
+  } catch (caught) {
+    if (caught instanceof ApiError && caught.status === 404) return null;
+    throw caught;
+  }
+}
 
 export default function TestimonyPage() {
   const params = useParams<{ caseId: string; testimonyId: string }>();
@@ -37,6 +52,9 @@ export default function TestimonyPage() {
   const [caseItem, setCaseItem] = useState<CaseSummary | null>(null);
   const [testimony, setTestimony] = useState<Testimony | null>(null);
   const [media, setMedia] = useState<MediaAsset[]>([]);
+  const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
+  const [clarification, setClarification] = useState<ClarificationState | null>(null);
+  const [scenes, setScenes] = useState<SceneSpecificationRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [correction, setCorrection] = useState("");
@@ -46,16 +64,36 @@ export default function TestimonyPage() {
 
   const load = useCallback(async () => {
     if (!session) return;
-    const [loadedCase, loadedTestimony, loadedMedia] = await Promise.all([
-      apiFetch<CaseSummary>(`/cases/${caseId}`, { token: session.token }),
-      apiFetch<Testimony>(`/testimonies/${testimonyId}`, { token: session.token }),
-      apiFetch<MediaAsset[]>(`/testimonies/${testimonyId}/media`, {
-        token: session.token,
-      }),
-    ]);
+    const [loadedCase, loadedTestimony, loadedMedia, loadedAnalysis, loadedClarification, loadedScenes] =
+      await Promise.all([
+        apiFetch<CaseSummary>(`/cases/${caseId}`, { token: session.token }),
+        apiFetch<Testimony>(`/testimonies/${testimonyId}`, { token: session.token }),
+        apiFetch<MediaAsset[]>(`/testimonies/${testimonyId}/media`, {
+          token: session.token,
+        }),
+        optional(
+          apiFetch<AnalysisResult>(`/testimonies/${testimonyId}/analysis`, {
+            token: session.token,
+          }),
+        ),
+        optional(
+          apiFetch<ClarificationState>(`/testimonies/${testimonyId}/clarification`, {
+            token: session.token,
+          }),
+        ),
+        optional(
+          apiFetch<SceneSpecificationRecord[]>(
+            `/testimonies/${testimonyId}/scene-specifications`,
+            { token: session.token },
+          ),
+        ),
+      ]);
     setCaseItem(loadedCase);
     setTestimony(loadedTestimony);
     setMedia(loadedMedia);
+    setAnalysisResult(loadedAnalysis);
+    setClarification(loadedClarification);
+    setScenes(loadedScenes ?? []);
   }, [caseId, testimonyId, session]);
 
   useEffect(() => {
@@ -78,6 +116,20 @@ export default function TestimonyPage() {
       active = false;
     };
   }, [load, session]);
+
+  const processingStatus = testimony?.processing_status;
+  useEffect(() => {
+    if (
+      !processingStatus ||
+      !["transcribing", "analysing", "generating"].includes(processingStatus)
+    ) {
+      return;
+    }
+    const timer = setInterval(() => {
+      void load().catch(() => undefined);
+    }, 1500);
+    return () => clearInterval(timer);
+  }, [processingStatus, load]);
 
   async function handleCorrection(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -133,6 +185,8 @@ export default function TestimonyPage() {
   const hasCorrections = versions.length > 1;
   const audioAssets = media.filter((asset) => asset.asset_type === "audio");
   const imageAssets = media.filter((asset) => asset.asset_type === "reference_image");
+  const scene = scenes[0] ?? null;
+  const clarificationPending = clarification?.current_question != null;
 
   return (
     <div className="space-y-6">
@@ -221,6 +275,51 @@ export default function TestimonyPage() {
             ) : null}
           </Card>
 
+          <Card className="p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+                Processing
+              </h2>
+              <Badge tone={status.tone}>{status.label}</Badge>
+            </div>
+            <div className="mt-3">
+              <ProcessingActions
+                testimony={testimony}
+                token={session?.token ?? ""}
+                isOperator={Boolean(isOperator)}
+                hasAnalysis={analysisResult !== null}
+                hasSceneSpec={scene !== null}
+                clarificationPending={clarificationPending}
+                onChanged={load}
+              />
+            </div>
+            {testimony.error_message ? (
+              <div className="mt-3">
+                <ErrorNote>{testimony.error_message}</ErrorNote>
+              </div>
+            ) : null}
+          </Card>
+
+          <ClarificationPanel
+            testimonyId={testimony.id}
+            token={session?.token ?? ""}
+            state={clarification}
+            isOperator={Boolean(isOperator)}
+            onChanged={load}
+          />
+
+          <AnalysisPanel analysis={analysisResult?.analysis ?? null} />
+
+          <SceneSpecPanel
+            testimonyId={testimony.id}
+            token={session?.token ?? ""}
+            isOperator={Boolean(isOperator)}
+            scene={scene}
+            versions={scenes}
+            clarificationPending={clarificationPending}
+            onChanged={load}
+          />
+
           {isOperator ? (
             <Card className="p-5">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
@@ -280,30 +379,13 @@ export default function TestimonyPage() {
             )}
           </Card>
 
-          <Card className="p-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-                Reference images
-              </h2>
-              <span className="text-xs text-slate-400">{imageAssets.length}</span>
-            </div>
-            {imageAssets.length === 0 || !session ? (
-              <p className="mt-2 text-xs leading-5 text-slate-500">
-                No reference images attached yet.
-              </p>
-            ) : (
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                {imageAssets.map((asset) => (
-                  <AuthenticatedImage
-                    key={asset.id}
-                    contentUrl={asset.content_url}
-                    token={session.token}
-                    alt={asset.filename}
-                  />
-                ))}
-              </div>
-            )}
-          </Card>
+          <ReferenceImages
+            testimonyId={testimony.id}
+            token={session?.token ?? ""}
+            images={imageAssets}
+            isOperator={Boolean(isOperator)}
+            onUploaded={load}
+          />
 
           <Card className="p-4">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
@@ -339,13 +421,6 @@ export default function TestimonyPage() {
           </Notice>
         </aside>
       </div>
-
-      {media.length === 0 ? (
-        <EmptyState
-          title="No supporting material"
-          description="Reference images can be attached in Phase 2 alongside scene analysis."
-        />
-      ) : null}
     </div>
   );
 }

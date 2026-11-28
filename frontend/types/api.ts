@@ -53,6 +53,7 @@ export interface Testimony {
   transcript_status: string;
   transcript_version: number;
   processing_status: string;
+  scenario_key?: string | null;
   submitted_at: string;
   created_at: string;
   updated_at: string;
@@ -86,4 +87,136 @@ export interface ApiErrorBody {
     message?: string;
     field?: string | null;
   };
+}
+
+export type SourceType =
+  | "original_testimony"
+  | "clarification_response"
+  | "reference_image"
+  | "reference_document"
+  | "user_correction"
+  | "ai_interpretation";
+
+export type Certainty =
+  | "explicit"
+  | "corroborated"
+  | "inferred"
+  | "uncertain"
+  | "unknown";
+
+export interface SceneAttribute {
+  value: string;
+  source_type: SourceType;
+  certainty: Certainty;
+  excerpt?: string | null;
+  explanation?: string | null;
+}
+
+export interface SceneEntity {
+  kind: string;
+  label: SceneAttribute;
+  attributes: SceneAttribute[];
+}
+
+export interface MissingInformation {
+  key: string;
+  description: string;
+  required_for_scene: boolean;
+}
+
+export interface TestimonyAnalysis {
+  scene_ready: boolean;
+  entities: SceneEntity[];
+  spatial_relationships: SceneAttribute[];
+  actions: SceneAttribute[];
+  temporal_references: SceneAttribute[];
+  witness_viewpoint: SceneAttribute | null;
+  uncertainties: SceneAttribute[];
+  missing_information: MissingInformation[];
+}
+
+export interface ImageAnalysis {
+  visible: SceneAttribute[];
+  interpretations: SceneAttribute[];
+  notes: string[];
+}
+
+export interface ImageAnalysisRead {
+  asset_id: string;
+  usage_role: string;
+  filename: string | null;
+  analysis: ImageAnalysis;
+}
+
+export interface AnalysisResult {
+  id: string;
+  testimony_id: string;
+  scene_ready: boolean;
+  analysis: TestimonyAnalysis;
+  image_analyses: ImageAnalysisRead[];
+  provider_metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface ProcessingJob {
+  id: string;
+  testimony_id: string | null;
+  job_type: string;
+  status: string;
+  attempts: number;
+  max_attempts: number;
+  error_code: string | null;
+  error_message: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface ClarificationAnswer {
+  id: string;
+  question_id: string;
+  answer_text: string;
+  answer_kind: "answered" | "unknown";
+  created_at: string;
+}
+
+export interface ClarificationQuestion {
+  id: string;
+  sequence: number;
+  key: string;
+  text: string;
+  status: "pending" | "answered" | "filtered";
+  answer: ClarificationAnswer | null;
+}
+
+export interface ClarificationState {
+  testimony_id: string;
+  status: string;
+  answered_count: number;
+  total_count: number;
+  current_question: ClarificationQuestion | null;
+  questions: ClarificationQuestion[];
+}
+
+export interface SceneSpecification {
+  title: string;
+  summary: string;
+  setting: SceneAttribute;
+  entities: SceneEntity[];
+  actions: SceneAttribute[];
+  temporal: SceneAttribute[];
+  spatial: SceneAttribute[];
+  uncertainties: SceneAttribute[];
+  clarifications: SceneAttribute[];
+  notes: string[];
+}
+
+export interface SceneSpecificationRecord {
+  id: string;
+  testimony_id: string;
+  version: number;
+  specification: SceneSpecification;
+  source_references: Record<string, unknown>[];
+  provider_metadata: Record<string, unknown>;
+  created_at: string;
 }

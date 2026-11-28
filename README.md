@@ -18,7 +18,7 @@ differ, and what remains unknown.
 |---|---|---|
 | 0 | Repository, toolchain, app scaffolds, health checks | **complete** |
 | 1 | Auth, cases, witnesses, testimony intake, media | **complete** |
-| 2 | Transcription, analysis, clarification, scene spec | planned |
+| 2 | Transcription, analysis, clarification, scene spec | **complete** |
 | 3 | Individual video generation | planned |
 | 4 | Event extraction, single-witness timeline | planned |
 | 5 | Multi-witness correlation and conflicts | planned |
@@ -41,7 +41,8 @@ differ, and what remains unknown.
 backend/       FastAPI application, services, providers, tests
 frontend/      Next.js application
 .kiro/         Steering documents and specifications (required by the hackathon)
-PROJECT_SPEC.md
+docs/          Product specification
+case-files/    Copy-paste demo case, transcripts, audio and reference images
 ```
 
 ## Prerequisites
@@ -114,6 +115,12 @@ The seed applies Alembic migrations, then creates the fictional case
 deletes records. Override the passwords with `DEMO_OPERATOR_PASSWORD` and
 `DEMO_VIEWER_PASSWORD`.
 
+### Manual test case
+
+[`case-files/README.md`](case-files/README.md) contains a second, richer fictional case
+(“Riverside Gallery - After-Hours Theft”) with copy-paste transcripts, synthesized audio,
+reference images, expected clarification questions and a test checklist.
+
 ## Tests
 
 ```powershell
@@ -155,11 +162,18 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
 
 - Operator and viewer sign-in with backend-enforced case permissions
 - Case creation, witness registration with automatic `W001` identifiers
-- Testimony intake by pasted transcript, uploaded audio, or both
+- Testimony intake by pasted transcript, uploaded audio, in-browser recording, or a mix
 - Immutable original transcript plus append-only correction versions
+- Async transcription through a deterministic mock speech provider
+- Reference-image upload with usage roles (environment, evidence, context) and limits
+- Structured testimony and image analysis, validated by Pydantic contracts
+- Scene-focused clarification: one question at a time, forbidden-topic filtering,
+  unknown answers preserved verbatim
+- Versioned scene specifications where every attribute keeps a source type, certainty
+  label, and excerpt or explanation
 - Magic-byte upload validation, size limits, SHA-256 deduplication
 - Local storage with authenticated media streaming (no public file URLs)
-- Case dashboard, witness list, testimony view, audio playback
+- Case dashboard, witness list, testimony view, audio playback, processing panels
 - Idempotent demo seed
 
 ## Demo path
@@ -169,8 +183,12 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
 3. Sign in as the operator and open **Incident A - Shop Forecourt**.
 4. Choose **Start intake** on `W001`, use **Fill W001 sample**, attach an audio file, and submit.
 5. Add a transcript correction and confirm the original remains available.
-6. Sign out and sign in as the viewer: the same case is readable, with no intake or
-   correction controls.
+6. On the testimony page, transcribe (if audio-only), analyse, and build the scene
+   specification. `W001` completes analysis without questions.
+7. Run intake for `W002`: analyse and answer the single scene question (which person pushed
+   the other), then build the scene specification.
+8. Sign out and sign in as the viewer: processing controls are hidden, but analysis,
+   clarifications, and scene specifications are readable.
 
 ## Roadmap
 

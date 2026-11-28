@@ -1,0 +1,104 @@
+{
+  "scene_ready": false,
+  "entities": [
+    {
+      "kind": "vehicle",
+      "label": {
+        "value": "a car",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "A car arrived"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "two men",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "two men were shouting at each other"
+      },
+      "attributes": [
+        {
+          "value": "one of the two men wore a dark jacket",
+          "source_type": "original_testimony",
+          "certainty": "explicit",
+          "excerpt": "the man in the dark jacket"
+        }
+      ]
+    },
+    {
+      "kind": "location",
+      "label": {
+        "value": "the road outside the shop",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "across the road from the shop"
+      },
+      "attributes": []
+    }
+  ],
+  "spatial_relationships": [
+    {
+      "value": "the witness was across the road from the shop",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I was across the road from the shop"
+    }
+  ],
+  "actions": [
+    {
+      "value": "two men shouted at each other",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "two men were shouting at each other"
+    },
+    {
+      "value": "one of the two men pushed the other",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I saw one of them push the other"
+    },
+    {
+      "value": "the man in the dark jacket walked away east",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "the man in the dark jacket walked away east"
+    }
+  ],
+  "temporal_references": [
+    {
+      "value": "the push followed the shouting",
+      "source_type": "ai_interpretation",
+      "certainty": "inferred",
+      "explanation": "The account describes the push after the shouting."
+    }
+  ],
+  "witness_viewpoint": {
+    "value": "across the road from the shop",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I was across the road from the shop"
+  },
+  "uncertainties": [
+    {
+      "value": "which of the two men pushed the other",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    },
+    {
+      "value": "whether the car left",
+      "source_type": "original_testimony",
+      "certainty": "unknown",
+      "excerpt": "I did not see the car leave"
+    }
+  ],
+  "missing_information": [
+    {
+      "key": "pusher_identity",
+      "description": "The account does not establish which of the two men pushed the other.",
+      "required_for_scene": true
+    }
+  ]
+}

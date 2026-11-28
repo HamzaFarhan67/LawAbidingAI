@@ -28,6 +28,7 @@ async def upload_media(
     testimony_id: str,
     file: UploadFile = File(...),
     asset_type: str = Form(...),
+    usage_role: str | None = Form(default=None),
     access: TestimonyAccess = Depends(get_testimony_access),
     db: Session = Depends(get_db),
 ) -> MediaAssetRead:
@@ -41,6 +42,7 @@ async def upload_media(
         declared_mime=file.content_type or "",
         data=data,
         asset_type=asset_type,
+        usage_role=usage_role,
     )
 
 

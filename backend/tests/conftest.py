@@ -124,10 +124,12 @@ def create_testimony(
     token: str,
     witness_id: str,
     transcript: str | None = None,
+    *,
+    scenario_key: str | None = None,
 ) -> dict:
     response = client.post(
         f"/api/witnesses/{witness_id}/testimonies",
-        json={"transcript": transcript},
+        json={"transcript": transcript, "scenario_key": scenario_key},
         headers=auth(token),
     )
     assert response.status_code == 201, response.text

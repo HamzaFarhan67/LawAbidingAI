@@ -1,0 +1,90 @@
+{
+  "title": "Shop forecourt incident (W002 account)",
+  "summary": "From across the road, a car arrives and two men shout at each other. One pushes the other, then the man in the dark jacket walks away east. This is an illustrative specification of one witness account, not a reconstruction.",
+  "setting": {
+    "value": "the road and forecourt outside a shop",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I was across the road from the shop"
+  },
+  "entities": [
+    {
+      "kind": "vehicle",
+      "label": {
+        "value": "a car",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "A car arrived"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "two people",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "two men were shouting at each other"
+      },
+      "attributes": [
+        {
+          "value": "one person wore a dark jacket",
+          "source_type": "original_testimony",
+          "certainty": "explicit",
+          "excerpt": "the man in the dark jacket"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "value": "two people shouted at each other",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "two men were shouting at each other"
+    },
+    {
+      "value": "one person pushed the other",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I saw one of them push the other"
+    },
+    {
+      "value": "the person in the dark jacket walked east",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "the man in the dark jacket walked away east"
+    }
+  ],
+  "temporal": [
+    {
+      "value": "the push followed the shouting",
+      "source_type": "ai_interpretation",
+      "certainty": "inferred",
+      "explanation": "The account describes the push after the shouting."
+    }
+  ],
+  "spatial": [
+    {
+      "value": "the witness watched from across the road",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I was across the road from the shop"
+    }
+  ],
+  "uncertainties": [
+    {
+      "value": "which person pushed the other",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    },
+    {
+      "value": "whether the car left",
+      "source_type": "original_testimony",
+      "certainty": "unknown",
+      "excerpt": "I did not see the car leave"
+    }
+  ],
+  "clarifications": [],
+  "notes": ["Generic, neutral depictions are used where the witness gave no visual detail."]
+}

@@ -1,0 +1,134 @@
+{
+  "title": "Riverside Gallery east gallery (W002 account)",
+  "summary": "From the east gallery, a guard hears voices and sees two men in dark police-style uniforms enter with the first guard. One man stays with him, uses a radio and ties his hands near the loading door. A vehicle is heard leaving toward the river. This is an illustrative specification of one witness account, not a reconstruction.",
+  "setting": {
+    "value": "the east gallery and loading door of a small gallery",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I was checking the east gallery"
+  },
+  "entities": [
+    {
+      "kind": "person",
+      "label": {
+        "value": "two men in dark police-style uniforms and caps",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "They were wearing dark police-style uniforms and caps"
+      },
+      "attributes": [
+        {
+          "value": "one man had a radio",
+          "source_type": "original_testimony",
+          "certainty": "explicit",
+          "excerpt": "The man watching me had a radio"
+        }
+      ]
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "a guard",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I was checking the east gallery"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "object",
+      "label": {
+        "value": "a radio",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "had a radio"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "location",
+      "label": {
+        "value": "the loading door",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "left me near the loading door"
+      },
+      "attributes": []
+    }
+  ],
+  "actions": [
+    {
+      "value": "two men entered with the first guard",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I saw two men come in with one of our guards"
+    },
+    {
+      "value": "one man stayed with the second guard",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "One stayed with me"
+    },
+    {
+      "value": "the man with the radio spoke into it",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "kept speaking into it"
+    },
+    {
+      "value": "the man tied the guard's hands",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "he tied my hands"
+    },
+    {
+      "value": "a vehicle drove away toward the river",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "drive away toward the river"
+    }
+  ],
+  "temporal": [
+    {
+      "value": "the guard heard voices before seeing the men",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "when I heard voices"
+    },
+    {
+      "value": "the guard's hands were tied after a while",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "After a while he tied my hands"
+    }
+  ],
+  "spatial": [
+    {
+      "value": "the guard was in the east gallery",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I was checking the east gallery"
+    },
+    {
+      "value": "the guard was left near the loading door",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "left me near the loading door"
+    }
+  ],
+  "uncertainties": [
+    {
+      "value": "the vehicle type",
+      "source_type": "original_testimony",
+      "certainty": "uncertain",
+      "excerpt": "I think it was a light-coloured van, but I am not sure"
+    },
+    {
+      "value": "the exact time",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    }
+  ],
+  "clarifications": [],
+  "notes": ["The gallery interior beyond the east gallery was not visually described."]
+}

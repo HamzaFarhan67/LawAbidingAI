@@ -1,0 +1,82 @@
+"""LLM provider contract for the separate Phase 2 operations.
+
+Each method is one focused AI operation with its own validated output model. Providers
+may not return raw payloads; services persist only these models.
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+
+from app.schemas.ai import (
+    ClarificationPlan,
+    ImageAnalysis,
+    SceneSpecification,
+    TestimonyAnalysis,
+)
+
+
+@dataclass(frozen=True)
+class AnswerContext:
+    key: str
+    question: str
+    answer: str
+    answer_kind: str
+
+
+@dataclass(frozen=True)
+class TestimonyAnalysisRequest:
+    transcript: str
+    scenario_key: str | None = None
+    witness_identifier: str | None = None
+
+
+@dataclass(frozen=True)
+class ImageAnalysisRequest:
+    image: bytes
+    mime_type: str
+    usage_role: str
+    filename: str = ""
+    scenario_key: str | None = None
+    witness_identifier: str | None = None
+
+
+@dataclass(frozen=True)
+class ClarificationRequest:
+    transcript: str
+    analysis: TestimonyAnalysis
+    scenario_key: str | None = None
+    witness_identifier: str | None = None
+
+
+@dataclass(frozen=True)
+class SceneSpecificationRequest:
+    transcript: str
+    analysis: TestimonyAnalysis
+    answers: list[AnswerContext] = field(default_factory=list)
+    scenario_key: str | None = None
+    witness_identifier: str | None = None
+
+
+class LLMProvider(ABC):
+    name: str = "base"
+    model: str = ""
+
+    @abstractmethod
+    def analyse_testimony(self, request: TestimonyAnalysisRequest) -> TestimonyAnalysis:
+        """Extract structured scene information from one account."""
+
+    @abstractmethod
+    def analyse_image(self, request: ImageAnalysisRequest) -> ImageAnalysis:
+        """Describe only visible image content, separated from interpretation."""
+
+    @abstractmethod
+    def plan_clarification(self, request: ClarificationRequest) -> ClarificationPlan:
+        """Propose the smallest set of scene-focused questions."""
+
+    @abstractmethod
+    def build_scene_specification(
+        self, request: SceneSpecificationRequest
+    ) -> SceneSpecification:
+        """Build a validated, source-attributed scene specification."""

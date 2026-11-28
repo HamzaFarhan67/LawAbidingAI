@@ -65,3 +65,37 @@ class JobType(StrEnum):
     ANALYSE = "analyse"
     GENERATE_VIDEO = "generate_video"
     PROPOSE_UPDATE = "propose_update"
+
+
+class SourceType(StrEnum):
+    ORIGINAL_TESTIMONY = "original_testimony"
+    CLARIFICATION_RESPONSE = "clarification_response"
+    REFERENCE_IMAGE = "reference_image"
+    REFERENCE_DOCUMENT = "reference_document"
+    USER_CORRECTION = "user_correction"
+    AI_INTERPRETATION = "ai_interpretation"
+
+
+class Certainty(StrEnum):
+    EXPLICIT = "explicit"
+    CORROBORATED = "corroborated"
+    INFERRED = "inferred"
+    UNCERTAIN = "uncertain"
+    UNKNOWN = "unknown"
+
+
+class ImageUsageRole(StrEnum):
+    ENVIRONMENT_REFERENCE = "environment_reference"
+    EVIDENCE_REFERENCE = "evidence_reference"
+    CONTEXT_REFERENCE = "context_reference"
+
+
+class QuestionStatus(StrEnum):
+    PENDING = "pending"
+    ANSWERED = "answered"
+    FILTERED = "filtered"
+
+
+class AnswerKind(StrEnum):
+    ANSWERED = "answered"
+    UNKNOWN = "unknown"

@@ -17,12 +17,11 @@ This directory is part of the Kiroween 2026 submission and **must be committed**
 
 ## Source of truth
 
-`PROJECT_SPEC.md` at the repository root is the product source of truth. Every file here
-summarises or operationalises it. If a steering/spec file conflicts with `PROJECT_SPEC.md`,
-`PROJECT_SPEC.md` wins and the file must be corrected.
+`docs/PROJECT_SPEC.md` is the product source of truth. Every file here summarises or
+operationalises it. If a steering/spec file conflicts with `docs/PROJECT_SPEC.md`,
+`docs/PROJECT_SPEC.md` wins and the file must be corrected.
 
 ## Status
 
-Planning baseline created before implementation. No application code exists yet.
-Architecture decisions proposed here are subject to operator approval (see
-`specs/README.md` → "Decisions requiring approval").
+Implementation follows the phase plan in the repository README. Foundation (phase 0),
+intake (phase 1) and analysis (phase 2) are complete.

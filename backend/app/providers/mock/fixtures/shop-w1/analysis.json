@@ -1,0 +1,120 @@
+{
+  "scene_ready": true,
+  "entities": [
+    {
+      "kind": "vehicle",
+      "label": {
+        "value": "a dark car",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "a dark car pulled up near the entrance"
+      },
+      "attributes": [
+        {
+          "value": "stopped near the shop entrance",
+          "source_type": "original_testimony",
+          "certainty": "explicit",
+          "excerpt": "pulled up near the entrance"
+        }
+      ]
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "a man who got out of the car",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "A man got out"
+      },
+      "attributes": [
+        {
+          "value": "exited the dark car",
+          "source_type": "original_testimony",
+          "certainty": "explicit",
+          "excerpt": "A man got out"
+        }
+      ]
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "a second man who was already present",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "another man who was already there"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "location",
+      "label": {
+        "value": "a shop forecourt near the entrance",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "standing outside the shop"
+      },
+      "attributes": []
+    }
+  ],
+  "spatial_relationships": [
+    {
+      "value": "the witness was outside the shop near the entrance",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I was standing outside the shop"
+    },
+    {
+      "value": "the car stopped close to the shop entrance",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "pulled up near the entrance"
+    }
+  ],
+  "actions": [
+    {
+      "value": "the first man argued with the second man",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "started arguing with another man"
+    },
+    {
+      "value": "the first man hit the second man",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "the first man hit him"
+    },
+    {
+      "value": "the first man ran towards the north end of the street",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "ran off towards the north end of the street"
+    }
+  ],
+  "temporal_references": [
+    {
+      "value": "the argument followed the man leaving the car",
+      "source_type": "ai_interpretation",
+      "certainty": "inferred",
+      "explanation": "The account orders the argument after the man got out."
+    },
+    {
+      "value": "the exact time of the incident is not stated",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    }
+  ],
+  "witness_viewpoint": {
+    "value": "standing outside the shop",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I was standing outside the shop"
+  },
+  "uncertainties": [
+    {
+      "value": "the exact time of the incident",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    }
+  ],
+  "missing_information": []
+}

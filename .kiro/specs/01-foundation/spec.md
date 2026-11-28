@@ -2,7 +2,7 @@
 
 ## Context
 
-Nothing exists in the repository except `PROJECT_SPEC.md` and empty `backend/` `frontend/`
+Nothing exists in the repository except `docs/PROJECT_SPEC.md` and empty `backend/` `frontend/`
 directories. This spec establishes the runnable skeleton and the case/witness/testimony
 records the rest of the system depends on.
 

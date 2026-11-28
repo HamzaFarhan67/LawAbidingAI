@@ -1,0 +1,25 @@
+{
+  "visible": [
+    {
+      "value": "a shop front with an entrance",
+      "source_type": "reference_image",
+      "certainty": "explicit",
+      "excerpt": "Visible in the supplied reference image."
+    },
+    {
+      "value": "a paved forecourt in front of the shop",
+      "source_type": "reference_image",
+      "certainty": "explicit",
+      "excerpt": "Visible in the supplied reference image."
+    }
+  ],
+  "interpretations": [
+    {
+      "value": "the forecourt appears wide enough for a car to stop near the entrance",
+      "source_type": "ai_interpretation",
+      "certainty": "inferred",
+      "explanation": "Estimated from the visible spacing in the reference image."
+    }
+  ],
+  "notes": ["The image is used as an environment reference, not as proof of the incident."]
+}

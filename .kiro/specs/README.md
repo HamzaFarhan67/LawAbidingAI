@@ -47,6 +47,6 @@ delay a working end-to-end path.
 
 ## Traceability
 
-`PROJECT_SPEC.md` §19 defines phases 1–8; this index maps them to implementation slices.
-Acceptance criteria in `PROJECT_SPEC.md` §20 are distributed across specs 01–08 and verified
+`docs/PROJECT_SPEC.md` §19 defines phases 1–8; this index maps them to implementation slices.
+Acceptance criteria in `docs/PROJECT_SPEC.md` §20 are distributed across specs 01–08 and verified
 by the smoke script in `steering/testing.md`.

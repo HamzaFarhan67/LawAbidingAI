@@ -78,7 +78,7 @@ attributable decision.
   7. Insert audit rows.
   All inside one transaction.
 - `services/timeline_service.snapshot(case_id)` builds the deterministic snapshot payload.
-- Endpoints per `PROJECT_SPEC.md` §15 plus `GET /api/cases/{id}/updates`.
+- Endpoints per `docs/PROJECT_SPEC.md` §15 plus `GET /api/cases/{id}/updates`.
 - Frontend: `app/(app)/cases/[caseId]/review/page.tsx` (queue),
   `.../review/[updateId]/page.tsx` (summary + details + actions),
   `components/approvals/ApprovalSummary.tsx`, `DiffList.tsx`;

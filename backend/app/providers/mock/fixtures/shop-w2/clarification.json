@@ -1,0 +1,9 @@
+{
+  "scene_ready": false,
+  "questions": [
+    {
+      "key": "pusher_identity",
+      "text": "Which of the two people pushed the other?"
+    }
+  ]
+}

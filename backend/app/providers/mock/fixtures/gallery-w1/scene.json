@@ -1,0 +1,110 @@
+{
+  "title": "Riverside Gallery staff entrance (W001 account)",
+  "summary": "A guard at the front desk is approached by two men in dark jackets. One claims to be with the police. The guard is escorted to the back office and his wrists are taped while the men move through the galleries. This is an illustrative specification of one witness account, not a reconstruction.",
+  "setting": {
+    "value": "the staff entrance and front desk of a small gallery",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I was working the front desk at the Riverside Gallery"
+  },
+  "entities": [
+    {
+      "kind": "person",
+      "label": {
+        "value": "two men in dark jackets",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "Two men came to the staff entrance wearing dark jackets"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "a guard",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I was working the front desk"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "location",
+      "label": {
+        "value": "the back office",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "They walked me to the back office"
+      },
+      "attributes": []
+    }
+  ],
+  "actions": [
+    {
+      "value": "two men arrived at the staff entrance",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "Two men came to the staff entrance"
+    },
+    {
+      "value": "one man said he was with the police",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "One of them said he was with the police"
+    },
+    {
+      "value": "the guard opened the door",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I opened the door"
+    },
+    {
+      "value": "the men escorted the guard to the back office",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "They walked me to the back office"
+    },
+    {
+      "value": "one man tied the guard's wrists with tape",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "One of them tied my wrists with tape"
+    }
+  ],
+  "temporal": [
+    {
+      "value": "the incident began just after closing",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "just after closing"
+    },
+    {
+      "value": "the men were inside for about twenty minutes",
+      "source_type": "original_testimony",
+      "certainty": "uncertain",
+      "excerpt": "maybe twenty minutes"
+    }
+  ],
+  "spatial": [
+    {
+      "value": "the guard was at the front desk near the staff entrance",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I was working the front desk"
+    }
+  ],
+  "uncertainties": [
+    {
+      "value": "the direction the men left",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    },
+    {
+      "value": "the vehicle used",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    }
+  ],
+  "clarifications": [],
+  "notes": ["The gallery interior beyond the entrance was not visually described."]
+}

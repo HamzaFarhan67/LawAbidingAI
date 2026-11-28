@@ -72,10 +72,14 @@ frontend/
   lib/                     # api client, formatting, constants
   types/                   # OpenAPI-derived or hand-written shared types
 .kiro/
-PROJECT_SPEC.md
+docs/PROJECT_SPEC.md       # master specification
+case-files/                # copy-paste demo case material
 README.md
 LICENSE
 ```
+
+The master specification lives at `docs/PROJECT_SPEC.md`; demo case material lives under
+`case-files/`.
 
 ## Commands
 

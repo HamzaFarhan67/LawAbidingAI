@@ -1,0 +1,113 @@
+{
+  "scene_ready": false,
+  "entities": [
+    {
+      "kind": "person",
+      "label": {
+        "value": "two men in dark clothes",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "two men in dark clothes"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "object",
+      "label": {
+        "value": "a flat object, possibly a frame or board",
+        "source_type": "original_testimony",
+        "certainty": "uncertain",
+        "excerpt": "something flat between them, maybe a frame or a board"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "vehicle",
+      "label": {
+        "value": "a dark car",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "the back of a dark car"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "location",
+      "label": {
+        "value": "the side door of the gallery and the street",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "come out of the side door"
+      },
+      "attributes": []
+    }
+  ],
+  "spatial_relationships": [
+    {
+      "value": "the side door opens onto the street where the car was parked",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "come out of the side door"
+    }
+  ],
+  "actions": [
+    {
+      "value": "two men came out of the side door",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "come out of the side door"
+    },
+    {
+      "value": "the men carried a flat object between them",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "They were carrying something flat between them"
+    },
+    {
+      "value": "the men put the object in the back of a dark car",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "They put it in the back of a dark car"
+    },
+    {
+      "value": "the car drove toward the main road",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "drove off quickly towards the main road"
+    }
+  ],
+  "temporal_references": [
+    {
+      "value": "the witness passed the gallery just after nine",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "just after nine"
+    }
+  ],
+  "witness_viewpoint": {
+    "value": "walking past the gallery on the street",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I was walking past the gallery"
+  },
+  "uncertainties": [
+    {
+      "value": "the faces of the two men",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    },
+    {
+      "value": "whether a third person was in the car",
+      "source_type": "original_testimony",
+      "certainty": "uncertain",
+      "excerpt": "There may have been a third person waiting in the car"
+    }
+  ],
+  "missing_information": [
+    {
+      "key": "third_person",
+      "description": "The account is not certain whether anyone else was in or near the car.",
+      "required_for_scene": true
+    }
+  ]
+}

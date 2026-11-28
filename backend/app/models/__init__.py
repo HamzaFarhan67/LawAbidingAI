@@ -1,9 +1,12 @@
 """Import every model so Alembic and metadata creation see the full schema."""
 
+from app.models.analysis import TestimonyAnalysisRecord
 from app.models.audit import AuditLog
 from app.models.case import Case, CaseMembership
+from app.models.clarification import ClarificationAnswer, ClarificationQuestion
 from app.models.job import ProcessingJob
 from app.models.media_asset import MediaAsset
+from app.models.scene import SceneSpecificationRecord
 from app.models.testimony import Testimony, TranscriptVersion
 from app.models.user import User
 from app.models.witness import Witness
@@ -12,9 +15,13 @@ __all__ = [
     "AuditLog",
     "Case",
     "CaseMembership",
+    "ClarificationAnswer",
+    "ClarificationQuestion",
     "MediaAsset",
     "ProcessingJob",
+    "SceneSpecificationRecord",
     "Testimony",
+    "TestimonyAnalysisRecord",
     "TranscriptVersion",
     "User",
     "Witness",

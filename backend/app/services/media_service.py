@@ -4,11 +4,16 @@ import hashlib
 import re
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.enums import AssetSourceType, AssetType, ProcessingStatus
+from app.core.enums import (
+    AssetSourceType,
+    AssetType,
+    ImageUsageRole,
+    ProcessingStatus,
+)
 from app.core.errors import AppError
 from app.core.ids import new_id
 from app.core.permissions import TestimonyAccess
@@ -116,6 +121,7 @@ def upload(
     declared_mime: str,
     data: bytes,
     asset_type: str,
+    usage_role: str | None = None,
 ) -> MediaAssetRead:
     if not access.case_access.is_operator:
         raise AppError(403, "operator_required", "This action requires the case operator role.")
@@ -136,6 +142,20 @@ def upload(
     resolved_type = _validate_asset_type(asset_type, category, mime)
     assert mime is not None  # guaranteed by _validate_asset_type
 
+    resolved_role = ImageUsageRole.ENVIRONMENT_REFERENCE.value
+    if resolved_type == AssetType.REFERENCE_IMAGE.value:
+        if usage_role is not None:
+            try:
+                resolved_role = ImageUsageRole(usage_role).value
+            except ValueError as exc:
+                allowed = ", ".join(role.value for role in ImageUsageRole)
+                raise AppError(
+                    422,
+                    "invalid_usage_role",
+                    f"Image usage role must be one of: {allowed}.",
+                    field="usage_role",
+                ) from exc
+
     digest = hashlib.sha256(data).hexdigest()
     existing = db.scalar(
         select(MediaAsset).where(
@@ -147,10 +167,35 @@ def upload(
     if existing is not None:
         return to_read(existing)
 
+    if resolved_type == AssetType.REFERENCE_IMAGE.value:
+        image_count = db.scalar(
+            select(func.count())
+            .select_from(MediaAsset)
+            .where(
+                MediaAsset.testimony_id == access.testimony.id,
+                MediaAsset.asset_type == AssetType.REFERENCE_IMAGE.value,
+            )
+        )
+        if (image_count or 0) >= settings.max_images_per_testimony:
+            raise AppError(
+                422,
+                "image_limit_reached",
+                f"A testimony can have at most "
+                f"{settings.max_images_per_testimony} reference images.",
+                field="file",
+            )
+
     safe_name = _safe_filename(filename, mime)
     extension = _extension(safe_name, mime)
     key = f"cases/{access.testimony.case_id}/{resolved_type}/{new_id()}{extension}"
     stored = get_storage().save(key, data)
+
+    asset_metadata: dict[str, object] = {
+        "declared_mime_type": declared_mime,
+        "source": "api_upload",
+    }
+    if resolved_type == AssetType.REFERENCE_IMAGE.value:
+        asset_metadata["usage_role"] = resolved_role
 
     asset = MediaAsset(
         case_id=access.testimony.case_id,
@@ -167,7 +212,7 @@ def upload(
         mime_type=mime,
         file_size=stored.size,
         sha256=stored.sha256,
-        asset_metadata={"declared_mime_type": declared_mime, "source": "api_upload"},
+        asset_metadata=asset_metadata,
         uploaded_by=access.case_access.user.id,
     )
     db.add(asset)

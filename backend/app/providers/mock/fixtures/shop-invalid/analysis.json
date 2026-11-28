@@ -1,0 +1,20 @@
+{
+  "scene_ready": true,
+  "entities": [
+    {
+      "kind": "person",
+      "label": {
+        "value": "a man",
+        "certainty": "explicit",
+        "excerpt": "A man got out"
+      },
+      "attributes": []
+    }
+  ],
+  "spatial_relationships": [],
+  "actions": [],
+  "temporal_references": [],
+  "witness_viewpoint": null,
+  "uncertainties": [],
+  "missing_information": []
+}

@@ -61,6 +61,7 @@ def create_testimony(
         processing_status=(
             ProcessingStatus.TRANSCRIBED.value if has_transcript else ProcessingStatus.DRAFT.value
         ),
+        scenario_key=payload.scenario_key,
     )
     db.add(testimony)
     db.flush()

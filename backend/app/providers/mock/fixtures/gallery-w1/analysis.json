@@ -1,0 +1,120 @@
+{
+  "scene_ready": false,
+  "entities": [
+    {
+      "kind": "person",
+      "label": {
+        "value": "two men in dark jackets",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "Two men came to the staff entrance wearing dark jackets"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "a security guard at the front desk",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I was working the front desk"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "location",
+      "label": {
+        "value": "the staff entrance and front desk of a gallery",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "came to the staff entrance"
+      },
+      "attributes": []
+    }
+  ],
+  "spatial_relationships": [
+    {
+      "value": "the guard was working at the front desk near the staff entrance",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I was working the front desk"
+    }
+  ],
+  "actions": [
+    {
+      "value": "two men arrived at the staff entrance",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "Two men came to the staff entrance"
+    },
+    {
+      "value": "one man said he was with the police",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "One of them said he was with the police"
+    },
+    {
+      "value": "the guard opened the door",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I opened the door"
+    },
+    {
+      "value": "the men escorted the guard to the back office",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "They walked me to the back office"
+    },
+    {
+      "value": "one man tied the guard's wrists with tape",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "One of them tied my wrists with tape"
+    },
+    {
+      "value": "the men moved through the galleries for about twenty minutes",
+      "source_type": "original_testimony",
+      "certainty": "uncertain",
+      "excerpt": "maybe twenty minutes"
+    }
+  ],
+  "temporal_references": [
+    {
+      "value": "the incident began just after closing",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "just after closing"
+    },
+    {
+      "value": "the men were inside for about twenty minutes",
+      "source_type": "original_testimony",
+      "certainty": "uncertain",
+      "excerpt": "maybe twenty minutes"
+    }
+  ],
+  "witness_viewpoint": {
+    "value": "at the front desk",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I was working the front desk"
+  },
+  "uncertainties": [
+    {
+      "value": "the direction the men left",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    },
+    {
+      "value": "the vehicle used",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    }
+  ],
+  "missing_information": [
+    {
+      "key": "departure_direction",
+      "description": "The account does not state which direction the men left or what vehicle they used.",
+      "required_for_scene": true
+    }
+  ]
+}

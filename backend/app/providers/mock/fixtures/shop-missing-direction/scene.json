@@ -1,0 +1,80 @@
+{
+  "title": "Shop forecourt incident (direction incomplete)",
+  "summary": "A man leaves a car, argues with a second man, hits him and runs away. The direction of departure is unknown. This is an illustrative specification of one witness account, not a reconstruction.",
+  "setting": {
+    "value": "outside a shop",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I was outside the shop"
+  },
+  "entities": [
+    {
+      "kind": "vehicle",
+      "label": {
+        "value": "a car",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "a man got out of a car"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "a person",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "a man got out of a car"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "a second person",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "argued with another man"
+      },
+      "attributes": []
+    }
+  ],
+  "actions": [
+    {
+      "value": "the first person argued with the second person",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "argued with another man"
+    },
+    {
+      "value": "the first person hit the second person",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "he hit him"
+    },
+    {
+      "value": "the first person ran away",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "ran away"
+    }
+  ],
+  "temporal": [],
+  "spatial": [
+    {
+      "value": "the witness was outside the shop",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I was outside the shop"
+    }
+  ],
+  "uncertainties": [
+    {
+      "value": "the direction of departure",
+      "source_type": "ai_interpretation",
+      "certainty": "unknown"
+    }
+  ],
+  "clarifications": [],
+  "notes": ["The departure direction remains unknown unless the witness supplies it."]
+}

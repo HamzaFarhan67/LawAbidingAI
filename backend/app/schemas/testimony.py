@@ -9,6 +9,7 @@ from app.schemas.common import APIModel
 
 class TestimonyCreate(APIModel):
     transcript: str | None = Field(default=None, max_length=100_000)
+    scenario_key: str | None = Field(default=None, max_length=64)
 
     @field_validator("transcript")
     @classmethod
@@ -17,6 +18,18 @@ class TestimonyCreate(APIModel):
             return None
         cleaned = value.strip()
         return cleaned or None
+
+    @field_validator("scenario_key")
+    @classmethod
+    def _clean_scenario_key(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        if not all(character.isalnum() or character in {"-", "_"} for character in cleaned):
+            raise ValueError("Scenario keys may contain letters, digits, '-' and '_'.")
+        return cleaned
 
 
 class TranscriptCorrectionCreate(APIModel):
@@ -48,6 +61,7 @@ class TestimonyRead(APIModel):
     transcript_status: str
     transcript_version: int
     processing_status: str
+    scenario_key: str | None = None
     submitted_at: datetime
     created_at: datetime
     updated_at: datetime

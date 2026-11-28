@@ -1,0 +1,9 @@
+{
+  "scene_ready": false,
+  "questions": [
+    {
+      "key": "vehicle_type",
+      "text": "What type of vehicle did you see outside?"
+    }
+  ]
+}

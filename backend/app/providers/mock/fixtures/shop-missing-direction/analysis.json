@@ -1,0 +1,84 @@
+{
+  "scene_ready": false,
+  "entities": [
+    {
+      "kind": "vehicle",
+      "label": {
+        "value": "a car",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "a man got out of a car"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "a man who got out of the car",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "a man got out of a car"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "a second man",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "argued with another man"
+      },
+      "attributes": []
+    }
+  ],
+  "spatial_relationships": [
+    {
+      "value": "the witness was outside the shop",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I was outside the shop"
+    }
+  ],
+  "actions": [
+    {
+      "value": "the first man argued with the second man",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "argued with another man"
+    },
+    {
+      "value": "the first man hit the second man",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "he hit him"
+    },
+    {
+      "value": "the first man ran away",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "ran away"
+    }
+  ],
+  "temporal_references": [],
+  "witness_viewpoint": {
+    "value": "outside the shop",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I was outside the shop"
+  },
+  "uncertainties": [
+    {
+      "value": "the direction the first man ran",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    }
+  ],
+  "missing_information": [
+    {
+      "key": "departure_direction",
+      "description": "The account does not state which direction the first man ran.",
+      "required_for_scene": true
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import {
   Badge,
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/primitives";
 import { ApiError, apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { useRecorder } from "@/lib/useRecorder";
 import type { CaseSummary, MediaAsset, Testimony, Witness } from "@/types/api";
 
 const SAMPLE_TRANSCRIPTS: Record<string, string> = {
@@ -25,6 +26,40 @@ const SAMPLE_TRANSCRIPTS: Record<string, string> = {
   W002:
     "I was across the road from the shop. A car arrived and two men were shouting at each other. I saw one of them push the other, and then the man in the dark jacket walked away east. I did not see the car leave.",
 };
+
+function RecordingPreview({ blob }: { blob: Blob }) {
+  const url = useMemo(() => URL.createObjectURL(blob), [blob]);
+  useEffect(() => () => URL.revokeObjectURL(url), [url]);
+  return (
+    <audio controls src={url} className="w-full">
+      Your browser cannot play this recording.
+    </audio>
+  );
+}
+
+const FIXTURE_SCENARIOS = [
+  { value: "auto", label: "Auto (by case title and witness)" },
+  { value: "gallery-w1", label: "Riverside Gallery — W001 front desk guard" },
+  { value: "gallery-w2", label: "Riverside Gallery — W002 east gallery guard" },
+  { value: "gallery-w3", label: "Riverside Gallery — W003 passerby" },
+  { value: "shop-w1", label: "Shop forecourt — W001" },
+  { value: "shop-w2", label: "Shop forecourt — W002" },
+  { value: "shop-missing-direction", label: "Shop — missing direction test" },
+];
+
+function resolveScenario(
+  caseTitle: string,
+  identifier: string | undefined,
+  choice: string,
+): string | null {
+  if (choice !== "auto") return choice;
+  if (!identifier) return null;
+  const gallery = /gallery|riverside/i.test(caseTitle);
+  const mapping: Record<string, string> = gallery
+    ? { W001: "gallery-w1", W002: "gallery-w2", W003: "gallery-w3" }
+    : { W001: "shop-w1", W002: "shop-w2" };
+  return mapping[identifier] ?? null;
+}
 
 export default function IntakePage() {
   const params = useParams<{ caseId: string }>();
@@ -37,10 +72,12 @@ export default function IntakePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [witnessId, setWitnessId] = useState("");
+  const [scenarioChoice, setScenarioChoice] = useState("auto");
   const [transcript, setTranscript] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [created, setCreated] = useState<Testimony | null>(null);
+  const recorder = useRecorder();
 
   const isOperator = caseItem?.role === "operator";
 
@@ -86,13 +123,20 @@ export default function IntakePage() {
     setSubmitting(true);
     setError(null);
 
+    const selected = witnesses.find((item) => item.id === witnessId);
+    const scenarioKey = resolveScenario(
+      caseItem?.title ?? "",
+      selected?.identifier,
+      scenarioChoice,
+    );
+
     try {
       const testimony = await apiFetch<Testimony>(
         `/witnesses/${witnessId}/testimonies`,
         {
           method: "POST",
           token: session.token,
-          body: { transcript: transcript.trim() || null },
+          body: { transcript: transcript.trim() || null, scenario_key: scenarioKey },
         },
       );
       setCreated(testimony);
@@ -225,6 +269,26 @@ export default function IntakePage() {
                 </Field>
 
                 <Field
+                  label="Demo fixture scenario"
+                  htmlFor="scenario"
+                  hint="Mock providers only. Auto selects gallery fixtures when the case title contains “Gallery” or “Riverside”, otherwise the shop demo."
+                >
+                  <select
+                    id="scenario"
+                    className={inputClass}
+                    value={scenarioChoice}
+                    onChange={(event) => setScenarioChoice(event.target.value)}
+                    disabled={!isOperator}
+                  >
+                    {FIXTURE_SCENARIOS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Field
                   label="Transcript"
                   htmlFor="transcript"
                   hint="Optional when audio is attached. Paste a transcript when audio is unavailable or for testing."
@@ -260,6 +324,61 @@ export default function IntakePage() {
                 ) : null}
 
                 <Field
+                  label="Record in the browser"
+                  hint="Recording stays in this tab until you submit. The original audio is stored unchanged."
+                >
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {recorder.recording ? (
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          onClick={recorder.stop}
+                          disabled={!isOperator}
+                        >
+                          Stop recording
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => void recorder.start()}
+                          disabled={!isOperator}
+                        >
+                          Start recording
+                        </Button>
+                      )}
+                      {recorder.blob ? (
+                        <Badge tone="green">
+                          {(recorder.blob.size / 1024).toFixed(0)} KB recorded
+                        </Badge>
+                      ) : null}
+                    </div>
+                    {recorder.error ? <ErrorNote>{recorder.error}</ErrorNote> : null}
+                    {recorder.blob ? <RecordingPreview blob={recorder.blob} /> : null}
+                    {recorder.blob ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            setFile(
+                              new File([recorder.blob as Blob], "recording.webm", {
+                                type: recorder.blob?.type || "audio/webm",
+                              }),
+                            );
+                          }}
+                        >
+                          Use this recording
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={recorder.reset}>
+                          Discard
+                        </Button>
+                      </div>
+                    ) : null}
+                  </div>
+                </Field>
+
+                <Field
                   label="Audio recording"
                   htmlFor="audio"
                   hint="WebM, WAV, MP3, M4A or OGG. The original file is stored unchanged."
@@ -272,6 +391,9 @@ export default function IntakePage() {
                     disabled={!isOperator}
                     onChange={(event) => setFile(event.target.files?.[0] ?? null)}
                   />
+                  {file ? (
+                    <p className="mt-1 text-xs text-slate-500">Attached: {file.name}</p>
+                  ) : null}
                 </Field>
 
                 {error ? <ErrorNote>{error}</ErrorNote> : null}
@@ -300,8 +422,8 @@ export default function IntakePage() {
               <ol className="mt-3 space-y-2 text-xs leading-5 text-slate-600">
                 <li>1. The testimony and original audio are stored.</li>
                 <li>2. A transcript can be corrected without replacing the original.</li>
-                <li>3. Analysis and scene questions arrive in Phase 2.</li>
-                <li>4. Events enter the timeline only after operator approval.</li>
+                <li>3. Analysis extracts scene details and may ask a few neutral questions.</li>
+                <li>4. A scene specification is built; events enter the timeline only after approval.</li>
               </ol>
             </Card>
             <Card className="p-4">

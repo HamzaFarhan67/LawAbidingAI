@@ -1,0 +1,9 @@
+{
+  "scene_ready": false,
+  "questions": [
+    {
+      "key": "departure_direction",
+      "text": "In which direction did the men leave the gallery?"
+    }
+  ]
+}

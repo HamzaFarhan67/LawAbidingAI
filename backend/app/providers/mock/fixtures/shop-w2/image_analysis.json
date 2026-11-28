@@ -1,0 +1,19 @@
+{
+  "visible": [
+    {
+      "value": "a shop front across a road",
+      "source_type": "reference_image",
+      "certainty": "explicit",
+      "excerpt": "Visible in the supplied reference image."
+    }
+  ],
+  "interpretations": [
+    {
+      "value": "the road separates the witness position from the shop",
+      "source_type": "ai_interpretation",
+      "certainty": "inferred",
+      "explanation": "Estimated from the visible road and shop positions."
+    }
+  ],
+  "notes": ["The image is used as an environment reference, not as proof of the incident."]
+}

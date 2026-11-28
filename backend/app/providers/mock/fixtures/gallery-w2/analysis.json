@@ -1,0 +1,134 @@
+{
+  "scene_ready": false,
+  "entities": [
+    {
+      "kind": "person",
+      "label": {
+        "value": "two men in dark police-style uniforms and caps",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "They were wearing dark police-style uniforms and caps"
+      },
+      "attributes": [
+        {
+          "value": "one man carried a radio",
+          "source_type": "original_testimony",
+          "certainty": "explicit",
+          "excerpt": "The man watching me had a radio"
+        }
+      ]
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "a guard in the east gallery",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I was checking the east gallery"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "location",
+      "label": {
+        "value": "the east gallery and loading door",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "left me near the loading door"
+      },
+      "attributes": []
+    }
+  ],
+  "spatial_relationships": [
+    {
+      "value": "the guard was in the east gallery when the men entered",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I was checking the east gallery"
+    },
+    {
+      "value": "the guard was left near the loading door",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "left me near the loading door"
+    }
+  ],
+  "actions": [
+    {
+      "value": "the guard heard voices near the staff entrance",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I heard voices near the staff entrance"
+    },
+    {
+      "value": "two men entered with the first guard",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I saw two men come in with one of our guards"
+    },
+    {
+      "value": "one man stayed with the second guard",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "One stayed with me"
+    },
+    {
+      "value": "the man with the radio spoke into it",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "kept speaking into it"
+    },
+    {
+      "value": "the man tied the second guard's hands",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "he tied my hands"
+    },
+    {
+      "value": "a vehicle drove away toward the river",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "drive away toward the river"
+    }
+  ],
+  "temporal_references": [
+    {
+      "value": "the guard heard voices before seeing the men",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "when I heard voices"
+    },
+    {
+      "value": "the guard's hands were tied after a while",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "After a while he tied my hands"
+    }
+  ],
+  "witness_viewpoint": {
+    "value": "in the east gallery",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I was checking the east gallery"
+  },
+  "uncertainties": [
+    {
+      "value": "the vehicle type",
+      "source_type": "original_testimony",
+      "certainty": "uncertain",
+      "excerpt": "I think it was a light-coloured van, but I am not sure"
+    },
+    {
+      "value": "the exact time",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    }
+  ],
+  "missing_information": [
+    {
+      "key": "vehicle_type",
+      "description": "The account is unsure whether the vehicle was a light-coloured van.",
+      "required_for_scene": true
+    }
+  ]
+}

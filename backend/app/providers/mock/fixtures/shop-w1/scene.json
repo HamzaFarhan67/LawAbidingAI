@@ -1,0 +1,99 @@
+{
+  "title": "Shop forecourt argument (W001 account)",
+  "summary": "A dark car stops near a shop entrance. One man gets out, argues with a second man, hits him and runs north. This is an illustrative specification of one witness account, not a reconstruction.",
+  "setting": {
+    "value": "the forecourt outside a shop",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I was standing outside the shop"
+  },
+  "entities": [
+    {
+      "kind": "vehicle",
+      "label": {
+        "value": "a dark car",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "a dark car pulled up near the entrance"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "a person",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "A man got out"
+      },
+      "attributes": [
+        {
+          "value": "exited the dark car",
+          "source_type": "original_testimony",
+          "certainty": "explicit",
+          "excerpt": "A man got out"
+        }
+      ]
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "a second person",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "another man who was already there"
+      },
+      "attributes": []
+    }
+  ],
+  "actions": [
+    {
+      "value": "the person from the car argued with the second person",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "started arguing with another man"
+    },
+    {
+      "value": "the person from the car hit the second person",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "the first man hit him"
+    },
+    {
+      "value": "the person from the car ran north",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "ran off towards the north end of the street"
+    }
+  ],
+  "temporal": [
+    {
+      "value": "the argument and the strike followed the car stopping",
+      "source_type": "ai_interpretation",
+      "certainty": "inferred",
+      "explanation": "The account describes the actions in that order."
+    }
+  ],
+  "spatial": [
+    {
+      "value": "the car stopped near the shop entrance",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "pulled up near the entrance"
+    }
+  ],
+  "uncertainties": [
+    {
+      "value": "the exact time is unknown",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    },
+    {
+      "value": "clothing and appearance were not described",
+      "source_type": "ai_interpretation",
+      "certainty": "unknown"
+    }
+  ],
+  "clarifications": [],
+  "notes": ["Generic, neutral depictions are used where the witness gave no visual detail."]
+}

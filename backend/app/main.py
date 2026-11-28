@@ -7,7 +7,17 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
-from app.api.routes import auth, cases, health, media, testimonies, witnesses
+from app.api.routes import (
+    auth,
+    cases,
+    clarification,
+    health,
+    media,
+    processing,
+    scene,
+    testimonies,
+    witnesses,
+)
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 
@@ -43,7 +53,16 @@ def create_app() -> FastAPI:
 
     register_exception_handlers(app)
     app.include_router(health.router, prefix=settings.api_prefix)
-    for module in (auth, cases, witnesses, testimonies, media):
+    for module in (
+        auth,
+        cases,
+        witnesses,
+        testimonies,
+        media,
+        processing,
+        clarification,
+        scene,
+    ):
         app.include_router(module.router, prefix=settings.api_prefix)
 
     @app.get("/", include_in_schema=False)
