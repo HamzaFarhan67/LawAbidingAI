@@ -47,7 +47,8 @@ PROJECT_SPEC.md
 ## Prerequisites
 
 - Node.js 20+ (verified with 24.x)
-- Python 3.11+
+- Python 3.11 (pinned by `backend/.python-version`)
+- [uv](https://docs.astral.sh/uv/) 0.10+ (verified with 0.10.6)
 - Git
 - FFmpeg (used by the mock video provider)
 - Optional: Docker for PostgreSQL
@@ -58,11 +59,16 @@ PROJECT_SPEC.md
 
 ```powershell
 cd backend
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+uv sync
+uv run uvicorn app.main:app --reload --port 8000
 ```
+
+`uv sync` creates `backend/.venv`, installs the locked runtime and development dependencies,
+and is the only Python setup step. `uv.lock` is committed; use `uv sync --frozen` in
+deployments or CI.
+
+Add a backend dependency with `uv add <package>` from `backend/`. Upgrade the lock with
+`uv lock --upgrade`. Do not hand-edit `.venv` or add `requirements.txt`.
 
 Health check: <http://localhost:8000/api/health>  
 API docs: <http://localhost:8000/docs>
@@ -93,8 +99,7 @@ DATABASE_URL=postgresql+psycopg://lawabiding:lawabiding@localhost:5432/lawabidin
 
 ```powershell
 cd backend
-.\.venv\Scripts\Activate.ps1
-python -m app.db.seed
+uv run python -m app.db.seed
 ```
 
 ### Demo accounts
@@ -113,7 +118,8 @@ deletes records. Override the passwords with `DEMO_OPERATOR_PASSWORD` and
 
 ```powershell
 cd backend
-pytest
+uv run pytest
+uv run ruff check app tests
 ```
 
 ```powershell

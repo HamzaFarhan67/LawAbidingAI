@@ -7,11 +7,11 @@ installed Kiro version. Do not invent a hook file format.
 
 | Trigger | Action | Command |
 |---|---|---|
-| Python file saved under `backend/app/**` | Lint + format check | `ruff check backend/app && ruff format --check backend/app` |
-| Python service/model changed | Run backend tests | `cd backend; pytest -q` |
-| Pydantic schema changed | Validate schema contracts | `cd backend; pytest tests/test_schemas.py -q` |
+| Python file saved under `backend/app/**` | Lint + format check | `cd backend; uv run ruff check app` |
+| Python service/model changed | Run backend tests | `cd backend; uv run pytest -q` |
+| Pydantic schema changed | Validate schema contracts | `cd backend; uv run pytest tests/test_schemas.py -q` |
 | TypeScript file saved under `frontend/**` | Type-check | `cd frontend; npx tsc --noEmit` |
-| Before commit | Full gate | backend tests + frontend build |
+| Before commit | Full gate | `cd backend; uv run pytest -q` + `cd frontend; npm run build` |
 
 ## Rules
 

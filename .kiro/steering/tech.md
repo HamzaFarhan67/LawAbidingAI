@@ -3,7 +3,8 @@
 ## Local toolchain (verified on this machine)
 
 - Node.js 24.x, npm 11.x
-- Python 3.11.x (use `py -3.11` on Windows)
+- Python 3.11.x
+- uv 0.10.x (backend dependency and environment manager)
 - Git 2.53
 - FFmpeg 8.x (available — used by the mock video provider)
 - Docker 29.x (optional, for PostgreSQL)
@@ -20,6 +21,8 @@
 
 ### Backend
 - Python 3.11, FastAPI, Pydantic v2, SQLAlchemy 2.0 (sync sessions), Alembic.
+- Managed with uv: `pyproject.toml` declares dependencies, `uv.lock` pins them, and
+  `uv sync` is the single setup command.
 - `uvicorn` for serving.
 - Background work via `BackgroundTasks` + a DB-backed `processing_jobs` table.
   No Redis/Celery for the MVP.
@@ -74,22 +77,26 @@ README.md
 LICENSE
 ```
 
-## Commands (target)
+## Commands
 
 ```powershell
-# backend
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r backend\requirements.txt
-uvicorn app.main:app --reload --port 8000   # run from backend/
-pytest                                       # run from backend/
+# backend (from backend/)
+uv sync                                      # create .venv and install the lock
+uv run uvicorn app.main:app --reload --port 8000
+uv run pytest
+uv run ruff check app tests
+uv run alembic upgrade head
 
-# frontend
+# frontend (from frontend/)
 npm install
 npm run dev                                  # http://localhost:3000
 npm run build
 npm run lint
 ```
+
+Python dependencies live in `backend/pyproject.toml` and are locked in `backend/uv.lock`.
+`backend/.python-version` pins Python 3.11. Do not add `requirements.txt` or hand-managed
+virtualenv instructions; `uv sync` is the single setup command.
 
 ## Configuration
 
@@ -132,8 +139,8 @@ hardcode a model name, and do not enable live mode by default.
 
 ## Quality gates before each phase is declared done
 
-1. Backend imports cleanly and app boots.
-2. `pytest` passes.
+1. Backend imports cleanly and app boots via `uv run`.
+2. `uv run pytest` passes.
 3. Frontend `npm run build` passes.
 4. Demo path for the phase works against mock providers.
 5. Docs updated and known limitations recorded.

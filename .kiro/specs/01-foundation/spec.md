@@ -9,7 +9,9 @@ records the rest of the system depends on.
 ## Requirements
 
 - R1. Repository is a git repo with MIT licence, README, `.gitignore` that does **not**
-  ignore `.kiro`, and `.env.example`.
+  ignore `.kiro`, and `.env.example`. Backend dependencies are managed by uv:
+  `pyproject.toml`, committed `uv.lock`, and `.python-version` (3.11), so `uv sync` is the
+  single setup command.
 - R2. FastAPI app boots with `/api/health`, OpenAPI docs and structured error responses.
 - R3. SQLAlchemy models + Alembic migration for: users, cases, case_memberships, witnesses,
   testimonies, transcript_versions, media_assets, processing_jobs, audit_logs.
@@ -30,6 +32,7 @@ records the rest of the system depends on.
 ## Acceptance criteria
 
 - `POST /api/auth/login` with seeded operator returns a token; bad password returns 401.
+- `uv sync` from `backend/` creates the environment; `uv run pytest` passes.
 - Viewer token calling `POST /api/cases` returns 403.
 - Creating a case returns it in `GET /api/cases` for a member only.
 - Registering two witnesses yields identifiers `W001`, `W002` unique per case.
