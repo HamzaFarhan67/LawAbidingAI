@@ -6,7 +6,7 @@ from pathlib import Path
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-DEV_SECRET = "dev-only-change-me"
+DEV_SECRET = "dev-only-change-me-please-use-32-bytes"
 
 
 class Settings(BaseSettings):

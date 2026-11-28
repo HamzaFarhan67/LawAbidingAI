@@ -40,9 +40,11 @@ def _detail(code: str, message: str, field: str | None = None, **extra: Any) -> 
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError) -> JSONResponse:
+        headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
         return JSONResponse(
             status_code=exc.status_code,
             content=_detail(exc.code, exc.message, exc.field),
+            headers=headers,
         )
 
     @app.exception_handler(RequestValidationError)

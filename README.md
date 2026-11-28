@@ -17,7 +17,7 @@ differ, and what remains unknown.
 | Phase | Scope | State |
 |---|---|---|
 | 0 | Repository, toolchain, app scaffolds, health checks | **complete** |
-| 1 | Auth, cases, witnesses, testimony intake, media | planned |
+| 1 | Auth, cases, witnesses, testimony intake, media | **complete** |
 | 2 | Transcription, analysis, clarification, scene spec | planned |
 | 3 | Individual video generation | planned |
 | 4 | Event extraction, single-witness timeline | planned |
@@ -89,6 +89,26 @@ SQLite works with zero setup. For PostgreSQL, run `docker compose up -d db` and 
 DATABASE_URL=postgresql+psycopg://lawabiding:lawabiding@localhost:5432/lawabiding
 ```
 
+### Seed the demo case
+
+```powershell
+cd backend
+.\.venv\Scripts\Activate.ps1
+python -m app.db.seed
+```
+
+### Demo accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Operator | `operator@example.com` | `operator123` |
+| Viewer | `viewer@example.com` | `viewer123` |
+
+The seed applies Alembic migrations, then creates the fictional case
+“Incident A - Shop Forecourt” with witnesses `W001` and `W002`. It is idempotent and never
+deletes records. Override the passwords with `DEMO_OPERATOR_PASSWORD` and
+`DEMO_VIEWER_PASSWORD`.
+
 ## Tests
 
 ```powershell
@@ -124,6 +144,27 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
   design and tasks.
 - Hooks and custom agents are documented but not fabricated: their configuration will be added
   once the installed Kiro schema is verified.
+
+## What works now
+
+- Operator and viewer sign-in with backend-enforced case permissions
+- Case creation, witness registration with automatic `W001` identifiers
+- Testimony intake by pasted transcript, uploaded audio, or both
+- Immutable original transcript plus append-only correction versions
+- Magic-byte upload validation, size limits, SHA-256 deduplication
+- Local storage with authenticated media streaming (no public file URLs)
+- Case dashboard, witness list, testimony view, audio playback
+- Idempotent demo seed
+
+## Demo path
+
+1. Seed the database (above).
+2. Start the backend and frontend.
+3. Sign in as the operator and open **Incident A - Shop Forecourt**.
+4. Choose **Start intake** on `W001`, use **Fill W001 sample**, attach an audio file, and submit.
+5. Add a transcript correction and confirm the original remains available.
+6. Sign out and sign in as the viewer: the same case is readable, with no intake or
+   correction controls.
 
 ## Roadmap
 
