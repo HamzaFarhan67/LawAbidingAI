@@ -16,7 +16,7 @@ differ, and what remains unknown.
 
 | Phase | Scope | State |
 |---|---|---|
-| 0 | Repository, toolchain, app scaffolds, health checks | **in progress** |
+| 0 | Repository, toolchain, app scaffolds, health checks | **complete** |
 | 1 | Auth, cases, witnesses, testimony intake, media | planned |
 | 2 | Transcription, analysis, clarification, scene spec | planned |
 | 3 | Individual video generation | planned |
@@ -99,7 +99,23 @@ pytest
 ```powershell
 cd frontend
 npm run build
+npm run lint
+npm run typecheck
 ```
+
+## Troubleshooting
+
+**`next-swc... is not a valid Win32 application`** — `node_modules` is truncated or
+corrupted, usually after an interrupted install or cloud-sync conflict. Remove and reinstall:
+
+```powershell
+cd frontend
+Remove-Item -Recurse -Force node_modules
+npm install
+```
+
+The project directory is inside OneDrive; large `node_modules` installs are noticeably slower
+and can be interrupted. If problems persist, develop from a path outside OneDrive.
 
 ## How Kiro is used
 
