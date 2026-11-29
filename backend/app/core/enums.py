@@ -99,3 +99,10 @@ class QuestionStatus(StrEnum):
 class AnswerKind(StrEnum):
     ANSWERED = "answered"
     UNKNOWN = "unknown"
+
+
+class VideoGenerationStatus(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"

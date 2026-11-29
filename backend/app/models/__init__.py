@@ -9,6 +9,7 @@ from app.models.media_asset import MediaAsset
 from app.models.scene import SceneSpecificationRecord
 from app.models.testimony import Testimony, TranscriptVersion
 from app.models.user import User
+from app.models.video import VideoGeneration
 from app.models.witness import Witness
 
 __all__ = [
@@ -24,5 +25,6 @@ __all__ = [
     "TestimonyAnalysisRecord",
     "TranscriptVersion",
     "User",
+    "VideoGeneration",
     "Witness",
 ]

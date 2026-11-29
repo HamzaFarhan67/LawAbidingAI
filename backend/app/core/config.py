@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     speech_provider: str = "mock"
     speech_model: str = ""
+    speech_fallback_model: str = ""
     speech_api_key: str = ""
     vision_provider: str = "mock"
     vision_model: str = ""
@@ -42,6 +43,18 @@ class Settings(BaseSettings):
     video_provider: str = "mock"
     video_model: str = ""
     video_api_key: str = ""
+
+    openrouter_api_key: str = ""
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    openrouter_app_title: str = "LawAbidingAI"
+    openrouter_http_referer: str = ""
+    openrouter_timeout_seconds: int = Field(default=180, ge=10, le=600)
+    openrouter_video_poll_seconds: int = Field(default=10, ge=2, le=60)
+    openrouter_video_timeout_seconds: int = Field(default=900, ge=60, le=1800)
+    openrouter_video_duration: int = Field(default=6, ge=4, le=10)
+    openrouter_video_resolution: str = "720p"
+    openrouter_video_aspect_ratio: str = "16:9"
+    openrouter_video_generate_audio: bool = False
 
     storage_provider: str = "local"
     media_root: str = "./var/media"

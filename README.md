@@ -19,7 +19,7 @@ differ, and what remains unknown.
 | 0 | Repository, toolchain, app scaffolds, health checks | **complete** |
 | 1 | Auth, cases, witnesses, testimony intake, media | **complete** |
 | 2 | Transcription, analysis, clarification, scene spec | **complete** |
-| 3 | Individual video generation | planned |
+| 3 | Individual video generation | **complete** |
 | 4 | Event extraction, single-witness timeline | planned |
 | 5 | Multi-witness correlation and conflicts | planned |
 | 6 | Operator approval and versioning | planned |
@@ -32,8 +32,8 @@ differ, and what remains unknown.
 - **Backend:** Python 3.11, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic
 - **Database:** PostgreSQL (deployment) or SQLite (local development)
 - **Storage:** local disk by default, S3-compatible adapter optional
-- **AI providers:** deterministic mock providers by default; live adapters are
-  configuration-gated and added only after vendor documentation is verified
+- **AI providers:** deterministic mock providers by default; OpenRouter adapters for
+  text, vision, speech-to-text and video are configuration-gated
 
 ## Repository layout
 
@@ -121,6 +121,51 @@ deletes records. Override the passwords with `DEMO_OPERATOR_PASSWORD` and
 (“Riverside Gallery - After-Hours Theft”) with copy-paste transcripts, synthesized audio,
 reference images, expected clarification questions and a test checklist.
 
+### Live providers (OpenRouter)
+
+Live adapters are included for text, vision, speech-to-text and video. They are off by
+default; the test suite always forces mock providers. To enable them, set the provider
+modes and model ids in `.env`:
+
+```text
+PROVIDER_MODE=live
+
+LLM_PROVIDER=openrouter
+LLM_MODEL=anthropic/claude-haiku-5.5
+VISION_PROVIDER=openrouter
+VISION_MODEL=google/gemini-2.5-flash-lite
+SPEECH_PROVIDER=openrouter
+SPEECH_MODEL=openai/gpt-4o-mini-transcribe
+SPEECH_FALLBACK_MODEL=google/gemini-2.5-flash-lite
+VIDEO_PROVIDER=openrouter
+VIDEO_MODEL=google/veo-3.1-lite
+
+OPENROUTER_API_KEY=...
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+OPENROUTER_VIDEO_DURATION=6
+OPENROUTER_VIDEO_RESOLUTION=720p
+OPENROUTER_VIDEO_ASPECT_RATIO=16:9
+OPENROUTER_VIDEO_GENERATE_AUDIO=false
+```
+
+Notes:
+
+- The text operations use `LLM_MODEL`; image analysis uses the same OpenRouter adapter with
+  `VISION_MODEL`, so choose a vision-capable model there.
+- Choose models that support structured outputs. `anthropic/claude-haiku-5.5`,
+  `openai/gpt-5-nano` and `google/gemini-2.5-flash-lite` are budget-friendly options.
+- Speech-to-text and video endpoints require purchased OpenRouter credits. Audio input is
+  blocked for free-tier keys even through a multimodal chat fallback, so the optional
+  `SPEECH_FALLBACK_MODEL` only helps when audio access exists but the dedicated STT model
+  fails. Video generation likewise returns `402` until credits are added.
+- If you want to test the rest of the workflow without buying credits, set
+  `SPEECH_PROVIDER=mock` and `VIDEO_PROVIDER=mock` while keeping the LLM and vision
+  providers live.
+- Video generation is asynchronous. The worker polls for up to
+  `OPENROUTER_VIDEO_TIMEOUT_SECONDS`; a real clip can take 30 seconds to several minutes.
+- Keep the mock providers for tests, offline demos and iteration. Switch to live providers
+  when validating model behaviour and cost.
+
 ## Tests
 
 ```powershell
@@ -128,6 +173,9 @@ cd backend
 uv run pytest
 uv run ruff check app tests
 ```
+
+The test suite forces `PROVIDER_MODE=mock`, so it never calls paid providers. OpenRouter
+adapters are covered with an in-memory HTTP transport.
 
 ```powershell
 cd frontend
@@ -171,6 +219,11 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
   unknown answers preserved verbatim
 - Versioned scene specifications where every attribute keeps a source type, certainty
   label, and excerpt or explanation
+- Individual illustrative MP4 generation through a mock FFmpeg provider: storyboard
+  cards or up to three reference images, slow zoom, crossfades, burned-in caption,
+  6–10 second 1280×720 H.264 output
+- Async generation with active-job deduplication, attempt cap, retry, and version-linked
+  output assets that never overwrite previous clips
 - Magic-byte upload validation, size limits, SHA-256 deduplication
 - Local storage with authenticated media streaming (no public file URLs)
 - Case dashboard, witness list, testimony view, audio playback, processing panels
@@ -187,8 +240,10 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
    specification. `W001` completes analysis without questions.
 7. Run intake for `W002`: analyse and answer the single scene question (which person pushed
    the other), then build the scene specification.
-8. Sign out and sign in as the viewer: processing controls are hidden, but analysis,
-   clarifications, and scene specifications are readable.
+8. On either testimony, open **Open video**, choose **Generate video**, and watch the
+   labelled illustrative clip. Confirm retry behaviour by forcing a failure only in tests.
+9. Sign out and sign in as the viewer: processing controls are hidden, but analysis,
+   clarifications, scene specifications and generated clips are readable.
 
 ## Roadmap
 

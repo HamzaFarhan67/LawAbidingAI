@@ -166,11 +166,29 @@ I prefer not to answer.
 
 Then build the scene specification.
 
-## Step 6 — Role test
+## Step 6 — Generate the illustrative videos
+
+For any witness with a scene specification:
+
+1. On the testimony page choose **Open video**.
+2. Choose **Generate video**.
+3. Watch the labelled clip. It should be 6–10 seconds, 1280×720, and carry the burned-in
+   caption “Illustrative visualisation — not actual footage”.
+4. Confirm the page lists the transcript excerpt, clarification answers, reference images
+   and scene specification that fed the clip.
+5. If reference images were uploaded, confirm the clip uses up to the first three as
+   environment/context references rather than as proof of the incident.
+
+W001, W002 and W003 all have a scene specification after their clarification answer, so
+each can produce its own clip. Building a new scene specification version (for example
+after adding a reference image) allows another clip without removing the earlier one.
+
+## Step 7 — Role test
 
 Sign out and sign in as `viewer@example.com` / `viewer123`. You should be able to read the
-case, transcripts, audio, images, analysis, clarification answers and scene specifications,
-but every processing control is hidden and backend writes return `403`.
+case, transcripts, audio, images, analysis, clarification answers, scene specifications and
+generated clips, but every processing or generation control is hidden and backend writes
+return `403`.
 
 ## Things this case exercises
 

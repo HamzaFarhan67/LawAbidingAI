@@ -34,8 +34,17 @@ class SceneAttribute(APIModel):
 
     @model_validator(mode="after")
     def _source_certainty_rules(self) -> SceneAttribute:
-        if self.certainty == Certainty.EXPLICIT and self.excerpt is None:
-            raise ValueError("An explicit attribute requires a source excerpt.")
+        testimony_sources = {
+            SourceType.ORIGINAL_TESTIMONY,
+            SourceType.CLARIFICATION_RESPONSE,
+            SourceType.USER_CORRECTION,
+        }
+        if (
+            self.certainty == Certainty.EXPLICIT
+            and self.source_type in testimony_sources
+            and self.excerpt is None
+        ):
+            raise ValueError("An explicit testimony attribute requires a source excerpt.")
         if self.certainty == Certainty.INFERRED and self.explanation is None:
             raise ValueError("An inferred attribute requires an explanation.")
         if (

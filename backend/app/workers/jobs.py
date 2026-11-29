@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import logging
 
-from app.core.enums import JobStatus, JobType, ProcessingStatus
+from app.core.enums import JobStatus, JobType, ProcessingStatus, VideoGenerationStatus
 from app.core.errors import AppError
+from app.core.time import utcnow
 from app.db.session import SessionLocal
 from app.models.job import ProcessingJob
 from app.models.testimony import Testimony
+from app.models.video import VideoGeneration
 from app.services import job_service, testimony_state
 
 logger = logging.getLogger(__name__)
@@ -16,6 +18,7 @@ logger = logging.getLogger(__name__)
 _FAILED_STATUS = {
     JobType.TRANSCRIBE.value: ProcessingStatus.TRANSCRIPTION_FAILED.value,
     JobType.ANALYSE.value: ProcessingStatus.ANALYSIS_FAILED.value,
+    JobType.GENERATE_VIDEO.value: ProcessingStatus.GENERATION_FAILED.value,
 }
 
 
@@ -32,6 +35,10 @@ def _dispatch(db, job: ProcessingJob) -> None:
         from app.services.testimony_analysis_service import run_analysis
 
         run_analysis(db, testimony, job)
+    elif job.job_type == JobType.GENERATE_VIDEO.value:
+        from app.services.video_generation_service import run_generation
+
+        run_generation(db, testimony, job)
     else:
         raise AppError(
             501,
@@ -60,6 +67,14 @@ def run_job(job_id: str) -> None:
             code = getattr(exc, "code", "processing_failed")
             logger.warning("Job %s failed: %s", job_id, message)
             job_service.fail(db, job, code=code, message=message)
+
+            if job.job_type == JobType.GENERATE_VIDEO.value:
+                generation = db.get(VideoGeneration, job.payload.get("generation_id"))
+                if generation is not None:
+                    generation.status = VideoGenerationStatus.FAILED.value
+                    generation.attempts = job.attempts
+                    generation.error_message = message[:2000]
+                    generation.finished_at = utcnow()
 
             if job.testimony_id:
                 testimony = db.get(Testimony, job.testimony_id)

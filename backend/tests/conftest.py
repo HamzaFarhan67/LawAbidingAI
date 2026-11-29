@@ -11,6 +11,12 @@ os.environ["DATABASE_URL"] = "sqlite:///./var/test.db"
 os.environ["SECRET_KEY"] = "test-secret-key-that-is-long-enough-000"
 os.environ["MEDIA_ROOT"] = "./var/test_media"
 os.environ["MAX_UPLOAD_MB"] = "1"
+# Never call paid providers from the test suite, even if .env is configured for live use.
+os.environ["PROVIDER_MODE"] = "mock"
+os.environ["LLM_PROVIDER"] = "mock"
+os.environ["SPEECH_PROVIDER"] = "mock"
+os.environ["VISION_PROVIDER"] = "mock"
+os.environ["VIDEO_PROVIDER"] = "mock"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

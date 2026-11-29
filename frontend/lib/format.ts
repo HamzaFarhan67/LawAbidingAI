@@ -19,6 +19,17 @@ export function processingMeta(status: string): { label: string; tone: BadgeTone
   return PROCESSING_LABELS[status] ?? { label: status.replaceAll("_", " "), tone: "neutral" };
 }
 
+const GENERATION_LABELS: Record<string, { label: string; tone: BadgeTone }> = {
+  queued: { label: "Queued", tone: "amber" },
+  running: { label: "Generating", tone: "amber" },
+  succeeded: { label: "Video ready", tone: "green" },
+  failed: { label: "Generation failed", tone: "red" },
+};
+
+export function generationMeta(status: string): { label: string; tone: BadgeTone } {
+  return GENERATION_LABELS[status] ?? { label: status.replaceAll("_", " "), tone: "neutral" };
+}
+
 const CERTAINTY_META: Record<string, { label: string; tone: BadgeTone }> = {
   explicit: { label: "Explicit", tone: "blue" },
   corroborated: { label: "Corroborated", tone: "green" },

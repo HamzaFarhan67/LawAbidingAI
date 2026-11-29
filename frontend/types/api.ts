@@ -220,3 +220,23 @@ export interface SceneSpecificationRecord {
   provider_metadata: Record<string, unknown>;
   created_at: string;
 }
+
+export interface VideoGeneration {
+  id: string;
+  testimony_id: string;
+  scene_specification_id: string;
+  status: "queued" | "running" | "succeeded" | "failed";
+  attempts: number;
+  max_attempts: number;
+  provider: string;
+  model: string;
+  parameters: Record<string, unknown>;
+  provider_job_id: string | null;
+  error_message: string | null;
+  output_asset_id: string | null;
+  job_id: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  content_url: string | null;
+}

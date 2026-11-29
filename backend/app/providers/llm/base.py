@@ -17,6 +17,10 @@ from app.schemas.ai import (
 )
 
 
+class LLMProviderError(RuntimeError):
+    """A provider-level failure that should surface as a failed job."""
+
+
 @dataclass(frozen=True)
 class AnswerContext:
     key: str

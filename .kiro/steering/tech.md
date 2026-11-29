@@ -45,8 +45,11 @@
 - Interfaces: `LLMProvider`, `SpeechProvider`, `VisionProvider`, `VideoProvider`.
 - `Mock*Provider` implementations are the **default**. They are deterministic and read
   fixtures from `backend/app/providers/mock/fixtures/`.
-- Real adapters are configuration-selected and only added after the vendor's current docs
-  are checked. **No hardcoded model IDs, endpoints or capability claims.**
+- OpenRouter adapters are implemented for text (including image analysis), speech-to-text
+  and video. They are selected with `LLM_PROVIDER=openrouter`, `SPEECH_PROVIDER=openrouter`
+  and `VIDEO_PROVIDER=openrouter`, with model ids supplied by env.
+- Real adapters are configuration-selected and were added only after the vendor's current
+  docs were checked. **No hardcoded model IDs, endpoints or capability claims.**
 - Provider selection lives in `core/config.py`; business logic never imports a vendor SDK.
 
 ## Repository layout

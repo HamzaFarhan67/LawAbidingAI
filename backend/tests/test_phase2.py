@@ -467,6 +467,19 @@ def test_scene_attribute_validation_requires_labels(attribute: str) -> None:
         SceneAttribute.model_validate(payload)
 
 
+def test_reference_image_attributes_may_omit_an_excerpt() -> None:
+    from app.schemas.ai import SceneAttribute
+
+    attribute = SceneAttribute.model_validate(
+        {
+            "value": "a stone wall",
+            "source_type": "reference_image",
+            "certainty": "explicit",
+        }
+    )
+    assert attribute.excerpt is None
+
+
 def test_every_mock_fixture_validates() -> None:
     models = {
         "analysis.json": ai_schemas.TestimonyAnalysis,

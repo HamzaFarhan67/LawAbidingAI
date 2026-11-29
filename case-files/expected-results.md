@@ -76,6 +76,20 @@ account)”.
 - Building the scene again without changing anything should return the same version, not a
   duplicate.
 
+## Video expectations
+
+After a scene specification exists, **Generate video** should return `202` and move
+`queued → running → succeeded`. The result is a 6–10 second 1280×720 H.264 MP4 with a
+burned-in caption:
+
+> Illustrative visualisation — not actual footage
+
+The generated asset is linked to the testimony, witness and scene specification version and
+is labelled “Illustrative visualisation generated from Witness W00X’s account.” The page
+must also expose the transcript excerpt, clarification answers, reference images and scene
+specification version used. Generating again after a new scene specification version creates
+a new asset and keeps the earlier clip retrievable.
+
 ## Cross-witness material for later phases
 
 | Aspect | W001 | W002 | W003 |

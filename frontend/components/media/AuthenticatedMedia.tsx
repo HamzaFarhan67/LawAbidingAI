@@ -54,6 +54,50 @@ export function AuthenticatedAudio({
   );
 }
 
+export function AuthenticatedVideo({
+  contentUrl,
+  token,
+}: {
+  contentUrl: string;
+  token: string;
+}) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+
+    fetchMediaBlob(contentUrl, token)
+      .then((blob) => {
+        if (!active) return;
+        objectUrl = URL.createObjectURL(blob);
+        setUrl(objectUrl);
+      })
+      .catch((caught) => {
+        if (!active) return;
+        setError(caught instanceof ApiError ? caught.message : "Could not load the video.");
+      });
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [contentUrl, token]);
+
+  if (error) {
+    return <p className="text-xs text-red-700">{error}</p>;
+  }
+  if (!url) {
+    return <Spinner label="Loading video" />;
+  }
+  return (
+    <video controls preload="metadata" src={url} className="w-full rounded-md bg-black">
+      Your browser cannot play this video.
+    </video>
+  );
+}
+
 export function AuthenticatedImage({
   contentUrl,
   token,

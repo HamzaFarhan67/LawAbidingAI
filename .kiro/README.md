@@ -24,4 +24,4 @@ operationalises it. If a steering/spec file conflicts with `docs/PROJECT_SPEC.md
 ## Status
 
 Implementation follows the phase plan in the repository README. Foundation (phase 0),
-intake (phase 1) and analysis (phase 2) are complete.
+intake (phase 1), analysis (phase 2) and individual video generation (phase 3) are complete.

@@ -48,8 +48,13 @@ _ALLOWED: dict[str, set[str]] = {
     },
     ProcessingStatus.GENERATION_FAILED.value: {
         ProcessingStatus.GENERATING.value,
+        ProcessingStatus.READY_FOR_GENERATION.value,
+        ProcessingStatus.ANALYSING.value,
     },
-    ProcessingStatus.COMPLETED.value: set(),
+    ProcessingStatus.COMPLETED.value: {
+        ProcessingStatus.READY_FOR_GENERATION.value,
+        ProcessingStatus.ANALYSING.value,
+    },
 }
 
 

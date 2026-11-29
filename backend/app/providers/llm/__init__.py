@@ -3,6 +3,7 @@ from app.providers.llm.base import (
     ClarificationRequest,
     ImageAnalysisRequest,
     LLMProvider,
+    LLMProviderError,
     SceneSpecificationRequest,
     TestimonyAnalysisRequest,
 )
@@ -13,6 +14,7 @@ __all__ = [
     "ClarificationRequest",
     "ImageAnalysisRequest",
     "LLMProvider",
+    "LLMProviderError",
     "SceneSpecificationRequest",
     "TestimonyAnalysisRequest",
     "get_llm",

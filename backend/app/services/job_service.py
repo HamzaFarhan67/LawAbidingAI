@@ -55,15 +55,17 @@ def enqueue(
     case_id: str,
     testimony_id: str | None = None,
     payload: dict[str, Any] | None = None,
+    reuse_failed: bool = True,
 ) -> tuple[ProcessingJob, bool]:
-    """Return (job, created). A retry reuses the most recent failed job."""
+    """Return (job, created). A retry may reuse the most recent failed job."""
     active = active_job(db, testimony_id, job_type)
     if active is not None:
         return active, False
 
     latest = latest_job(db, testimony_id, job_type)
     if (
-        latest is not None
+        reuse_failed
+        and latest is not None
         and latest.status == JobStatus.FAILED.value
         and latest.attempts < latest.max_attempts
     ):

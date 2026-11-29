@@ -16,6 +16,7 @@ from app.api.routes import (
     processing,
     scene,
     testimonies,
+    video,
     witnesses,
 )
 from app.core.config import get_settings
@@ -62,6 +63,7 @@ def create_app() -> FastAPI:
         processing,
         clarification,
         scene,
+        video,
     ):
         app.include_router(module.router, prefix=settings.api_prefix)
 

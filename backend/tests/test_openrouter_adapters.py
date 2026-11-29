@@ -1,0 +1,339 @@
+"""OpenRouter adapter tests using an in-memory HTTP transport (no network, no spend)."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import httpx
+import pytest
+
+from app.core.config import Settings
+from app.providers.llm.base import (
+    ClarificationRequest,
+    ImageAnalysisRequest,
+    SceneSpecificationRequest,
+)
+from app.providers.llm.base import (
+    TestimonyAnalysisRequest as AnalysisRequest,
+)
+from app.providers.llm.openrouter import OpenRouterLLMProvider, strict_schema
+from app.providers.speech.base import SpeechProviderError, SpeechRequest
+from app.providers.speech.openrouter import OpenRouterSpeechProvider
+from app.providers.video.base import VideoReferenceImage, VideoRequest
+from app.providers.video.openrouter import OpenRouterVideoProvider
+from app.schemas.ai import ClarificationPlan, ImageAnalysis, SceneSpecification
+from app.schemas.ai import TestimonyAnalysis as AnalysisModel
+
+ANALYSIS = {
+    "scene_ready": True,
+    "entities": [],
+    "spatial_relationships": [],
+    "actions": [],
+    "temporal_references": [],
+    "witness_viewpoint": None,
+    "uncertainties": [],
+    "missing_information": [],
+}
+CLARIFICATION = {"scene_ready": True, "questions": []}
+SCENE = {
+    "title": "Test scene",
+    "summary": "A neutral illustrative test scene.",
+    "setting": {
+        "value": "a neutral room",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "a neutral room",
+    },
+    "entities": [],
+    "actions": [],
+    "temporal": [],
+    "spatial": [],
+    "uncertainties": [],
+    "clarifications": [],
+    "notes": [],
+}
+
+
+def _settings() -> Settings:
+    return Settings(
+        _env_file=None,
+        openrouter_api_key="test-key",
+        openrouter_base_url="https://openrouter.test/api/v1",
+        llm_provider="openrouter",
+        llm_model="test/text-model",
+        vision_model="test/vision-model",
+        speech_provider="openrouter",
+        speech_model="test/stt-model",
+        speech_fallback_model="test/chat-model",
+        video_provider="openrouter",
+        video_model="test/video-model",
+        video_api_key="test-key",
+        speech_api_key="test-key",
+    )
+
+
+def _client(handler) -> httpx.Client:
+    return httpx.Client(
+        transport=httpx.MockTransport(handler),
+        base_url="https://openrouter.test/api/v1",
+    )
+
+
+def _chat_response(content: Any) -> httpx.Response:
+    return httpx.Response(
+        200,
+        json={
+            "id": "gen-test",
+            "choices": [
+                {
+                    "message": {
+                        "role": "assistant",
+                        "content": json.dumps(content) if not isinstance(content, str) else content,
+                    },
+                    "finish_reason": "stop",
+                }
+            ],
+        },
+    )
+
+
+def test_strict_schema_forces_all_object_fields() -> None:
+    schema = strict_schema(AnalysisModel)
+
+    def walk(node: Any) -> None:
+        if isinstance(node, dict):
+            if node.get("type") == "object" or "properties" in node:
+                assert node.get("additionalProperties") is False
+                assert set(node.get("required", [])) == set(node.get("properties", {}).keys())
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(schema)
+
+
+def test_llm_analysis_uses_structured_outputs() -> None:
+    captured: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/api/v1/chat/completions"
+        captured.append(json.loads(request.content))
+        return _chat_response(ANALYSIS)
+
+    provider = OpenRouterLLMProvider(_settings(), client=_client(handler))
+    result = provider.analyse_testimony(
+        AnalysisRequest(transcript="A short account.", witness_identifier="W001")
+    )
+    assert isinstance(result, AnalysisModel)
+    assert captured[0]["model"] == "test/text-model"
+    assert captured[0]["response_format"]["type"] == "json_schema"
+    assert "A short account." in captured[0]["messages"][1]["content"]
+
+
+def test_llm_validation_retries_once() -> None:
+    calls = {"count": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["count"] += 1
+        if calls["count"] == 1:
+            return _chat_response({"entities": "not-a-list"})
+        return _chat_response(ANALYSIS)
+
+    provider = OpenRouterLLMProvider(_settings(), client=_client(handler))
+    result = provider.analyse_testimony(
+        AnalysisRequest(transcript="A short account.", witness_identifier="W001")
+    )
+    assert isinstance(result, AnalysisModel)
+    assert calls["count"] == 2
+
+
+def test_llm_clarification_and_scene_contracts() -> None:
+    state = {"kind": "clarification"}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        payload = json.loads(request.content)
+        if state["kind"] == "clarification":
+            assert payload["model"] == "test/text-model"
+            return _chat_response(CLARIFICATION)
+        return _chat_response(SCENE)
+
+    provider = OpenRouterLLMProvider(_settings(), client=_client(handler))
+    analysis = AnalysisModel.model_validate(ANALYSIS)
+    plan = provider.plan_clarification(
+        ClarificationRequest(transcript="A short account.", analysis=analysis)
+    )
+    assert isinstance(plan, ClarificationPlan)
+
+    state["kind"] = "scene"
+    specification = provider.build_scene_specification(
+        SceneSpecificationRequest(transcript="A short account.", analysis=analysis)
+    )
+    assert isinstance(specification, SceneSpecification)
+
+
+def test_image_analysis_sends_a_data_url_with_the_vision_model() -> None:
+    captured: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(json.loads(request.content))
+        return _chat_response(
+            {
+                "visible": [
+                    {
+                        "value": "a stone wall",
+                        "source_type": "reference_image",
+                        "certainty": "explicit",
+                        "excerpt": "Visible in the image.",
+                    }
+                ],
+                "interpretations": [],
+                "notes": [],
+            }
+        )
+
+    provider = OpenRouterLLMProvider(_settings(), client=_client(handler))
+    result = provider.analyse_image(
+        ImageAnalysisRequest(
+            image=b"png-bytes",
+            mime_type="image/png",
+            usage_role="environment_reference",
+            filename="scene.png",
+        )
+    )
+    assert isinstance(result, ImageAnalysis)
+    assert captured[0]["model"] == "test/vision-model"
+    content = captured[0]["messages"][1]["content"]
+    image_part = next(item for item in content if item["type"] == "image_url")
+    assert image_part["image_url"]["url"].startswith("data:image/png;base64,")
+
+
+def test_speech_adapter_sends_base64_audio_and_parses_usage() -> None:
+    captured: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/api/v1/audio/transcriptions"
+        captured.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "text": "Hello from the transcript.",
+                "usage": {"seconds": 1.5, "cost": 0.0001},
+            },
+        )
+
+    provider = OpenRouterSpeechProvider(_settings(), client=_client(handler))
+    result = provider.transcribe(
+        SpeechRequest(
+            audio=b"wav-bytes",
+            mime_type="audio/wav",
+            filename="statement.wav",
+        )
+    )
+    assert result.text == "Hello from the transcript."
+    assert result.duration_seconds == 1.5
+    assert captured[0]["model"] == "test/stt-model"
+    assert captured[0]["input_audio"]["format"] == "wav"
+    assert captured[0]["input_audio"]["data"]
+
+
+def test_speech_falls_back_to_chat_when_audio_credits_are_missing() -> None:
+    captured: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/v1/audio/transcriptions":
+            return httpx.Response(
+                402,
+                json={"error": {"message": "This request requires purchased credits."}},
+            )
+        assert request.url.path == "/api/v1/responses"
+        captured.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "output": [
+                    {
+                        "type": "message",
+                        "content": [{"type": "output_text", "text": "Fallback transcript."}],
+                    }
+                ]
+            },
+        )
+
+    provider = OpenRouterSpeechProvider(_settings(), client=_client(handler))
+    result = provider.transcribe(
+        SpeechRequest(audio=b"wav-bytes", mime_type="audio/wav", filename="statement.wav")
+    )
+    assert result.provider == "openrouter_chat"
+    assert result.text == "Fallback transcript."
+    assert captured[0]["model"] == "test/chat-model"
+    content = captured[0]["input"][0]["content"]
+    assert any(part["type"] == "input_audio" for part in content)
+
+
+def test_speech_adapter_surfaces_errors() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(402, json={"error": {"message": "Insufficient credits."}})
+
+    provider = OpenRouterSpeechProvider(_settings(), client=_client(handler))
+    with pytest.raises(SpeechProviderError, match="Insufficient credits"):
+        provider.transcribe(
+            SpeechRequest(audio=b"x", mime_type="audio/wav", filename="statement.wav")
+        )
+
+
+def test_video_adapter_submit_poll_fetch_and_image_reference() -> None:
+    captured: list[dict[str, Any]] = []
+    state = {"polls": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST":
+            assert request.url.path == "/api/v1/videos"
+            captured.append(json.loads(request.content))
+            return httpx.Response(202, json={"id": "job-1", "status": "pending"})
+        if request.url.path.endswith("/content"):
+            return httpx.Response(
+                200,
+                content=b"fake-mp4-bytes",
+                headers={"content-type": "video/mp4"},
+            )
+        state["polls"] += 1
+        if state["polls"] == 1:
+            return httpx.Response(200, json={"status": "in_progress", "progress": 40})
+        return httpx.Response(200, json={"status": "completed"})
+
+    provider = OpenRouterVideoProvider(_settings(), client=_client(handler))
+    request = VideoRequest(
+        witness_identifier="W001",
+        title="Test scene",
+        summary="A neutral test scene.",
+        setting="a neutral room",
+        actions=["a person walks"],
+        reference_images=[
+            VideoReferenceImage(
+                data=b"png-bytes",
+                mime_type="image/png",
+                filename="scene.png",
+                usage_role="environment_reference",
+            )
+        ],
+        parameters={"generation_id": "gen-1"},
+    )
+    job_ref = provider.submit(request)
+    assert job_ref == "job-1"
+    assert captured[0]["duration"] == 6
+    assert captured[0]["resolution"] == "720p"
+    assert captured[0]["generate_audio"] is False
+    assert captured[0]["frame_images"][0]["frame_type"] == "first_frame"
+    assert captured[0]["session_id"] == "gen-1"
+
+    poll = provider.poll(job_ref)
+    assert poll.status == "running"
+    assert poll.progress == 40
+    assert state["polls"] == 1
+
+    completed = provider.poll(job_ref)
+    assert completed.status == "succeeded"
+    assert provider.fetch(job_ref) == b"fake-mp4-bytes"

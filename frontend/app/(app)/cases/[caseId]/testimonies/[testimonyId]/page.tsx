@@ -320,6 +320,27 @@ export default function TestimonyPage() {
             onChanged={load}
           />
 
+          {scene ? (
+            <Card className="p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+                  Illustrative video
+                </h2>
+                <Badge tone="blue">Scene v{scene.version}</Badge>
+              </div>
+              <p className="mt-2 text-xs leading-5 text-slate-600">
+                Generate a short clip from this scene specification. The clip is labelled as
+                an illustrative visualisation of this witness&apos;s account.
+              </p>
+              <Link
+                href={`/cases/${caseId}/testimonies/${testimony.id}/video`}
+                className="mt-3 inline-flex rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-700"
+              >
+                Open video
+              </Link>
+            </Card>
+          ) : null}
+
           {isOperator ? (
             <Card className="p-5">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
