@@ -39,7 +39,7 @@ export function AuthenticatedAudio({
   }, [contentUrl, token]);
 
   if (error) {
-    return <p className="text-xs text-red-700">{error}</p>;
+    return <p className="text-xs text-accent">{error}</p>;
   }
   if (!url) {
     return <Spinner label="Loading audio" />;
@@ -49,7 +49,7 @@ export function AuthenticatedAudio({
       <audio controls preload="metadata" src={url} className="w-full">
         Your browser cannot play this recording.
       </audio>
-      <p className="truncate text-xs text-slate-500">{filename}</p>
+      <p className="truncate text-xs text-muted">{filename}</p>
     </div>
   );
 }
@@ -86,7 +86,7 @@ export function AuthenticatedVideo({
   }, [contentUrl, token]);
 
   if (error) {
-    return <p className="text-xs text-red-700">{error}</p>;
+    return <p className="text-xs text-accent">{error}</p>;
   }
   if (!url) {
     return <Spinner label="Loading video" />;
@@ -133,14 +133,14 @@ export function AuthenticatedImage({
 
   if (error) {
     return (
-      <div className="grid h-24 place-items-center rounded border border-stone-200 bg-stone-50 px-2 text-center text-xs text-red-700">
+      <div className="grid h-24 place-items-center rounded border border-line bg-canvas px-2 text-center text-xs text-accent">
         {error}
       </div>
     );
   }
   if (!url) {
     return (
-      <div className="grid h-24 place-items-center rounded border border-stone-200 bg-stone-50">
+      <div className="grid h-24 place-items-center rounded border border-line bg-canvas">
         <Spinner label="Loading" />
       </div>
     );
@@ -151,7 +151,7 @@ export function AuthenticatedImage({
     <img
       src={url}
       alt={alt}
-      className="h-24 w-full rounded border border-stone-200 object-cover"
+      className="h-24 w-full rounded border border-line object-cover"
     />
   );
 }

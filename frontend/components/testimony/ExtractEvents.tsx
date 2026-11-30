@@ -80,12 +80,12 @@ export function ExtractEvents({
   return (
     <Card className="p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
           Timeline events
         </h2>
         {count > 0 ? <Badge tone="blue">{count} extracted</Badge> : null}
       </div>
-      <p className="mt-2 text-xs leading-5 text-slate-600">
+      <p className="mt-2 text-xs leading-5 text-muted">
         Extract discrete events in the order this witness described them. Proposed events are
         visible to operators on the timeline and are not approved timeline material.
       </p>
@@ -102,7 +102,7 @@ export function ExtractEvents({
         </div>
       ) : null}
       {timedOut ? (
-        <p className="mt-3 text-xs leading-5 text-amber-800">
+        <p className="mt-3 text-xs leading-5 text-accent">
           Extraction is still running. Open the timeline to check for new events.
         </p>
       ) : null}
@@ -118,7 +118,7 @@ export function ExtractEvents({
         </Button>
         <Link
           href={`/cases/${caseId}/timeline?view=witness&witness=${witnessId}`}
-          className="inline-flex items-center rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:border-slate-400 hover:bg-stone-50"
+          className="inline-flex items-center rounded-md border border-tan bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:border-tan hover:bg-canvas"
         >
           Open timeline
         </Link>

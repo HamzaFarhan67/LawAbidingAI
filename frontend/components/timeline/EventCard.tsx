@@ -1,6 +1,15 @@
-import { Badge } from "@/components/ui/primitives";
+import type { ReactNode } from "react";
+
 import { cn } from "@/lib/cn";
 import type { TimelineGroup } from "@/types/api";
+
+function Mark({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-sm bg-ink/5 px-1.5 py-0.5 text-[10px] font-medium text-ink/70">
+      {children}
+    </span>
+  );
+}
 
 export function EventCard({
   group,
@@ -11,38 +20,36 @@ export function EventCard({
   selected: boolean;
   onSelect: () => void;
 }) {
-  const badges: { tone: "amber" | "red" | "blue" | "neutral"; label: string }[] = [];
-  if (group.proposed) badges.push({ tone: "amber", label: "Proposed" });
-  if (group.has_conflict) badges.push({ tone: "red", label: "Accounts differ" });
-  if (group.ordering === "uncertain") {
-    badges.push({ tone: "amber", label: "Order uncertain" });
-  }
-  if (group.has_video) badges.push({ tone: "blue", label: "Video" });
-  if (group.source_count > 0) {
-    badges.push({ tone: "neutral", label: `${group.source_count} sources` });
-  }
+  const conflict = group.has_conflict;
+  const proposed = group.proposed;
+  const uncertain = group.ordering === "uncertain";
 
   return (
     <button
       type="button"
       onClick={onSelect}
       className={cn(
-        "w-full rounded-md border bg-white p-3 text-left transition-colors hover:border-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900",
-        selected ? "border-slate-900 ring-1 ring-slate-900" : "border-stone-200",
+        "group w-full rounded-md border border-l-[3px] px-3 py-2.5 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        conflict
+          ? "border-line border-l-accent bg-accent/10 hover:bg-accent/15"
+          : proposed || uncertain
+            ? "border-line border-l-tan bg-sunken hover:bg-hover"
+            : "border-line border-l-muted bg-tan/25 hover:bg-tan/40",
+        selected ? "ring-1 ring-accent" : "",
       )}
     >
-      <span className="block text-[11px] font-medium text-slate-500">
+      <span className="block font-mono text-[10px] font-medium text-muted">
         {group.time_label}
       </span>
-      <span className="mt-1 block text-sm font-medium leading-5 text-slate-900">
+      <span className="mt-0.5 block text-[13px] font-medium leading-5 text-ink">
         {group.event.title}
       </span>
-      <span className="mt-2 flex flex-wrap gap-1">
-        {badges.slice(0, 3).map((badge) => (
-          <Badge key={badge.label} tone={badge.tone}>
-            {badge.label}
-          </Badge>
-        ))}
+      <span className="mt-1.5 flex flex-wrap items-center gap-1">
+        {conflict ? <Mark>⚠ Accounts differ</Mark> : null}
+        {proposed ? <Mark>Proposed</Mark> : null}
+        {uncertain ? <Mark>Order uncertain</Mark> : null}
+        {group.has_video ? <Mark>▶ Video</Mark> : null}
+        {group.source_count > 0 ? <Mark>{group.source_count} sources</Mark> : null}
       </span>
     </button>
   );

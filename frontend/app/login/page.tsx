@@ -39,7 +39,7 @@ export default function LoginPage() {
 
   if (!ready) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-stone-50">
+      <div className="grid min-h-dvh place-items-center bg-canvas">
         <Spinner label="Loading" />
       </div>
     );
@@ -64,33 +64,33 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-dvh bg-stone-50 lg:grid-cols-2">
-      <section className="hidden flex-col justify-between border-r border-stone-200 bg-white p-10 lg:flex">
+    <div className="grid min-h-dvh bg-canvas lg:grid-cols-2">
+      <section className="hidden flex-col justify-between border-r border-line bg-surface p-10 lg:flex">
         <Link href="/" className="flex items-center gap-3">
           <span
             aria-hidden="true"
-            className="grid h-9 w-9 place-items-center rounded-md bg-slate-900 text-sm font-semibold text-white"
+            className="grid h-9 w-9 place-items-center rounded-md bg-accent text-sm font-semibold text-canvas"
           >
-            LA
+            V
           </span>
-          <span className="text-sm font-semibold tracking-tight">LawAbidingAI</span>
+          <span className="text-sm font-semibold tracking-tight">VERITY</span>
         </Link>
 
         <div className="max-w-md">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
             Case workspace
           </p>
-          <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-slate-950">
+          <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-ink">
             Understand every account.
-            <span className="block text-slate-500">Without deciding the facts.</span>
+            <span className="block text-muted">Without deciding the facts.</span>
           </h1>
-          <p className="mt-4 text-sm leading-6 text-slate-600">
+          <p className="mt-4 text-sm leading-6 text-muted">
             Register witnesses, preserve their testimony, and build a shared chronological
             timeline where overlaps, gaps and disagreements stay visible.
           </p>
         </div>
 
-        <p className="max-w-sm text-xs leading-5 text-slate-500">
+        <p className="max-w-sm text-xs leading-5 text-muted">
           Prototype with fictional data. Generated visualisations are illustrative, not a
           reconstruction of any incident.
         </p>
@@ -100,14 +100,14 @@ export default function LoginPage() {
         <div className="w-full max-w-sm">
           <div className="lg:hidden">
             <Link href="/" className="text-sm font-semibold tracking-tight">
-              ← LawAbidingAI
+              ← VERITY
             </Link>
           </div>
 
-          <h2 className="mt-6 text-2xl font-semibold tracking-tight text-slate-950 lg:mt-0">
+          <h2 className="mt-6 text-2xl font-semibold tracking-tight text-ink lg:mt-0">
             Sign in
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-muted">
             Use a demo account or your assigned credentials.
           </p>
 
@@ -144,8 +144,8 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <div className="mt-8 border-t border-stone-200 pt-6">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="mt-8 border-t border-line pt-6">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               Demo accounts
             </p>
             <div className="mt-3 space-y-2">
@@ -158,17 +158,17 @@ export default function LoginPage() {
                     setPassword(account.password);
                     setError(null);
                   }}
-                  className="w-full rounded-md border border-stone-200 bg-white px-3 py-2 text-left transition-colors hover:border-slate-400 hover:bg-stone-50"
+                  className="w-full rounded-md border border-line bg-surface px-3 py-2 text-left transition-colors hover:border-tan hover:bg-canvas"
                 >
                   <span className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-slate-800">
+                    <span className="text-sm font-medium text-ink">
                       {account.label}
                     </span>
-                    <span className="font-mono text-[11px] text-slate-500">
+                    <span className="font-mono text-[11px] text-muted">
                       {account.email}
                     </span>
                   </span>
-                  <span className="mt-0.5 block text-xs text-slate-500">
+                  <span className="mt-0.5 block text-xs text-muted">
                     {account.description} · password {account.password}
                   </span>
                 </button>
@@ -176,8 +176,8 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <p className="mt-6 text-center text-xs text-slate-500">
-            <Link href="/" className="underline decoration-stone-300 underline-offset-2">
+          <p className="mt-6 text-center text-xs text-muted">
+            <Link href="/" className="underline decoration-tan underline-offset-2">
               Back to overview
             </Link>
           </p>

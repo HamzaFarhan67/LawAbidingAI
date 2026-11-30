@@ -230,14 +230,14 @@ export default function IntakePage() {
       <div>
         <Link
           href={`/cases/${caseId}`}
-          className="text-xs font-medium text-slate-500 hover:text-slate-800"
+          className="text-xs font-medium text-muted hover:text-ink"
         >
           ← {caseItem.title}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink">
           Testimony intake
         </h1>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">
           Record or upload one witness account. The original audio and transcript are
           preserved; later corrections are stored as separate versions.
         </p>
@@ -258,7 +258,7 @@ export default function IntakePage() {
             isOperator ? (
               <Link
                 href={`/cases/${caseId}`}
-                className="rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-700"
+                className="rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-canvas hover:bg-accent-strong"
               >
                 Go to witnesses
               </Link>
@@ -272,11 +272,11 @@ export default function IntakePage() {
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
                   <Badge tone="green">Testimony saved</Badge>
-                  <span className="font-mono text-xs text-slate-500">
+                  <span className="font-mono text-xs text-muted">
                     {created.witness_identifier}
                   </span>
                 </div>
-                <p className="text-sm leading-6 text-slate-600">
+                <p className="text-sm leading-6 text-muted">
                   {error
                     ? "The transcript is stored. You can retry the audio upload from the testimony page."
                     : "Redirecting to the testimony…"}
@@ -284,7 +284,7 @@ export default function IntakePage() {
                 {error ? <ErrorNote>{error}</ErrorNote> : null}
                 <Link
                   href={`/cases/${caseId}/testimonies/${created.id}`}
-                  className="inline-flex rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-700"
+                  className="inline-flex rounded-md bg-accent px-3.5 py-2 text-sm font-medium text-canvas hover:bg-accent-strong"
                 >
                   Open testimony
                 </Link>
@@ -346,7 +346,7 @@ export default function IntakePage() {
 
                 {selectedWitness ? (
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-slate-500">Sample transcript:</span>
+                    <span className="text-xs text-muted">Sample transcript:</span>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -427,12 +427,12 @@ export default function IntakePage() {
                     id="audio"
                     type="file"
                     accept="audio/*,.wav,.mp3,.webm,.m4a,.ogg"
-                    className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-md file:border file:border-stone-300 file:bg-white file:px-3 file:py-2 file:text-sm file:font-medium hover:file:border-slate-400"
+                    className="block w-full text-sm text-ink/80 file:mr-3 file:rounded-md file:border file:border-tan file:bg-surface file:px-3 file:py-2 file:text-sm file:font-medium hover:file:border-accent"
                     disabled={!isOperator}
                     onChange={(event) => setFile(event.target.files?.[0] ?? null)}
                   />
                   {file ? (
-                    <p className="mt-1 text-xs text-slate-500">Attached: {file.name}</p>
+                    <p className="mt-1 text-xs text-muted">Attached: {file.name}</p>
                   ) : null}
                 </Field>
 
@@ -441,7 +441,7 @@ export default function IntakePage() {
                 <div className="flex justify-end gap-2">
                   <Link
                     href={`/cases/${caseId}`}
-                    className="inline-flex items-center rounded-md border border-stone-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-stone-50"
+                    className="inline-flex items-center rounded-md border border-tan bg-surface px-3.5 py-2 text-sm font-medium text-ink hover:bg-canvas"
                   >
                     Cancel
                   </Link>
@@ -458,8 +458,8 @@ export default function IntakePage() {
 
           <aside className="space-y-3">
             <Card className="p-4">
-              <h2 className="text-sm font-semibold text-slate-800">What happens next</h2>
-              <ol className="mt-3 space-y-2 text-xs leading-5 text-slate-600">
+              <h2 className="text-sm font-semibold text-ink">What happens next</h2>
+              <ol className="mt-3 space-y-2 text-xs leading-5 text-muted">
                 <li>1. The testimony and original audio are stored.</li>
                 <li>2. A transcript can be corrected without replacing the original.</li>
                 <li>3. Analysis extracts scene details and may ask a few neutral questions.</li>
@@ -467,8 +467,8 @@ export default function IntakePage() {
               </ol>
             </Card>
             <Card className="p-4">
-              <h2 className="text-sm font-semibold text-slate-800">Preserved</h2>
-              <ul className="mt-3 space-y-1.5 text-xs leading-5 text-slate-600">
+              <h2 className="text-sm font-semibold text-ink">Preserved</h2>
+              <ul className="mt-3 space-y-1.5 text-xs leading-5 text-muted">
                 <li>Original audio file</li>
                 <li>Original transcript</li>
                 <li>Every correction version</li>

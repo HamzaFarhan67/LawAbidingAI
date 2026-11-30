@@ -60,7 +60,7 @@ export function ProcessingActions({
   if (!canTranscribe && !canAnalyse) {
     if (!hasTranscript && !testimony.original_audio_asset_id) {
       return (
-        <p className="text-xs leading-5 text-slate-500">
+        <p className="text-xs leading-5 text-muted">
           Add an audio recording or a transcript before processing can start.
         </p>
       );
@@ -93,7 +93,7 @@ export function ProcessingActions({
           </Button>
         ) : null}
       </div>
-      <p className="text-xs leading-5 text-slate-500">
+      <p className="text-xs leading-5 text-muted">
         {clarificationPending
           ? "Answer the scene question before rebuilding the scene specification."
           : hasSceneSpec

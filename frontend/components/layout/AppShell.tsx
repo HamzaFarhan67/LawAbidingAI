@@ -1,16 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
-import { Badge, Button, Spinner } from "@/components/ui/primitives";
+import { Spinner } from "@/components/ui/primitives";
 import { roleLabel } from "@/lib/format";
 import { useSession } from "@/lib/session";
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "AM";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { session, ready, signOut } = useSession();
   const router = useRouter();
+  const pathname = usePathname() ?? "/cases";
 
   useEffect(() => {
     if (ready && !session) {
@@ -20,105 +28,135 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   if (!ready || !session) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-stone-50">
+      <div className="grid min-h-dvh place-items-center bg-parchment">
         <Spinner label="Checking your session" />
       </div>
     );
   }
 
-  const isOperator = session.user.role === "operator";
+  const caseMatch = pathname.match(/^\/cases\/([^/]+)/);
+  const caseId = caseMatch?.[1] ?? null;
+
+  const nav = [
+    {
+      label: "Case Files",
+      href: "/cases",
+      active: pathname === "/cases",
+    },
+    {
+      label: "Witnesses",
+      href: caseId ? `/cases/${caseId}` : "/cases",
+      active: caseId !== null && pathname === `/cases/${caseId}`,
+    },
+    {
+      label: "Testimonies",
+      href: caseId ? `/cases/${caseId}/testimonies` : "/cases",
+      active:
+        caseId !== null &&
+        pathname.startsWith(`/cases/${caseId}/testimonies`) &&
+        !pathname.includes("/video"),
+    },
+    {
+      label: "POV Studio",
+      href: caseId ? `/cases/${caseId}/pov` : "/cases",
+      active: pathname.endsWith("/pov") || pathname.includes("/video"),
+    },
+    {
+      label: "Timeline",
+      href: caseId ? `/cases/${caseId}/timeline` : "/cases",
+      active: pathname.endsWith("/timeline"),
+    },
+  ];
 
   return (
-    <div className="flex min-h-dvh bg-stone-50 text-slate-900">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-stone-200 bg-white md:flex">
-        <div className="flex items-center gap-3 border-b border-stone-200 px-5 py-4">
-          <Link
-            href="/cases"
-            className="flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-          >
-            <span
-              aria-hidden="true"
-              className="grid h-9 w-9 place-items-center rounded-md bg-slate-900 text-sm font-semibold text-white"
+    <div className="flex min-h-screen flex-col bg-parchment text-espresso antialiased">
+      <header className="sticky top-0 z-50 w-full border-b border-linen bg-[#F4EDE2]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+          <div className="flex items-center gap-8">
+            <Link
+              href="/cases"
+              aria-label="Home"
+              className="group flex items-center gap-3 focus:outline-none"
             >
-              LA
-            </span>
-            <span className="leading-tight">
-              <span className="block text-sm font-semibold tracking-tight">
-                LawAbidingAI
-              </span>
-              <span className="block text-xs text-slate-500">Case workspace</span>
-            </span>
-          </Link>
-        </div>
-
-        <nav aria-label="Workspace" className="flex-1 space-y-1 px-3 py-4">
-          <Link
-            href="/cases"
-            className="block rounded-md bg-stone-100 px-3 py-2 text-sm font-medium text-slate-900"
-          >
-            Cases
-          </Link>
-          <Link
-            href="/cases"
-            className="block rounded-md px-3 py-2 text-sm text-slate-600 hover:bg-stone-100 hover:text-slate-900"
-          >
-            Timelines <span className="text-[11px] text-slate-400">(per case)</span>
-          </Link>
-          <span className="block cursor-not-allowed rounded-md px-3 py-2 text-sm text-slate-400">
-            Review queue <span className="text-[11px]">(Phase 6)</span>
-          </span>
-        </nav>
-
-        <div className="border-t border-stone-200 px-5 py-4">
-          <p className="text-xs leading-5 text-slate-500">
-            Organises accounts. Does not determine what happened.
-          </p>
-          <p className="mt-2 text-[11px] font-medium text-amber-700">
-            Prototype · fictional data
-          </p>
-        </div>
-      </aside>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4 border-b border-stone-200 bg-white px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3 md:hidden">
-            <Link href="/cases" className="text-sm font-semibold tracking-tight">
-              LawAbidingAI
+              <div className="flex h-8 w-8 items-center justify-center rounded bg-oxblood font-serif text-lg font-bold text-parchment shadow-sm">
+                M
+              </div>
+              <div className="leading-tight">
+                <span className="font-serif text-lg font-bold tracking-wider text-espresso transition-colors group-hover:text-oxblood">
+                  MASON &amp; COLE
+                </span>
+                <span className="-mt-1 block text-[10px] font-semibold uppercase tracking-widest text-saddle">
+                  Litigation Counsel
+                </span>
+              </div>
             </Link>
-          </div>
-          <div className="hidden md:block">
-            <p className="text-sm font-medium text-slate-700">
-              {isOperator ? "Operator workspace" : "Read-only case access"}
-            </p>
+
+            <nav className="hidden items-center gap-1 text-sm font-medium md:flex">
+              {nav.map((item) =>
+                item.active ? (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    aria-current="page"
+                    className="flex items-center gap-2 rounded-full border border-linen/70 bg-linen/50 px-3.5 py-1.5 font-semibold text-espresso transition-all"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-oxblood" />
+                    {item.label}
+                  </Link>
+                ) : (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className="rounded-full px-3.5 py-1.5 text-saddle transition-all hover:bg-linen/25 hover:text-espresso"
+                  >
+                    {item.label}
+                  </Link>
+                ),
+              )}
+            </nav>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <p className="text-sm font-medium leading-tight text-slate-900">
-                {session.user.name}
-              </p>
-              <p className="text-xs text-slate-500">{session.user.email}</p>
+          <div className="flex items-center gap-5">
+
+
+            <div className="flex items-center gap-3">
+              <div className="hidden text-left lg:block">
+                <p className="text-xs font-bold leading-none text-espresso">{session.user.name}</p>
+                <p className="mt-0.5 text-[11px] leading-tight text-saddle">
+                  {roleLabel(session.user.role)}
+                </p>
+              </div>
+              <button
+                type="button"
+                title="Sign out"
+                aria-label="Sign out"
+                onClick={() => {
+                  signOut();
+                  router.replace("/login");
+                }}
+                className="rounded-full p-1.5 text-saddle transition-colors hover:bg-linen/30 hover:text-espresso"
+              >
+                <span className="material-symbols-outlined text-[20px]">logout</span>
+              </button>
             </div>
-            <Badge tone={isOperator ? "blue" : "neutral"}>
-              {roleLabel(session.user.role)}
-            </Badge>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                signOut();
-                router.replace("/login");
-              }}
-            >
-              Sign out
-            </Button>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
-          {children}
-        </main>
-      </div>
+      <main className="flex flex-1 flex-col">{children}</main>
+
+      <footer className="mt-12 w-full border-t border-linen/80 bg-[#F4EDE2]/50 py-6 text-center text-xs text-saddle/80">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 sm:flex-row">
+          <p>© 2024 Mason &amp; Cole LLP. Confidential Work Product. All Rights Reserved.</p>
+          <div className="flex items-center gap-4 text-[11px]">
+            <span>Security Policy</span>
+            <span>•</span>
+            <span>Audit Trail</span>
+            <span>•</span>
+            <span>Matter Archival</span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

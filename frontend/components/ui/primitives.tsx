@@ -7,12 +7,12 @@ type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary:
-    "bg-slate-900 text-white hover:bg-slate-700 disabled:bg-slate-400 disabled:text-slate-100",
+    "bg-accent text-canvas hover:bg-accent-strong disabled:bg-tan disabled:text-muted",
   secondary:
-    "border border-stone-300 bg-white text-slate-800 hover:border-slate-400 hover:bg-stone-50 disabled:text-slate-400",
-  ghost: "text-slate-600 hover:bg-stone-100 hover:text-slate-900 disabled:text-slate-400",
+    "border border-tan bg-surface text-ink hover:border-muted hover:bg-hover disabled:text-muted/60",
+  ghost: "text-muted hover:bg-hover hover:text-ink disabled:text-muted/60",
   danger:
-    "border border-red-200 bg-red-50 text-red-800 hover:bg-red-100 disabled:text-red-300",
+    "border border-accent bg-accent-soft text-accent hover:bg-accent hover:text-canvas disabled:opacity-50",
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -31,8 +31,8 @@ export function Button({
     <button
       type={type}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:cursor-not-allowed",
-        size === "sm" ? "px-2.5 py-1.5 text-xs" : "px-3.5 py-2 text-sm",
+        "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed",
+        size === "sm" ? "px-2.5 py-1.5 text-xs" : "px-4 py-2 text-sm",
         BUTTON_STYLES[variant],
         className,
       )}
@@ -42,12 +42,12 @@ export function Button({
 }
 
 const BADGE_STYLES: Record<BadgeTone, string> = {
-  neutral: "border-stone-300 bg-stone-50 text-slate-700",
-  blue: "border-blue-200 bg-blue-50 text-blue-800",
-  green: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  amber: "border-amber-300 bg-amber-50 text-amber-900",
-  red: "border-red-200 bg-red-50 text-red-800",
-  gray: "border-stone-200 bg-stone-100 text-slate-500",
+  neutral: "border-line bg-canvas text-ink/80",
+  blue: "border-tan bg-sunken text-ink",
+  green: "border-tan bg-tan/40 text-ink",
+  amber: "border-tan bg-sunken text-accent",
+  red: "border-accent bg-accent text-canvas",
+  gray: "border-line bg-sunken text-muted",
 };
 
 export function Badge({
@@ -62,7 +62,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-5",
         BADGE_STYLES[tone],
         className,
       )}
@@ -80,8 +80,32 @@ export function Card({
   className?: string;
 }) {
   return (
-    <div className={cn("rounded-lg border border-stone-200 bg-white", className)}>
+    <div className={cn("rounded-lg border border-line bg-surface", className)}>
       {children}
+    </div>
+  );
+}
+
+export function StatCard({
+  label,
+  value,
+  note,
+}: {
+  label: string;
+  value: ReactNode;
+  note?: string;
+}) {
+  return (
+    <div className="rounded-lg border border-line bg-surface px-5 py-4">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+        {label}
+      </p>
+      <div className="mt-2 flex items-baseline gap-2">
+        <span className="text-2xl font-semibold tabular-nums tracking-tight text-ink">
+          {value}
+        </span>
+        {note ? <span className="text-xs text-muted">{note}</span> : null}
+      </div>
     </div>
   );
 }
@@ -99,24 +123,24 @@ export function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-800">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-ink">
         {label}
       </label>
       {children}
-      {hint ? <p className="text-xs leading-5 text-slate-500">{hint}</p> : null}
+      {hint ? <p className="text-xs leading-5 text-muted">{hint}</p> : null}
     </div>
   );
 }
 
 export const inputClass =
-  "w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-200 disabled:bg-stone-50";
+  "w-full rounded-md border border-tan bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-sunken";
 
 export function Spinner({ label = "Loading" }: { label?: string }) {
   return (
-    <span className="inline-flex items-center gap-2 text-sm text-slate-500" role="status">
+    <span className="inline-flex items-center gap-2 text-sm text-muted" role="status">
       <svg
         aria-hidden="true"
-        className="h-4 w-4 animate-spin text-slate-400"
+        className="h-4 w-4 animate-spin text-muted"
         viewBox="0 0 24 24"
         fill="none"
       >
@@ -149,9 +173,9 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-dashed border-stone-300 bg-white px-6 py-12 text-center">
-      <p className="text-sm font-semibold text-slate-800">{title}</p>
-      <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">{description}</p>
+    <div className="rounded-lg border border-dashed border-tan bg-surface px-6 py-12 text-center">
+      <p className="text-sm font-semibold text-ink">{title}</p>
+      <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-muted">{description}</p>
       {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
     </div>
   );
@@ -161,7 +185,7 @@ export function ErrorNote({ children }: { children: ReactNode }) {
   return (
     <div
       role="alert"
-      className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+      className="rounded-md border border-accent/40 bg-accent-soft px-3 py-2 text-sm text-accent"
     >
       {children}
     </div>
@@ -170,8 +194,65 @@ export function ErrorNote({ children }: { children: ReactNode }) {
 
 export function Notice({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-950/80">
+    <div className="rounded-md border border-tan bg-sunken px-3 py-2 text-sm leading-6 text-ink/80">
       {children}
+    </div>
+  );
+}
+
+export function Drawer({
+  open,
+  onClose,
+  eyebrow,
+  title,
+  subtitle,
+  children,
+  footer,
+}: {
+  open: boolean;
+  onClose: () => void;
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end">
+      <button
+        type="button"
+        aria-label="Close panel"
+        onClick={onClose}
+        className="absolute inset-0 bg-ink/25"
+      />
+      <aside className="relative flex h-full w-full max-w-xl flex-col bg-surface shadow-2xl">
+        <header className="flex items-start justify-between gap-4 border-b border-line px-8 py-6">
+          <div>
+            {eyebrow ? (
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                {eyebrow}
+              </p>
+            ) : null}
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink">{title}</h2>
+            {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="rounded-md p-1.5 text-muted transition-colors hover:bg-hover hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </header>
+        <div className="flex-1 overflow-y-auto px-8 py-6">{children}</div>
+        {footer ? (
+          <footer className="border-t border-line px-8 py-4">{footer}</footer>
+        ) : null}
+      </aside>
     </div>
   );
 }

@@ -60,14 +60,14 @@ export function ReferenceImages({
   return (
     <Card className="p-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
           Reference images
         </h2>
-        <span className="text-xs text-slate-400">{images.length}</span>
+        <span className="text-xs text-muted/70">{images.length}</span>
       </div>
 
       {images.length === 0 ? (
-        <p className="mt-2 text-xs leading-5 text-slate-500">
+        <p className="mt-2 text-xs leading-5 text-muted">
           No reference images. Reference material is optional; uploads are not treated as proof
           of the incident.
         </p>
@@ -81,7 +81,7 @@ export function ReferenceImages({
                 alt={asset.filename}
               />
               <div className="mt-1 flex items-center justify-between gap-1">
-                <span className="truncate text-[11px] text-slate-400">{asset.filename}</span>
+                <span className="truncate text-[11px] text-muted/70">{asset.filename}</span>
                 <Badge tone="neutral">
                   {humanize(String(asset.asset_metadata.usage_role ?? "reference"))}
                 </Badge>
@@ -92,7 +92,7 @@ export function ReferenceImages({
       )}
 
       {isOperator ? (
-        <div className="mt-4 space-y-3 border-t border-stone-200 pt-3">
+        <div className="mt-4 space-y-3 border-t border-line pt-3">
           <Field label="Usage" htmlFor="image-role">
             <select
               id="image-role"
@@ -111,7 +111,7 @@ export function ReferenceImages({
             ref={inputRef}
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-md file:border file:border-stone-300 file:bg-white file:px-3 file:py-2 file:text-sm file:font-medium hover:file:border-slate-400"
+            className="block w-full text-sm text-ink/80 file:mr-3 file:rounded-md file:border file:border-tan file:bg-surface file:px-3 file:py-2 file:text-sm file:font-medium hover:file:border-accent"
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
           />
           {error ? <ErrorNote>{error}</ErrorNote> : null}

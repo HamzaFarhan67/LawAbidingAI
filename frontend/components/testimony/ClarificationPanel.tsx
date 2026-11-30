@@ -52,10 +52,10 @@ export function ClarificationPanel({
   if (!state || state.total_count === 0) {
     return (
       <Card className="p-4">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
           Scene clarification
         </h2>
-        <p className="mt-2 text-xs leading-5 text-slate-500">
+        <p className="mt-2 text-xs leading-5 text-muted">
           No clarification questions. Analysis did not need more scene detail.
         </p>
       </Card>
@@ -67,17 +67,17 @@ export function ClarificationPanel({
   return (
     <Card className="p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
           Scene clarification
         </h2>
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-muted/70">
           {state.answered_count} / {state.total_count} answered
         </span>
       </div>
 
       {current ? (
         <div className="mt-3 space-y-3">
-          <p className="text-sm leading-6 text-slate-800">{current.text}</p>
+          <p className="text-sm leading-6 text-ink">{current.text}</p>
           {isOperator ? (
             <>
               <Field label="Witness answer" htmlFor="clarification-answer">
@@ -111,38 +111,38 @@ export function ClarificationPanel({
                   {busy ? "Saving…" : "Save answer"}
                 </Button>
               </div>
-              <p className="text-[11px] leading-5 text-slate-400">
+              <p className="text-[11px] leading-5 text-muted/70">
                 Unknown answers are preserved and stay unknown. This is scene clarification, not
                 cross-examination.
               </p>
             </>
           ) : (
-            <p className="text-xs leading-5 text-slate-500">
+            <p className="text-xs leading-5 text-muted">
               Only a case operator can answer clarification questions.
             </p>
           )}
         </div>
       ) : (
-        <p className="mt-3 text-xs leading-5 text-emerald-700">
+        <p className="mt-3 text-xs leading-5 text-ink">
           All clarification questions have been answered.
         </p>
       )}
 
       <ol className="mt-4 space-y-2">
         {state.questions.map((question) => (
-          <li key={question.id} className="rounded-md border border-stone-200 px-3 py-2">
+          <li key={question.id} className="rounded-md border border-line px-3 py-2">
             <div className="flex items-start justify-between gap-2">
-              <p className="text-xs leading-5 text-slate-700">{question.text}</p>
+              <p className="text-xs leading-5 text-ink/80">{question.text}</p>
               <Badge tone={question.status === "answered" ? "green" : "amber"}>
                 {question.status}
               </Badge>
             </div>
             {question.answer ? (
               <div className="mt-1.5">
-                <p className="text-xs leading-5 text-slate-800">
+                <p className="text-xs leading-5 text-ink">
                   “{question.answer.answer_text}”
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-400">
+                <p className="mt-0.5 text-[11px] text-muted/70">
                   {question.answer.answer_kind === "unknown" ? "Stored as unknown" : "Answer"} ·{" "}
                   {formatDateTime(question.answer.created_at)}
                 </p>

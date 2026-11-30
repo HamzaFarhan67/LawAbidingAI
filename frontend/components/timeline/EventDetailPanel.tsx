@@ -33,10 +33,10 @@ export function EventDetailPanel({
     <Card className="p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
+          <p className="text-[11px] font-medium uppercase tracking-wide text-muted/70">
             {group.time_label}
           </p>
-          <h2 className="mt-1 text-base font-semibold leading-6 text-slate-950">
+          <h2 className="mt-1 text-base font-semibold leading-6 text-ink">
             {group.event.title}
           </h2>
         </div>
@@ -65,10 +65,10 @@ export function EventDetailPanel({
         </div>
       ) : null}
 
-      <p className="mt-3 text-sm leading-6 text-slate-700">{group.event.summary}</p>
+      <p className="mt-3 text-sm leading-6 text-ink/80">{group.event.summary}</p>
 
       <section className="mt-4">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
           Witness descriptions
         </h3>
         <div className="mt-2 space-y-2">
@@ -77,12 +77,12 @@ export function EventDetailPanel({
             return (
               <article
                 key={observation.id}
-                className="rounded-md border border-stone-200 px-3 py-2"
+                className="rounded-md border border-line px-3 py-2"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Badge tone="blue">{observation.witness_identifier}</Badge>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-muted/70">
                       {observation.witness_display_name || "Witness account"}
                     </span>
                   </div>
@@ -91,10 +91,10 @@ export function EventDetailPanel({
                     <Badge tone="neutral">{sourceLabel(observation.source_type)}</Badge>
                   </div>
                 </div>
-                <p className="mt-2 text-sm leading-6 text-slate-800">
+                <p className="mt-2 text-sm leading-6 text-ink">
                   {observation.description}
                 </p>
-                <blockquote className="mt-1.5 border-l-2 border-stone-200 pl-2 text-xs italic leading-5 text-slate-500">
+                <blockquote className="mt-1.5 border-l-2 border-line pl-2 text-xs italic leading-5 text-muted">
                   “{observation.excerpt}”
                 </blockquote>
               </article>
@@ -105,17 +105,17 @@ export function EventDetailPanel({
 
       {group.conflicts.length > 0 ? (
         <section className="mt-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
             Conflicts
           </h3>
           <ul className="mt-2 space-y-2">
             {group.conflicts.map((conflict) => (
               <li
                 key={conflict.id}
-                className="rounded-md border border-red-200 bg-red-50 px-3 py-2"
+                className="rounded-md border border-accent/40 bg-accent-soft px-3 py-2"
               >
-                <p className="text-xs font-medium text-red-900">Accounts differ</p>
-                <p className="mt-1 text-xs leading-5 text-red-800">
+                <p className="text-xs font-medium text-accent">Accounts differ</p>
+                <p className="mt-1 text-xs leading-5 text-accent">
                   {conflict.description}
                 </p>
               </li>
@@ -126,13 +126,13 @@ export function EventDetailPanel({
 
       {group.relationships.length > 0 ? (
         <section className="mt-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
             Related events
           </h3>
           <ul className="mt-2 space-y-1.5">
             {group.relationships.map((relationship) => (
-              <li key={relationship.id} className="text-xs leading-5 text-slate-600">
-                <span className="font-medium text-slate-800">
+              <li key={relationship.id} className="text-xs leading-5 text-muted">
+                <span className="font-medium text-ink">
                   {relationship.relationship_type.replaceAll("_", " ")}
                 </span>
                 {relationship.explanation ? ` — ${relationship.explanation}` : ""}
@@ -143,11 +143,11 @@ export function EventDetailPanel({
       ) : null}
 
       <section className="mt-4">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
           Sources
         </h3>
         {group.media.length === 0 ? (
-          <p className="mt-2 text-xs leading-5 text-slate-500">
+          <p className="mt-2 text-xs leading-5 text-muted">
             The transcript excerpt above is the source for this event.
           </p>
         ) : (
@@ -157,7 +157,7 @@ export function EventDetailPanel({
                 {token ? (
                   <AuthenticatedVideo contentUrl={item.content_url} token={token} />
                 ) : null}
-                <p className="mt-1 text-[11px] text-slate-400">
+                <p className="mt-1 text-[11px] text-muted/70">
                   Illustrative visualisation · {item.filename}
                 </p>
               </div>
@@ -173,7 +173,7 @@ export function EventDetailPanel({
                         alt={item.filename}
                       />
                     ) : null}
-                    <p className="mt-1 truncate text-[11px] text-slate-400">
+                    <p className="mt-1 truncate text-[11px] text-muted/70">
                       {item.filename}
                     </p>
                   </div>
@@ -198,7 +198,7 @@ export function EventDetailPanel({
       {testimonyId ? (
         <Link
           href={`/cases/${caseId}/testimonies/${testimonyId}`}
-          className="mt-4 inline-block text-xs font-medium text-slate-700 underline underline-offset-2"
+          className="mt-4 inline-block text-xs font-medium text-ink/80 underline underline-offset-2"
         >
           Open testimony for transcript, clarifications and full sources
         </Link>

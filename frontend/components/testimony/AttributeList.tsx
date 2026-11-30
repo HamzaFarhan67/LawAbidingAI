@@ -10,7 +10,7 @@ export function AttributeList({
   empty?: string;
 }) {
   if (attributes.length === 0) {
-    return empty ? <p className="text-xs leading-5 text-slate-500">{empty}</p> : null;
+    return empty ? <p className="text-xs leading-5 text-muted">{empty}</p> : null;
   }
   return (
     <ul className="space-y-2">
@@ -19,10 +19,10 @@ export function AttributeList({
         return (
           <li
             key={`${attribute.value}-${index}`}
-            className="rounded-md border border-stone-200 px-3 py-2"
+            className="rounded-md border border-line px-3 py-2"
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <p className="min-w-0 flex-1 text-sm leading-6 text-slate-800">
+              <p className="min-w-0 flex-1 text-sm leading-6 text-ink">
                 {attribute.value}
               </p>
               <div className="flex shrink-0 flex-wrap gap-1">
@@ -31,12 +31,12 @@ export function AttributeList({
               </div>
             </div>
             {attribute.excerpt ? (
-              <p className="mt-1.5 border-l-2 border-stone-200 pl-2 text-xs italic leading-5 text-slate-500">
+              <p className="mt-1.5 border-l-2 border-line pl-2 text-xs italic leading-5 text-muted">
                 “{attribute.excerpt}”
               </p>
             ) : null}
             {attribute.explanation ? (
-              <p className="mt-1 text-xs leading-5 text-amber-800">
+              <p className="mt-1 text-xs leading-5 text-accent">
                 {attribute.explanation}
               </p>
             ) : null}
