@@ -13,13 +13,20 @@ from pydantic import BaseModel, ValidationError
 from app.core.config import Settings
 from app.providers.llm.base import (
     ClarificationRequest,
+    EventExtractionRequest,
     ImageAnalysisRequest,
     LLMProvider,
     LLMProviderError,
     SceneSpecificationRequest,
     TestimonyAnalysisRequest,
 )
-from app.providers.llm.prompts import clarification, extraction, image_analysis, scene
+from app.providers.llm.prompts import (
+    clarification,
+    events,
+    extraction,
+    image_analysis,
+    scene,
+)
 from app.providers.openrouter_client import api_key, build_client, error_message
 from app.schemas.ai import (
     ClarificationPlan,
@@ -27,6 +34,7 @@ from app.schemas.ai import (
     SceneSpecification,
     TestimonyAnalysis,
 )
+from app.schemas.events import ExtractedEvents
 
 logger = logging.getLogger(__name__)
 
@@ -291,4 +299,25 @@ class OpenRouterLLMProvider(LLMProvider):
             max_tokens=10000,
         )
         assert isinstance(result, SceneSpecification)
+        return result
+
+    def extract_events(self, request: EventExtractionRequest) -> ExtractedEvents:
+        analysis_json = (
+            request.analysis.model_dump_json(indent=2) if request.analysis else None
+        )
+        prompt = events.build_prompt(
+            request.transcript, request.witness_identifier, analysis_json
+        )
+        messages = [
+            {"role": "system", "content": events.SYSTEM},
+            {"role": "user", "content": prompt},
+        ]
+        result = self._complete_json(
+            model=self.model,
+            messages=messages,
+            schema_model=ExtractedEvents,
+            schema_name="extracted_events",
+            max_tokens=7000,
+        )
+        assert isinstance(result, ExtractedEvents)
         return result

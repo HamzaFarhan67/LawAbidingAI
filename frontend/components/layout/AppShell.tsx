@@ -58,9 +58,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             Cases
           </Link>
-          <span className="block cursor-not-allowed rounded-md px-3 py-2 text-sm text-slate-400">
-            Timeline <span className="text-[11px]">(Phase 4)</span>
-          </span>
+          <Link
+            href="/cases"
+            className="block rounded-md px-3 py-2 text-sm text-slate-600 hover:bg-stone-100 hover:text-slate-900"
+          >
+            Timelines <span className="text-[11px] text-slate-400">(per case)</span>
+          </Link>
           <span className="block cursor-not-allowed rounded-md px-3 py-2 text-sm text-slate-400">
             Review queue <span className="text-[11px]">(Phase 6)</span>
           </span>

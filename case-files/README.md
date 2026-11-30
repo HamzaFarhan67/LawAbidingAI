@@ -183,12 +183,29 @@ W001, W002 and W003 all have a scene specification after their clarification ans
 each can produce its own clip. Building a new scene specification version (for example
 after adding a reference image) allows another clip without removing the earlier one.
 
-## Step 7 — Role test
+## Step 7 — Extract events and open the timeline
+
+For each witness after analysis:
+
+1. On the testimony page choose **Extract events**.
+2. Wait for the event count to appear, then choose **Open timeline**.
+3. Switch between **Combined** and **Individual witness**.
+4. Select event cards to read each witness description, excerpt, certainty and source
+   labels. Reference images, audio and generated video appear under Sources.
+5. Proposed events carry a **Proposed** badge and a preview notice. They are operator-only
+   until the approval phase is built.
+6. The timeline uses the witness's described order. It does not invent clock times; relative
+   labels such as “After the argument” or “Just after nine” are kept as written.
+
+Expected event counts with the mock fixtures: W001 gallery ≥ 6, W002 gallery 6, W003
+gallery 4, shop W001 5, shop W002 4.
+
+## Step 8 — Role test
 
 Sign out and sign in as `viewer@example.com` / `viewer123`. You should be able to read the
 case, transcripts, audio, images, analysis, clarification answers, scene specifications and
-generated clips, but every processing or generation control is hidden and backend writes
-return `403`.
+generated clips. Processing and generation controls are hidden, backend writes return `403`,
+and the timeline shows no proposed events.
 
 ## Things this case exercises
 

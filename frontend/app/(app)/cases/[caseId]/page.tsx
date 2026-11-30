@@ -152,8 +152,14 @@ export default function CasePage() {
             Timeline status
           </p>
           <p className="mt-1 text-sm font-medium text-slate-700">
-            Not built yet <span className="text-xs text-slate-400">(Phase 4)</span>
+            {testimonies.length > 0 ? "Extract events from a testimony" : "No events yet"}
           </p>
+          <Link
+            href={`/cases/${caseId}/timeline`}
+            className="mt-2 inline-block text-xs font-medium text-slate-700 underline underline-offset-2"
+          >
+            Open timeline
+          </Link>
         </Card>
       </div>
 

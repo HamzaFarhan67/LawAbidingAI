@@ -240,3 +240,103 @@ export interface VideoGeneration {
   finished_at: string | null;
   content_url: string | null;
 }
+
+export interface EventSummary {
+  id: string;
+  title: string;
+  summary: string;
+  chronology_index: number | null;
+  approval_status: "proposed" | "approved" | "rejected";
+  created_at: string;
+}
+
+export interface TimelineCase {
+  id: string;
+  title: string;
+}
+
+export interface TimelineVersion {
+  number: number;
+  approved_at: string | null;
+}
+
+export interface TimelineLane {
+  witness_id: string;
+  identifier: string;
+  display_name: string | null;
+}
+
+export interface TimelineEvent {
+  id: string;
+  title: string;
+  summary: string;
+  temporal_data: Record<string, unknown>;
+  location_data: Record<string, unknown>;
+  chronology_index: number | null;
+  approval_status: "proposed" | "approved" | "rejected";
+}
+
+export interface TimelineObservation {
+  id: string;
+  witness_id: string;
+  witness_identifier: string;
+  witness_display_name: string | null;
+  testimony_id: string;
+  description: string;
+  excerpt: string;
+  certainty: string;
+  source_type: string;
+  temporal_data: Record<string, unknown>;
+  spatial_data: Record<string, unknown>;
+}
+
+export interface TimelineMedia {
+  id: string;
+  asset_type: string;
+  filename: string;
+  mime_type: string;
+  presentation_approved: boolean;
+  uploaded_at: string;
+  content_url: string;
+}
+
+export interface TimelineConflict {
+  id: string;
+  conflict_type: string;
+  description: string;
+  status: string;
+  approval_status: string;
+}
+
+export interface TimelineRelationship {
+  id: string;
+  source_event_id: string;
+  target_event_id: string;
+  relationship_type: string;
+  confidence: string;
+  explanation: string;
+}
+
+export interface TimelineGroup {
+  chronology_index: number | null;
+  ordering: "established" | "uncertain";
+  time_label: string;
+  event: TimelineEvent;
+  observations: TimelineObservation[];
+  media: TimelineMedia[];
+  conflicts: TimelineConflict[];
+  relationships: TimelineRelationship[];
+  has_video: boolean;
+  has_conflict: boolean;
+  source_count: number;
+  proposed: boolean;
+}
+
+export interface TimelineResponse {
+  case: TimelineCase;
+  version: TimelineVersion | null;
+  proposed: boolean;
+  view: string;
+  lanes: TimelineLane[];
+  groups: TimelineGroup[];
+}

@@ -11,6 +11,7 @@ import pytest
 from app.core.config import Settings
 from app.providers.llm.base import (
     ClarificationRequest,
+    EventExtractionRequest,
     ImageAnalysisRequest,
     SceneSpecificationRequest,
 )
@@ -24,6 +25,7 @@ from app.providers.video.base import VideoReferenceImage, VideoRequest
 from app.providers.video.openrouter import OpenRouterVideoProvider
 from app.schemas.ai import ClarificationPlan, ImageAnalysis, SceneSpecification
 from app.schemas.ai import TestimonyAnalysis as AnalysisModel
+from app.schemas.events import ExtractedEvents
 
 ANALYSIS = {
     "scene_ready": True,
@@ -52,6 +54,28 @@ SCENE = {
     "uncertainties": [],
     "clarifications": [],
     "notes": [],
+}
+EVENTS = {
+    "events": [
+        {
+            "sequence": 1,
+            "title": "A person enters",
+            "summary": "A person entered the room.",
+            "actors": ["a person"],
+            "objects": ["door"],
+            "action": "A person entered.",
+            "location": "the room",
+            "temporal_data": {
+                "kind": "relative",
+                "label": "At the start",
+                "confidence": "inferred",
+            },
+            "spatial_data": "The person came through the door.",
+            "excerpt": "A person entered.",
+            "certainty": "explicit",
+            "source_type": "original_testimony",
+        }
+    ]
 }
 
 
@@ -172,6 +196,24 @@ def test_llm_clarification_and_scene_contracts() -> None:
         SceneSpecificationRequest(transcript="A short account.", analysis=analysis)
     )
     assert isinstance(specification, SceneSpecification)
+
+
+def test_llm_event_extraction_contract() -> None:
+    captured: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(json.loads(request.content))
+        return _chat_response(EVENTS)
+
+    provider = OpenRouterLLMProvider(_settings(), client=_client(handler))
+    result = provider.extract_events(
+        EventExtractionRequest(
+            transcript="A person entered.", witness_identifier="W001"
+        )
+    )
+    assert isinstance(result, ExtractedEvents)
+    assert result.events[0].sequence == 1
+    assert captured[0]["response_format"]["json_schema"]["name"] == "extracted_events"
 
 
 def test_image_analysis_sends_a_data_url_with_the_vision_model() -> None:

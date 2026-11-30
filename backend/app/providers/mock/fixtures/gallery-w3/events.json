@@ -1,0 +1,80 @@
+{
+  "events": [
+    {
+      "sequence": 1,
+      "title": "Two men leave the gallery side door",
+      "summary": "A passerby saw two men in dark clothes come out of the gallery side door just after nine.",
+      "actors": ["two men"],
+      "objects": [],
+      "action": "Two men came out of the side door.",
+      "location": "Gallery side door",
+      "temporal_data": {
+        "kind": "approximate",
+        "label": "Just after nine",
+        "precision": "hour",
+        "confidence": "explicit"
+      },
+      "spatial_data": "The witness was walking past the gallery on the street.",
+      "excerpt": "I saw two men in dark clothes come out of the side door",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 2,
+      "title": "The men carry a flat object",
+      "summary": "The two men carried something flat between them, possibly a frame or board.",
+      "actors": ["two men"],
+      "objects": ["flat object", "frame or board"],
+      "action": "The men carried a flat object between them.",
+      "location": "Outside the gallery side door",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "Then",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The object was carried between the two men.",
+      "excerpt": "They were carrying something flat between them, maybe a frame or a board",
+      "certainty": "uncertain",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 3,
+      "title": "The men load the object into a dark car",
+      "summary": "The men put the flat object into the back of a dark car.",
+      "actors": ["two men"],
+      "objects": ["flat object", "dark car"],
+      "action": "The men loaded the object into the back of a dark car.",
+      "location": "Street outside the gallery",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "Then",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The car was parked on the street near the side door.",
+      "excerpt": "They put it in the back of a dark car",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 4,
+      "title": "The dark car drives toward the main road",
+      "summary": "The car drove off quickly toward the main road.",
+      "actors": [],
+      "objects": ["dark car"],
+      "action": "The dark car drove toward the main road.",
+      "location": "Main road",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After loading the object",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The car moved away from the side entrance toward the main road.",
+      "excerpt": "drove off quickly towards the main road",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "events": [
+    {
+      "sequence": 1,
+      "title": "A car arrives outside the shop",
+      "summary": "A car arrived while the witness watched from across the road.",
+      "actors": ["a car"],
+      "objects": ["car"],
+      "action": "A car arrived outside the shop.",
+      "location": "Outside the shop",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "While the witness watched from across the road",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The witness was across the road from the shop.",
+      "excerpt": "A car arrived",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 2,
+      "title": "Two men shout at each other",
+      "summary": "Two men were shouting at each other outside the shop.",
+      "actors": ["two men"],
+      "objects": [],
+      "action": "Two men shouted at each other.",
+      "location": "Outside the shop",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "Then",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The witness remained across the road.",
+      "excerpt": "two men were shouting at each other",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 3,
+      "title": "One man pushes the other",
+      "summary": "The witness saw one of the two men push the other.",
+      "actors": ["one of the two men", "the other man"],
+      "objects": [],
+      "action": "One of the two men pushed the other.",
+      "location": "Outside the shop",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After the shouting",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The witness saw the push from across the road.",
+      "excerpt": "I saw one of them push the other",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 4,
+      "title": "The man in the dark jacket walks east",
+      "summary": "After the push, the man in the dark jacket walked away east.",
+      "actors": ["the man in the dark jacket"],
+      "objects": [],
+      "action": "The man in the dark jacket walked away east.",
+      "location": "East of the shop",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After the push",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "He walked away to the east.",
+      "excerpt": "the man in the dark jacket walked away east",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import {
 } from "@/components/media/AuthenticatedMedia";
 import { AnalysisPanel } from "@/components/testimony/AnalysisPanel";
 import { ClarificationPanel } from "@/components/testimony/ClarificationPanel";
+import { ExtractEvents } from "@/components/testimony/ExtractEvents";
 import { ProcessingActions } from "@/components/testimony/ProcessingActions";
 import { ReferenceImages } from "@/components/testimony/ReferenceImages";
 import { SceneSpecPanel } from "@/components/testimony/SceneSpecPanel";
@@ -318,6 +319,14 @@ export default function TestimonyPage() {
             versions={scenes}
             clarificationPending={clarificationPending}
             onChanged={load}
+          />
+
+          <ExtractEvents
+            caseId={caseId}
+            testimonyId={testimony.id}
+            witnessId={testimony.witness_id}
+            token={session?.token ?? ""}
+            isOperator={Boolean(isOperator)}
           />
 
           {scene ? (

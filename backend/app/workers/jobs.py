@@ -39,6 +39,10 @@ def _dispatch(db, job: ProcessingJob) -> None:
         from app.services.video_generation_service import run_generation
 
         run_generation(db, testimony, job)
+    elif job.job_type == JobType.EXTRACT_EVENTS.value:
+        from app.services.event_extraction_service import run_event_extraction
+
+        run_event_extraction(db, testimony, job)
     else:
         raise AppError(
             501,

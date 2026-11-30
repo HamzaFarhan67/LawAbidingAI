@@ -1,0 +1,118 @@
+{
+  "events": [
+    {
+      "sequence": 1,
+      "title": "Two men arrive at the staff entrance",
+      "summary": "Two men in dark jackets came to the gallery staff entrance after closing.",
+      "actors": ["two men"],
+      "objects": [],
+      "action": "Two men arrived at the staff entrance wearing dark jackets.",
+      "location": "Gallery staff entrance",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After closing",
+        "precision": null,
+        "confidence": "explicit"
+      },
+      "spatial_data": "The guard was at the front desk near the entrance.",
+      "excerpt": "Two men came to the staff entrance wearing dark jackets",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 2,
+      "title": "One man claims to be with the police",
+      "summary": "One of the men said he was with the police, and the guard opened the door.",
+      "actors": ["one of the two men", "the guard"],
+      "objects": ["door"],
+      "action": "One man claimed to be with the police and the guard opened the door.",
+      "location": "Gallery staff entrance",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "Then",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The guard and the two men were at the staff entrance.",
+      "excerpt": "One of them said he was with the police and asked to be let in. I opened the door.",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 3,
+      "title": "The men escort the guard to the back office",
+      "summary": "The two men walked the guard to the back office and told him to lie on the floor.",
+      "actors": ["two men", "the guard"],
+      "objects": [],
+      "action": "The men escorted the guard to the back office.",
+      "location": "Back office",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "Then",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The back office was inside the gallery, away from the front desk.",
+      "excerpt": "They walked me to the back office and told me to lie on the floor",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 4,
+      "title": "One man ties the guard's wrists",
+      "summary": "One of the men tied the guard's wrists with tape.",
+      "actors": ["one of the two men", "the guard"],
+      "objects": ["tape"],
+      "action": "One man tied the guard's wrists with tape.",
+      "location": "Back office",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After reaching the back office",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The guard was on the floor in the back office.",
+      "excerpt": "One of them tied my wrists with tape",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 5,
+      "title": "The men move through the galleries",
+      "summary": "The guard heard the men moving through the galleries for about twenty minutes.",
+      "actors": ["two men"],
+      "objects": [],
+      "action": "The men moved through the galleries.",
+      "location": "Gallery rooms",
+      "temporal_data": {
+        "kind": "approximate",
+        "label": "For about twenty minutes",
+        "precision": "minute",
+        "confidence": "uncertain"
+      },
+      "spatial_data": "The guard remained in the back office while the men moved elsewhere.",
+      "excerpt": "I heard them moving through the galleries for maybe twenty minutes",
+      "certainty": "uncertain",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 6,
+      "title": "The guard calls the police after freeing himself",
+      "summary": "After getting free, the guard called the police.",
+      "actors": ["the guard"],
+      "objects": [],
+      "action": "The guard called the police.",
+      "location": "Gallery",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "Later",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The guard was still inside the gallery.",
+      "excerpt": "When I got free I called the police",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    }
+  ]
+}

@@ -11,11 +11,13 @@ from app.api.routes import (
     auth,
     cases,
     clarification,
+    events,
     health,
     media,
     processing,
     scene,
     testimonies,
+    timeline,
     video,
     witnesses,
 )
@@ -64,6 +66,8 @@ def create_app() -> FastAPI:
         clarification,
         scene,
         video,
+        events,
+        timeline,
     ):
         app.include_router(module.router, prefix=settings.api_prefix)
 

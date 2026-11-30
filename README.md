@@ -20,7 +20,7 @@ differ, and what remains unknown.
 | 1 | Auth, cases, witnesses, testimony intake, media | **complete** |
 | 2 | Transcription, analysis, clarification, scene spec | **complete** |
 | 3 | Individual video generation | **complete** |
-| 4 | Event extraction, single-witness timeline | planned |
+| 4 | Event extraction, single-witness timeline | **complete** |
 | 5 | Multi-witness correlation and conflicts | planned |
 | 6 | Operator approval and versioning | planned |
 | 7 | UI polish, roles, presentation view | planned |
@@ -224,6 +224,12 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
   6–10 second 1280×720 H.264 output
 - Async generation with active-job deduplication, attempt cap, retry, and version-linked
   output assets that never overwrite previous clips
+- Event extraction into proposed timeline rows with actors, objects, action, location,
+  temporal label, excerpt, certainty and witness source
+- Combined and individual-witness timeline views with witness lanes, chronological
+  ordering, event cards, source excerpts, media links and a detail panel
+- Operator-only proposed-event preview; viewers see approved rows only (approval arrives
+  in Phase 6)
 - Magic-byte upload validation, size limits, SHA-256 deduplication
 - Local storage with authenticated media streaming (no public file URLs)
 - Case dashboard, witness list, testimony view, audio playback, processing panels
@@ -242,8 +248,12 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
    the other), then build the scene specification.
 8. On either testimony, open **Open video**, choose **Generate video**, and watch the
    labelled illustrative clip. Confirm retry behaviour by forcing a failure only in tests.
-9. Sign out and sign in as the viewer: processing controls are hidden, but analysis,
-   clarifications, scene specifications and generated clips are readable.
+9. On a testimony page choose **Extract events**, then **Open timeline**. Switch between
+   Combined and Individual witness views, select event cards, and inspect each witness
+   description, excerpt and linked sources. Proposed events show a Proposed badge.
+10. Sign out and sign in as the viewer: processing controls are hidden, and the timeline
+    shows no proposed events. Analysis, clarifications, scene specifications and generated
+    clips remain readable.
 
 ## Roadmap
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from app.providers.llm.base import (
     ClarificationRequest,
+    EventExtractionRequest,
     ImageAnalysisRequest,
     LLMProvider,
     SceneSpecificationRequest,
@@ -16,6 +17,7 @@ from app.schemas.ai import (
     SceneSpecification,
     TestimonyAnalysis,
 )
+from app.schemas.events import ExtractedEvents
 
 
 class MockLLMProvider(LLMProvider):
@@ -46,3 +48,8 @@ class MockLLMProvider(LLMProvider):
         scenario = self._scenario(request.scenario_key, request.witness_identifier)
         payload = load_fixture(scenario, "scene.json")
         return SceneSpecification.model_validate(payload)
+
+    def extract_events(self, request: EventExtractionRequest) -> ExtractedEvents:
+        scenario = self._scenario(request.scenario_key, request.witness_identifier)
+        payload = load_fixture(scenario, "events.json")
+        return ExtractedEvents.model_validate(payload)

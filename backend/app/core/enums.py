@@ -64,6 +64,7 @@ class JobType(StrEnum):
     TRANSCRIBE = "transcribe"
     ANALYSE = "analyse"
     GENERATE_VIDEO = "generate_video"
+    EXTRACT_EVENTS = "extract_events"
     PROPOSE_UPDATE = "propose_update"
 
 
@@ -106,3 +107,48 @@ class VideoGenerationStatus(StrEnum):
     RUNNING = "running"
     SUCCEEDED = "succeeded"
     FAILED = "failed"
+
+
+class ApprovalStatus(StrEnum):
+    PROPOSED = "proposed"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
+class TimelineUpdateStatus(StrEnum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    SUPERSEDED = "superseded"
+
+
+class RelationshipType(StrEnum):
+    BEFORE = "before"
+    AFTER = "after"
+    DURING = "during"
+    OVERLAPS = "overlaps"
+    POSSIBLY_SAME_EVENT = "possibly_same_event"
+    RELATED_TO = "related_to"
+    CONFLICTS_WITH = "conflicts_with"
+
+
+class ConflictType(StrEnum):
+    ACTION_CONFLICT = "action_conflict"
+    IDENTITY_CONFLICT = "identity_conflict"
+    APPEARANCE_CONFLICT = "appearance_conflict"
+    OBJECT_CONFLICT = "object_conflict"
+    LOCATION_CONFLICT = "location_conflict"
+    DIRECTION_CONFLICT = "direction_conflict"
+    TIMELINE_CONFLICT = "timeline_conflict"
+    SPATIAL_CONFLICT = "spatial_conflict"
+    SEQUENCE_CONFLICT = "sequence_conflict"
+    DESCRIPTION_CONFLICT = "description_conflict"
+    OBSERVATION_GAP = "observation_gap"
+
+
+class ConflictStatus(StrEnum):
+    DETECTED = "detected"
+    OPERATOR_REVIEWED = "operator_reviewed"
+    LINKED_TO_EVENT = "linked_to_event"
+    DISMISSED = "dismissed"
+    UNRESOLVED = "unresolved"

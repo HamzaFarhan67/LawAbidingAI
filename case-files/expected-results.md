@@ -90,6 +90,27 @@ must also expose the transcript excerpt, clarification answers, reference images
 specification version used. Generating again after a new scene specification version creates
 a new asset and keeps the earlier clip retrievable.
 
+## Event extraction expectations
+
+After **Extract events**, each testimony should show proposed timeline events with an
+excerpt and certainty:
+
+| Witness | Expected events | Notes |
+|---|---|---|
+| Gallery W001 | 6 | arrival, police claim, escort, restraint, movement through galleries, call to police |
+| Gallery W002 | 6 | voices, entry, one man stays, radio, hands tied, vehicle toward river |
+| Gallery W003 | 4 | side door, carrying object, loading car, drive toward main road |
+| Shop W001 | 5 | car, man exits, argument, hit, runs north |
+| Shop W002 | 4 | car arrives, shouting, push, departure east |
+
+Expected timeline behaviour:
+
+- Events appear in the witness's described order, not submission order.
+- Relative labels are preserved; no clock time is invented.
+- Each event card opens a panel with the witness description, excerpt, certainty and source.
+- Proposed events show a **Proposed** badge and preview notice for operators.
+- Viewers and the default approved query show no proposed events.
+
 ## Cross-witness material for later phases
 
 | Aspect | W001 | W002 | W003 |

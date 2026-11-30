@@ -1,0 +1,118 @@
+{
+  "events": [
+    {
+      "sequence": 1,
+      "title": "A guard hears voices near the staff entrance",
+      "summary": "While checking the east gallery, the guard heard voices near the staff entrance.",
+      "actors": ["the guard"],
+      "objects": [],
+      "action": "The guard heard voices near the staff entrance.",
+      "location": "East gallery",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "While checking the east gallery",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The guard was in the east gallery, near the loading door.",
+      "excerpt": "I was checking the east gallery when I heard voices near the staff entrance",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 2,
+      "title": "Two men enter with the first guard",
+      "summary": "The guard saw two men in dark police-style uniforms and caps come in with the first guard.",
+      "actors": ["two men", "the first guard"],
+      "objects": [],
+      "action": "Two men entered the gallery with the first guard.",
+      "location": "Staff entrance",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "Then",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The men came in from the staff entrance.",
+      "excerpt": "I saw two men come in with one of our guards",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 3,
+      "title": "One man stays with the second guard",
+      "summary": "One of the men stayed with the guard while the other took the first guard away.",
+      "actors": ["one of the two men", "the second guard", "the first guard"],
+      "objects": [],
+      "action": "One man stayed with the second guard while the other left with the first guard.",
+      "location": "East gallery",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "Then",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The second guard remained in the east gallery with one man.",
+      "excerpt": "One stayed with me while the other took the first guard away",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 4,
+      "title": "The man uses a radio",
+      "summary": "The man watching the guard had a radio and kept speaking into it.",
+      "actors": ["one of the two men"],
+      "objects": ["radio"],
+      "action": "The man spoke into a radio.",
+      "location": "East gallery",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "While watching the guard",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The man remained with the guard in the east gallery.",
+      "excerpt": "The man watching me had a radio and kept speaking into it",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 5,
+      "title": "The man ties the guard's hands",
+      "summary": "After a while, the man tied the guard's hands and left him near the loading door.",
+      "actors": ["one of the two men", "the second guard"],
+      "objects": [],
+      "action": "The man tied the guard's hands.",
+      "location": "Near the loading door",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After a while",
+        "precision": null,
+        "confidence": "explicit"
+      },
+      "spatial_data": "The guard was left near the loading door.",
+      "excerpt": "After a while he tied my hands and left me near the loading door",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 6,
+      "title": "A vehicle drives away toward the river",
+      "summary": "A vehicle was heard starting outside and driving away toward the river; the guard thought it was a light-coloured van but was not sure.",
+      "actors": [],
+      "objects": ["vehicle"],
+      "action": "A vehicle drove away toward the river.",
+      "location": "Outside the gallery",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After the guard was restrained",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The vehicle moved away from the gallery toward the river.",
+      "excerpt": "I heard a vehicle start outside and drive away toward the river",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    }
+  ]
+}

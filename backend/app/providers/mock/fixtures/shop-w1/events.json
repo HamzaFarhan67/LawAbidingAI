@@ -1,0 +1,99 @@
+{
+  "events": [
+    {
+      "sequence": 1,
+      "title": "A dark car pulls up near the shop",
+      "summary": "A dark car stopped close to the shop entrance.",
+      "actors": ["a dark car"],
+      "objects": ["car"],
+      "action": "A dark car pulled up near the shop entrance.",
+      "location": "Outside the shop entrance",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "At the start of the account",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The car stopped near the entrance.",
+      "excerpt": "a dark car pulled up near the entrance",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 2,
+      "title": "A man gets out of the car",
+      "summary": "One man left the dark car.",
+      "actors": ["a man"],
+      "objects": ["car"],
+      "action": "A man got out of the dark car.",
+      "location": "Outside the shop entrance",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After the car stopped",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The man stepped out near the shop entrance.",
+      "excerpt": "A man got out",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 3,
+      "title": "The two men argue",
+      "summary": "The man from the car argued with a second man who was already present.",
+      "actors": ["the man from the car", "a second man"],
+      "objects": [],
+      "action": "The man from the car argued with a second man.",
+      "location": "Outside the shop entrance",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "Then",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The second man was already there when the argument began.",
+      "excerpt": "started arguing with another man who was already there",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 4,
+      "title": "The first man hits the second man",
+      "summary": "After the argument, the first man struck the second man.",
+      "actors": ["the first man", "the second man"],
+      "objects": [],
+      "action": "The first man hit the second man.",
+      "location": "Outside the shop entrance",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After the argument",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "Both men were near the shop entrance.",
+      "excerpt": "the first man hit him",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 5,
+      "title": "The first man runs north",
+      "summary": "The first man left on foot towards the north end of the street.",
+      "actors": ["the first man"],
+      "objects": [],
+      "action": "The first man ran towards the north end of the street.",
+      "location": "North end of the street",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After the strike",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "He moved away from the shop towards the north.",
+      "excerpt": "ran off towards the north end of the street",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    }
+  ]
+}

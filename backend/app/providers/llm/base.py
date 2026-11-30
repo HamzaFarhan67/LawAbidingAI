@@ -15,6 +15,7 @@ from app.schemas.ai import (
     SceneSpecification,
     TestimonyAnalysis,
 )
+from app.schemas.events import ExtractedEvents
 
 
 class LLMProviderError(RuntimeError):
@@ -63,6 +64,14 @@ class SceneSpecificationRequest:
     witness_identifier: str | None = None
 
 
+@dataclass(frozen=True)
+class EventExtractionRequest:
+    transcript: str
+    analysis: TestimonyAnalysis | None = None
+    scenario_key: str | None = None
+    witness_identifier: str | None = None
+
+
 class LLMProvider(ABC):
     name: str = "base"
     model: str = ""
@@ -84,3 +93,7 @@ class LLMProvider(ABC):
         self, request: SceneSpecificationRequest
     ) -> SceneSpecification:
         """Build a validated, source-attributed scene specification."""
+
+    @abstractmethod
+    def extract_events(self, request: EventExtractionRequest) -> ExtractedEvents:
+        """Extract discrete events in the witness's described order."""

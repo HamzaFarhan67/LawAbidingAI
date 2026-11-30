@@ -11,6 +11,7 @@ from app.models import testimony as testimony_models
 from app.models.job import ProcessingJob
 from app.providers.mock.scenarios import FIXTURES
 from app.schemas import ai as ai_schemas
+from app.schemas import events as event_schemas
 from app.services import job_service
 from tests.conftest import (
     OPERATOR,
@@ -486,6 +487,7 @@ def test_every_mock_fixture_validates() -> None:
         "clarification.json": ai_schemas.ClarificationPlan,
         "scene.json": ai_schemas.SceneSpecification,
         "image_analysis.json": ai_schemas.ImageAnalysis,
+        "events.json": event_schemas.ExtractedEvents,
     }
     scenarios = [
         path
