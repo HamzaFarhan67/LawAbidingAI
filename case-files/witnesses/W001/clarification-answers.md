@@ -1,26 +1,24 @@
-# W001 — Front desk guard
+# W001 — Nadia Haddad — clarification answers
 
-## Expected clarification question
+**Question:** From where you stood on the terrace, how much of the path down to the jetty could you see?
 
-> In which direction did the men leave the gallery?
+## Known answer (main run)
 
-This question is asked because W001 says he did not see which way the men left or what
-vehicle they used.
+```text
+I could see the lit path down to the jetty, but the shore path along the water was hidden by the bank.
+```
 
-## Suggested answer (known)
+Expected result: recorded as a clarification response with certainty `explicit`. The scene
+specification shows the terrace view of the lit path.
 
-> They left through the staff entrance and turned toward the river.
+## Unknown answer (unknown-handling run)
 
-## Alternative answer (unknown)
+```text
+I could not see the path clearly from where I stood.
+```
 
-> I did not see that.
+Expected result: recorded as `unknown`. The scene keeps the terrace view unknown and must not
+turn it into a fact.
 
-Use the alternative to confirm that unknown answers are stored verbatim with
-`answer_kind = unknown` and stay unknown in the scene specification.
-
-## What this witness is useful for testing
-
-- Audio-only transcription, or transcript-only intake.
-- A witness who did not observe the departure.
-- A witness whose account contains no vehicle description.
-- Contrast with W002 (uniforms, vehicle) and W003 (dark car, main road).
+Use one answer per testimony. To test both paths, create a second testimony for the same
+witness or run the case twice.

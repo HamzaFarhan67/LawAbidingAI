@@ -1,0 +1,118 @@
+{
+  "events": [
+    {
+      "sequence": 1,
+      "title": "Mattias and Jonas talk at the bar",
+      "summary": "Mattias and Jonas stand at the bar talking about Mattias's speech, photo 0611 at camera time 21:20.",
+      "actors": ["Mattias Holm", "Jonas Lind"],
+      "objects": [],
+      "action": "Mattias and Jonas talked at the bar.",
+      "location": "Barn bar",
+      "temporal_data": {
+        "kind": "exact",
+        "label": "21:20 (camera time)",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "The bar is inside the barn.",
+      "excerpt": "Photo 0611 shows the two of us at the bar, talking about my speech",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 2,
+      "title": "Mattias is photographed with a rose at the bar",
+      "summary": "A photograph shows Mattias raising a toast with the bride's cousins, with a white rose and green ribbon on his lapel, camera time 22:05.",
+      "actors": ["Mattias Holm", "the bride's cousins"],
+      "objects": ["rose"],
+      "action": "Mattias raised a toast with a rose on his lapel.",
+      "location": "Barn bar",
+      "temporal_data": {
+        "kind": "exact",
+        "label": "22:05 (camera time)",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "Mattias was at the bar with the bride's cousins.",
+      "excerpt": "0705 The barn, bar. Mattias raises a toast with the bride's cousins. White rose with green ribbon on his lapel.",
+      "certainty": "explicit",
+      "source_type": "reference_document"
+    },
+    {
+      "sequence": 3,
+      "title": "Mattias says he was on the dance floor at the cake",
+      "summary": "Mattias says he was on the dance floor when the cake was cut, rather than outside.",
+      "actors": ["Mattias Holm"],
+      "objects": [],
+      "action": "Mattias says he was on the dance floor.",
+      "location": "Barn dance floor",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "When the cake was cut",
+        "precision": null,
+        "confidence": "explicit"
+      },
+      "spatial_data": "The dance floor is inside the barn.",
+      "excerpt": "When the cake was cut I was on the dance floor",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 4,
+      "title": "Mattias is photographed dancing",
+      "summary": "Photographs show Mattias dancing with Sara and lifting one of the bride's cousins, camera times 22:31 to 22:48.",
+      "actors": ["Mattias Holm", "Sara Wikström", "the bride's cousins"],
+      "objects": [],
+      "action": "Mattias danced on the dance floor.",
+      "location": "Barn dance floor",
+      "temporal_data": {
+        "kind": "range",
+        "label": "22:31-22:48 (camera time)",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "The dancing was on the dance floor in the barn.",
+      "excerpt": "0811 The barn, dance floor. The dance floor is packed. Sara and Mattias are dancing. 0820 ... Mattias and Sara in the middle of it. 0834 ... Mattias lifts one of the bride's cousins on the dance floor.",
+      "certainty": "explicit",
+      "source_type": "reference_document"
+    },
+    {
+      "sequence": 5,
+      "title": "Mattias says he did not go outside",
+      "summary": "Mattias says he did not go outside after dinner, not even for a smoke.",
+      "actors": ["Mattias Holm"],
+      "objects": [],
+      "action": "Mattias says he stayed inside.",
+      "location": "Barn",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After dinner",
+        "precision": null,
+        "confidence": "explicit"
+      },
+      "spatial_data": "Mattias says he remained inside the barn.",
+      "excerpt": "I did not go outside after dinner, not even for a smoke",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 6,
+      "title": "Mattias says his rose stayed on all evening",
+      "summary": "Mattias says his buttonhole rose was on his jacket all evening.",
+      "actors": ["Mattias Holm"],
+      "objects": ["rose"],
+      "action": "Mattias says he wore his rose all evening.",
+      "location": "Barn",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "All evening",
+        "precision": null,
+        "confidence": "explicit"
+      },
+      "spatial_data": "Mattias says the rose remained on his jacket.",
+      "excerpt": "My buttonhole rose has been on my jacket all evening",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    }
+  ]
+}

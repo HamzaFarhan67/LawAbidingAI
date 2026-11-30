@@ -1,0 +1,154 @@
+{
+  "title": "Lövnäs gård bar and bathing jetty (W005 account)",
+  "summary": "A waiter works behind the bar, serves a gin and tonic at 22:12 and takes coffee to the cake table. At about quarter past one he carries empties to the bin by the path, sees something pale in the water and goes down to the jetty, where he finds Jonas Lind and calls 112. This is an illustrative specification of one witness account, not a reconstruction.",
+  "setting": {
+    "value": "the bar inside the barn and the bathing jetty at Lövnäs gård, at night",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I saw something pale in the water by the jetty"
+  },
+  "entities": [
+    {
+      "kind": "person",
+      "label": {
+        "value": "Kevin Larsson, a waiter",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I was working at the bar, mostly"
+      },
+      "attributes": [
+        {
+          "value": "staff card number 07",
+          "source_type": "original_testimony",
+          "certainty": "explicit",
+          "excerpt": "mine is number 07"
+        }
+      ]
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "Jonas Lind, the groom, in the water",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "It was Jonas Lind"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "object",
+      "label": {
+        "value": "coffee jugs, empties and a staff card",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I took coffee out at the cake"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "location",
+      "label": {
+        "value": "the path from the barn to the bathing jetty",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "the bin by the path"
+      },
+      "attributes": []
+    }
+  ],
+  "actions": [
+    {
+      "value": "Kevin worked behind the bar",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I was working at the bar, mostly"
+    },
+    {
+      "value": "Kevin served a gin and tonic at 22:12",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "You swipe your staff card in the till when you ring something up"
+    },
+    {
+      "value": "Kevin took coffee to the cake table",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I took coffee out at the cake"
+    },
+    {
+      "value": "Kevin carried empties to the bin by the path at about 01:15",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "At quarter past one I was carrying empties to the bin by the path"
+    },
+    {
+      "value": "Kevin went down to the jetty and tried to pull Jonas out",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I saw something pale in the water by the jetty and went down"
+    },
+    {
+      "value": "Kevin called 112",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I could not get him out, so I rang 112"
+    }
+  ],
+  "temporal": [
+    {
+      "value": "the gin and tonic was served at 22:12",
+      "source_type": "reference_document",
+      "certainty": "explicit",
+      "excerpt": "22:12:41 ORDER 1185 Staff 07 Kevin L"
+    },
+    {
+      "value": "Kevin took coffee out during the cake",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "at the cake"
+    },
+    {
+      "value": "Kevin carried empties to the bin at about 01:15",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "At quarter past one"
+    },
+    {
+      "value": "Kevin called 112 at 01:17",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I rang 112"
+    }
+  ],
+  "spatial": [
+    {
+      "value": "the bar is inside the barn",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I was working at the bar"
+    },
+    {
+      "value": "the bin is by the path near the jetty",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "the bin by the path"
+    }
+  ],
+  "uncertainties": [
+    {
+      "value": "Kevin's location between roughly 22:35 and 22:45",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    },
+    {
+      "value": "whether Kevin knew Jonas Lind",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    }
+  ],
+  "clarifications": [],
+  "notes": [
+    "The account does not describe the jetty area before the discovery.",
+    "Reference images are context only and are not proof of the incident."
+  ]
+}

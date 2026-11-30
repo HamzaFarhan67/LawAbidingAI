@@ -1,0 +1,31 @@
+{
+  "visible": [
+    {
+      "value": "a terrace with a railing above a slope down to the water",
+      "source_type": "reference_image",
+      "certainty": "explicit",
+      "excerpt": "Visible in the supplied reference image."
+    },
+    {
+      "value": "a lit path leading from the terrace towards a bathing jetty",
+      "source_type": "reference_image",
+      "certainty": "explicit",
+      "excerpt": "Visible in the supplied reference image."
+    },
+    {
+      "value": "a lake beyond the jetty",
+      "source_type": "reference_image",
+      "certainty": "explicit",
+      "excerpt": "Visible in the supplied reference image."
+    }
+  ],
+  "interpretations": [
+    {
+      "value": "the terrace has a clear line of sight to the upper part of the path but not to the shore path along the water",
+      "source_type": "ai_interpretation",
+      "certainty": "inferred",
+      "explanation": "Estimated from the visible bank and vegetation in the reference diagram."
+    }
+  ],
+  "notes": ["Reference images are context only and are not proof of the incident."]
+}

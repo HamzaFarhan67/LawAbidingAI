@@ -1,0 +1,9 @@
+{
+  "scene_ready": false,
+  "questions": [
+    {
+      "key": "bar_location",
+      "text": "Where were you standing when you served the gin and tonic at 22:12?"
+    }
+  ]
+}

@@ -1,27 +1,23 @@
-# W003 — Passerby across the street
+# W003 — Lovisa Wikström — clarification answers
 
-## Expected clarification question
+**Question:** Where were you when you made the phone call to Simon?
 
-> Did you see anyone else in or near the car?
+## Known answer (main run)
 
-This question is asked because W003 says there may have been a third person but is not
-certain.
+```text
+I was sitting on the bed in the bridal suite in the main house.
+```
 
-## Suggested answer (known)
+Expected result: recorded as a clarification response with certainty `explicit`. The scene
+specification places the call in the bridal suite.
 
-> There was one person in the driver's seat, but I could not see them clearly.
+## Unknown answer (unknown-handling run)
 
-## Alternative answer (unknown)
+```text
+I prefer not to answer.
+```
 
-> I prefer not to answer.
+Expected result: recorded as `unknown`. The scene keeps the call location unknown.
 
-Use the alternative to confirm the answer is stored as unknown and the scene keeps the
-third person unknown.
-
-## What this witness is useful for testing
-
-- An independent bystander account.
-- Corroboration of two men and a vehicle.
-- Conflicts: dark car vs light-coloured van; main road vs river.
-- Observation gaps: faces not seen, uncertain third person.
-- A physical object carried between two people (frame or board).
+Use one answer per testimony. To test both paths, create a second testimony for the same
+witness or run the case twice.

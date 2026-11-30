@@ -1,0 +1,9 @@
+{
+  "scene_ready": false,
+  "questions": [
+    {
+      "key": "suite_location",
+      "text": "Where were you when you made the phone call to Simon?"
+    }
+  ]
+}

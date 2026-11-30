@@ -1,0 +1,159 @@
+{
+  "scene_ready": false,
+  "entities": [
+    {
+      "kind": "person",
+      "label": {
+        "value": "Jonas Lind, the groom",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "The last time I saw Jonas he was standing with Mattias at the bar"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "Mattias Holm, the best man",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "he was standing with Mattias at the bar"
+      },
+      "attributes": [
+        {
+          "value": "wearing a rose on his lapel at 22:05",
+          "source_type": "original_testimony",
+          "certainty": "explicit",
+          "excerpt": "another at 22:05 with a rose on his lapel"
+        }
+      ]
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "Sara Wikström, the bride",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "Sara was so upset"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "object",
+      "label": {
+        "value": "a backup camera with its own timestamps",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I used my backup body"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "location",
+      "label": {
+        "value": "the barn at Lövnäs gård, including the bar, cake table and dance floor",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "at the bar"
+      },
+      "attributes": []
+    }
+  ],
+  "spatial_relationships": [
+    {
+      "value": "Jonas and Mattias stood face to face at the bar",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "standing with Mattias at the bar"
+    },
+    {
+      "value": "the cake table was inside the barn near the dance floor",
+      "source_type": "original_testimony",
+      "certainty": "inferred",
+      "explanation": "The account places the cake and the dance floor in the same barn but does not give a measured layout."
+    }
+  ],
+  "actions": [
+    {
+      "value": "the photographer used her backup camera",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I used my backup body"
+    },
+    {
+      "value": "Jonas and Mattias stood at the bar, photo 0611 at 21:20",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "That is photo 0611, 21:20"
+    },
+    {
+      "value": "the cake was announced and Sara cut it alone, photos 0640 to 0653",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "The cake pictures are 0640 to 0653"
+    },
+    {
+      "value": "Mattias was alone at the bar at 21:54",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "a photo of Mattias alone at the bar at 21:54"
+    },
+    {
+      "value": "Mattias had a rose on his lapel at 22:05",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "another at 22:05 with a rose on his lapel"
+    }
+  ],
+  "temporal_references": [
+    {
+      "value": "photo 0611 carries the camera timestamp 21:20",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "That is photo 0611, 21:20"
+    },
+    {
+      "value": "the cake photographs carry camera timestamps from 21:35 to 21:47",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "The cake pictures are 0640 to 0653"
+    },
+    {
+      "value": "Mattias appears alone at the bar at camera time 21:54",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "alone at the bar at 21:54"
+    },
+    {
+      "value": "Mattias has a rose on his lapel at camera time 22:05",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "another at 22:05 with a rose on his lapel"
+    }
+  ],
+  "witness_viewpoint": {
+    "value": "moving through the barn with the camera, photographing the wedding",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I was the wedding photographer"
+  },
+  "uncertainties": [
+    {
+      "value": "whether the camera clock matches the actual time of day",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    },
+    {
+      "value": "where Jonas went after he left the bar",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    }
+  ],
+  "missing_information": [
+    {
+      "key": "camera_clock",
+      "description": "The account does not say how the camera clock was set or whether it had been adjusted.",
+      "required_for_scene": true
+    }
+  ]
+}

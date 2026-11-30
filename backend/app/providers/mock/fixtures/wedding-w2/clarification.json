@@ -1,0 +1,9 @@
+{
+  "scene_ready": false,
+  "questions": [
+    {
+      "key": "camera_clock",
+      "text": "Did you adjust the camera's clock or time zone before the wedding?"
+    }
+  ]
+}

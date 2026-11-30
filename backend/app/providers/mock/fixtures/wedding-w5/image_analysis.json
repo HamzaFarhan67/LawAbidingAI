@@ -1,0 +1,31 @@
+{
+  "visible": [
+    {
+      "value": "a bar and coffee machine inside the barn",
+      "source_type": "reference_image",
+      "certainty": "explicit",
+      "excerpt": "Visible in the supplied reference image."
+    },
+    {
+      "value": "a path leading from the barn towards the bathing jetty",
+      "source_type": "reference_image",
+      "certainty": "explicit",
+      "excerpt": "Visible in the supplied reference image."
+    },
+    {
+      "value": "a wooden jetty at the water's edge",
+      "source_type": "reference_image",
+      "certainty": "explicit",
+      "excerpt": "Visible in the supplied reference image."
+    }
+  ],
+  "interpretations": [
+    {
+      "value": "a person at the bar cannot see the jetty from inside the barn",
+      "source_type": "ai_interpretation",
+      "certainty": "inferred",
+      "explanation": "Estimated from the visible layout and the position of the barn on the site plan."
+    }
+  ],
+  "notes": ["Reference images are context only and are not proof of the incident."]
+}

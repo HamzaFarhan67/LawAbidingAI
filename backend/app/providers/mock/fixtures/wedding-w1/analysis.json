@@ -1,0 +1,164 @@
+{
+  "scene_ready": false,
+  "entities": [
+    {
+      "kind": "person",
+      "label": {
+        "value": "Jonas Lind, the groom, carrying a drink",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "Jonas came out of the barn with a drink in his hand"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "an unidentified person shouting by the lake",
+        "source_type": "original_testimony",
+        "certainty": "uncertain",
+        "excerpt": "I heard someone shout 'You promised!' down by the lake"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "Nadia Haddad, a guest on the terrace",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I went out onto the terrace"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "object",
+      "label": {
+        "value": "a drinking glass held by Jonas",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "with a drink in his hand"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "location",
+      "label": {
+        "value": "the terrace, the path and the bathing jetty at Lövnäs gård",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "he went down the path"
+      },
+      "attributes": []
+    }
+  ],
+  "spatial_relationships": [
+    {
+      "value": "Jonas stood at the terrace railing a short distance from the witness",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "stood at the railing a little way from me"
+    },
+    {
+      "value": "the witness remained on the terrace above the path to the lake",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I went out onto the terrace"
+    }
+  ],
+  "actions": [
+    {
+      "value": "the witness went out onto the terrace before half past ten",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "just before half past ten I went out onto the terrace"
+    },
+    {
+      "value": "Jonas came out of the barn with a drink and stood at the railing",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "Jonas came out of the barn with a drink in his hand and stood at the railing"
+    },
+    {
+      "value": "Jonas went down the path alone just after half past ten",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "just after half past ten, he went down the path. He was alone."
+    },
+    {
+      "value": "someone shouted 'You promised!' down by the lake a few minutes later",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "A few minutes later I heard someone shout 'You promised!' down by the lake"
+    },
+    {
+      "value": "the witness booked a taxi at 22:39",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "the app says 22:39"
+    },
+    {
+      "value": "the witness looked in on the cake and left in a taxi at five to eleven",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "The taxi came at five to eleven and I went home"
+    }
+  ],
+  "temporal_references": [
+    {
+      "value": "the witness went onto the terrace just before half past ten",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "just before half past ten"
+    },
+    {
+      "value": "Jonas went down the path just after half past ten",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "just after half past ten"
+    },
+    {
+      "value": "the shout came a few minutes later",
+      "source_type": "original_testimony",
+      "certainty": "uncertain",
+      "excerpt": "A few minutes later"
+    },
+    {
+      "value": "the taxi was booked at 22:39",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "the app says 22:39"
+    }
+  ],
+  "witness_viewpoint": {
+    "value": "on the terrace near the railing, above the path to the lake",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I went out onto the terrace"
+  },
+  "uncertainties": [
+    {
+      "value": "the identity and gender of the person who shouted",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    },
+    {
+      "value": "whether anyone came up from the lake while the witness stood on the terrace",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    },
+    {
+      "value": "the exact time Jonas went down the path",
+      "source_type": "original_testimony",
+      "certainty": "uncertain",
+      "excerpt": "just after half past ten"
+    }
+  ],
+  "missing_information": [
+    {
+      "key": "terrace_view",
+      "description": "The account does not describe how much of the path and the jetty could be seen from the terrace.",
+      "required_for_scene": true
+    }
+  ]
+}

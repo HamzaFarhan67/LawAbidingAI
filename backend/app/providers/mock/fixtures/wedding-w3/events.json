@@ -1,0 +1,118 @@
+{
+  "events": [
+    {
+      "sequence": 1,
+      "title": "Lovisa and Jonas argue on the terrace steps",
+      "summary": "After dinner, Lovisa tells Jonas to tell Sara about the kiss before the wedding, and Jonas laughs at her.",
+      "actors": ["Lovisa Wikström", "Jonas Lind"],
+      "objects": [],
+      "action": "Lovisa and Jonas argued on the terrace steps.",
+      "location": "Terrace steps",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After dinner",
+        "precision": null,
+        "confidence": "explicit"
+      },
+      "spatial_data": "The steps lead from the terrace towards the barn.",
+      "excerpt": "After dinner I said either he tells her tonight, or I will. He just laughed.",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 2,
+      "title": "Lovisa texts Moa about Jonas",
+      "summary": "Lovisa writes to Moa that she is not going to let Jonas get away with it. The phone shows 21:53 to 21:55.",
+      "actors": ["Lovisa Wikström", "Moa Berg"],
+      "objects": ["phone"],
+      "action": "Lovisa texted Moa.",
+      "location": "Barn",
+      "temporal_data": {
+        "kind": "exact",
+        "label": "21:53-21:55",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "The messages were sent from the wedding.",
+      "excerpt": "I wrote to Moa that I was not going to let him get away with this",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 3,
+      "title": "Lovisa goes inside for the first dance",
+      "summary": "Lovisa goes inside for the first dance.",
+      "actors": ["Lovisa Wikström"],
+      "objects": [],
+      "action": "Lovisa went inside for the first dance.",
+      "location": "Barn dance floor",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "Then",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The first dance took place on the dance floor in the barn.",
+      "excerpt": "I went inside for the first dance",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 4,
+      "title": "Sara cuts the cake while Lovisa holds the plates",
+      "summary": "Sara cuts the cake alone while Lovisa holds the plates. Lovisa remembers half past ten but says she was not looking at the time.",
+      "actors": ["Sara Wikström", "Lovisa Wikström"],
+      "objects": ["cake", "plates", "knife"],
+      "action": "Sara cut the cake and Lovisa held the plates.",
+      "location": "Barn cake table",
+      "temporal_data": {
+        "kind": "approximate",
+        "label": "Around half past ten, as she remembers it",
+        "precision": "minute",
+        "confidence": "uncertain"
+      },
+      "spatial_data": "Sara and Lovisa stood at the cake table.",
+      "excerpt": "Then the cake. I held the plates for Sara. Jonas never came.",
+      "certainty": "uncertain",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 5,
+      "title": "Lovisa carries the spare roses to the bridal suite",
+      "summary": "Around eleven, Lovisa carries the box of spare roses up to the bridal suite and sees that only one rose is left.",
+      "actors": ["Lovisa Wikström"],
+      "objects": ["box of spare roses"],
+      "action": "Lovisa carried the box of spare roses to the bridal suite.",
+      "location": "Bridal suite, main house",
+      "temporal_data": {
+        "kind": "approximate",
+        "label": "Around eleven",
+        "precision": "hour",
+        "confidence": "explicit"
+      },
+      "spatial_data": "The bridal suite was in the main house, away from the barn.",
+      "excerpt": "maybe around eleven, I carried the box of spare roses up to the bridal suite",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 6,
+      "title": "Lovisa calls Simon from the bridal suite",
+      "summary": "Lovisa sits in the bridal suite and calls her boyfriend Simon between 23:12 and 23:40.",
+      "actors": ["Lovisa Wikström", "Simon Ek"],
+      "objects": ["phone"],
+      "action": "Lovisa called Simon.",
+      "location": "Bridal suite, main house",
+      "temporal_data": {
+        "kind": "exact",
+        "label": "23:12-23:40",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "Lovisa remained in the bridal suite during the call.",
+      "excerpt": "I sat in the suite and rang Simon, my boyfriend",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    }
+  ]
+}

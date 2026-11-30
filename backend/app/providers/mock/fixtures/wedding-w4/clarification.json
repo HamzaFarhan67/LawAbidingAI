@@ -1,0 +1,9 @@
+{
+  "scene_ready": false,
+  "questions": [
+    {
+      "key": "dance_floor_location",
+      "text": "When the cake was cut, where on the dance floor were you standing?"
+    }
+  ]
+}

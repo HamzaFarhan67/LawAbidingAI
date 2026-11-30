@@ -1,0 +1,158 @@
+{
+  "title": "Lövnäs gård barn and cake table (W006 account)",
+  "summary": "The bride says the groom disappeared after talking to the best man at the bar. The toastmaster called everyone in for the cake, she searched the barn, the toilets and the hall, then cut the cake herself with her sister and father beside her. Afterwards the best man was pale and said he felt sick, then danced with her. This is an illustrative specification of one witness account, not a reconstruction.",
+  "setting": {
+    "value": "the barn and cake table at Lövnäs gård, after the first dance",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "In the end I cut it myself"
+  },
+  "entities": [
+    {
+      "kind": "person",
+      "label": {
+        "value": "Sara Wikström, the bride",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I looked for him everywhere"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "Jonas Lind, the groom",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "Jonas disappeared after he had been talking to Mattias at the bar"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "Mattias Holm, the best man",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "When I found Mattias after the cake he was completely pale"
+      },
+      "attributes": [
+        {
+          "value": "pale and saying he had been feeling sick",
+          "source_type": "original_testimony",
+          "certainty": "explicit",
+          "excerpt": "he was completely pale. He said he had been feeling sick."
+        }
+      ]
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "Lovisa Wikström and Per Wikström",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "with Lovisa and Dad next to me"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "object",
+      "label": {
+        "value": "the wedding cake",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I cut it myself"
+      },
+      "attributes": []
+    }
+  ],
+  "actions": [
+    {
+      "value": "Jonas disappeared after talking to Mattias at the bar",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "Jonas disappeared after he had been talking to Mattias at the bar"
+    },
+    {
+      "value": "Fredrik called everyone in for the cake",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "Then Fredrik called everyone in for the cake"
+    },
+    {
+      "value": "Sara searched the barn, the toilets and the hall",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I looked for him everywhere. Inside the barn, in the toilets, in the hall."
+    },
+    {
+      "value": "Sara cut the cake with Lovisa and Per beside her",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I cut it myself, with Lovisa and Dad next to me"
+    },
+    {
+      "value": "Per gave a short speech",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "Dad gave a little speech to save the mood"
+    },
+    {
+      "value": "Mattias was pale after the cake",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "When I found Mattias after the cake he was completely pale"
+    }
+  ],
+  "temporal": [
+    {
+      "value": "the cake was cut after the first dance",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "It was after the first dance"
+    },
+    {
+      "value": "the bride did not know the time",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I have no idea what time it was"
+    },
+    {
+      "value": "Mattias was found after the cake",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "after the cake"
+    }
+  ],
+  "spatial": [
+    {
+      "value": "Sara searched inside the barn, the toilets and the hall",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "Inside the barn, in the toilets, in the hall"
+    },
+    {
+      "value": "Lovisa and Per stood beside Sara at the cake table",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "with Lovisa and Dad next to me"
+    }
+  ],
+  "uncertainties": [
+    {
+      "value": "the exact time the cake was cut",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    },
+    {
+      "value": "where Jonas went after leaving the bar",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    }
+  ],
+  "clarifications": [],
+  "notes": [
+    "The account gives order and relative timing but no clock time.",
+    "Reference images are context only and are not proof of the incident."
+  ]
+}

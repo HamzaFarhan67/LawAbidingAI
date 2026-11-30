@@ -118,8 +118,10 @@ deletes records. Override the passwords with `DEMO_OPERATOR_PASSWORD` and
 ### Manual test case
 
 [`case-files/README.md`](case-files/README.md) contains a second, richer fictional case
-(“Riverside Gallery - After-Hours Theft”) with copy-paste transcripts, synthesized audio,
-reference images, expected clarification questions and a test checklist.
+(“For Better, For Worse — The Wikström Wedding”) with six copy-paste witness transcripts,
+synthesized audio, generated reference diagrams, expected clarification questions, expected
+event counts and a test checklist. The six witnesses map to the `wedding-w1` … `wedding-w6`
+mock scenarios, which the intake screen selects automatically from the case title.
 
 ### Live providers (OpenRouter)
 

@@ -9,7 +9,7 @@ from app.core.enums import JobType
 from app.db.session import SessionLocal
 from app.models import testimony as testimony_models
 from app.models.job import ProcessingJob
-from app.providers.mock.scenarios import FIXTURES
+from app.providers.mock.scenarios import FIXTURES, resolve_scenario
 from app.schemas import ai as ai_schemas
 from app.schemas import events as event_schemas
 from app.services import job_service
@@ -541,4 +541,70 @@ def test_gallery_scenario_end_to_end(client) -> None:
     )
     assert scene.status_code == 201, scene.text
     assert "Riverside Gallery" in scene.json()["specification"]["title"]
+    assert scene.json()["specification"]["clarifications"][0]["certainty"] == "explicit"
+
+
+def test_wedding_scenario_auto_resolution() -> None:
+    assert (
+        resolve_scenario(None, "W004", "Photo 0611 shows the bride's cousins at the bar.")
+        == "wedding-w4"
+    )
+    assert (
+        resolve_scenario(None, "W002", "I was the wedding photographer.")
+        == "wedding-w2"
+    )
+    assert (
+        resolve_scenario(None, "W001", "I was standing outside the shop.")
+        == "shop-w1"
+    )
+    assert (
+        resolve_scenario(None, "W002", "I was across the road from the shop.")
+        == "shop-w2"
+    )
+    assert (
+        resolve_scenario("gallery-w1", "W001", "I was the wedding photographer.")
+        == "gallery-w1"
+    )
+
+
+def test_wedding_scenario_end_to_end(client) -> None:
+    token = login(client, OPERATOR)
+    case = create_case(client, token, "For Better, For Worse - The Wikström Wedding")
+    witness = create_witness(client, token, case["id"], "Nadia Haddad")
+    testimony = create_testimony(
+        client,
+        token,
+        witness["id"],
+        "I work with Sara at Mälarsjukhuset. Just after half past ten Jonas went down the path.",
+        scenario_key="wedding-w1",
+    )
+
+    _analyse(client, token, testimony["id"])
+
+    state = client.get(
+        f"/api/testimonies/{testimony['id']}/clarification", headers=auth(token)
+    ).json()
+    assert state["status"] == "awaiting"
+    assert (
+        state["current_question"]["text"]
+        == "From where you stood on the terrace, how much of the path down "
+        "to the jetty could you see?"
+    )
+
+    client.post(
+        f"/api/testimonies/{testimony['id']}/clarification/respond",
+        json={
+            "answer": (
+                "I could see the lit path down to the jetty, but the shore path along the "
+                "water was hidden by the bank."
+            )
+        },
+        headers=auth(token),
+    )
+
+    scene = client.post(
+        f"/api/testimonies/{testimony['id']}/scene-specifications", headers=auth(token)
+    )
+    assert scene.status_code == 201, scene.text
+    assert "Lövnäs gård terrace" in scene.json()["specification"]["title"]
     assert scene.json()["specification"]["clarifications"][0]["certainty"] == "explicit"

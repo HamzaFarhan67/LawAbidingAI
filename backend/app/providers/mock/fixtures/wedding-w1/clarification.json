@@ -1,0 +1,9 @@
+{
+  "scene_ready": false,
+  "questions": [
+    {
+      "key": "terrace_view",
+      "text": "From where you stood on the terrace, how much of the path down to the jetty could you see?"
+    }
+  ]
+}

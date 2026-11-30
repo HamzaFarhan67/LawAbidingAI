@@ -1,0 +1,137 @@
+{
+  "events": [
+    {
+      "sequence": 1,
+      "title": "Kevin works behind the bar",
+      "summary": "Kevin works at the bar in the barn for most of the evening.",
+      "actors": ["Kevin Larsson"],
+      "objects": [],
+      "action": "Kevin worked behind the bar.",
+      "location": "Barn bar",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "During the evening",
+        "precision": null,
+        "confidence": "explicit"
+      },
+      "spatial_data": "The bar is inside the barn.",
+      "excerpt": "I was working at the bar, mostly",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 2,
+      "title": "Kevin serves a gin and tonic",
+      "summary": "The till records a gin and tonic at 22:12, order 1185, on staff card 07.",
+      "actors": ["Kevin Larsson"],
+      "objects": ["gin and tonic", "till", "staff card"],
+      "action": "Kevin served a gin and tonic.",
+      "location": "Barn bar",
+      "temporal_data": {
+        "kind": "exact",
+        "label": "22:12",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "Kevin was behind the bar in the barn.",
+      "excerpt": "22:12:41 ORDER 1185 Staff 07 Kevin L - 1 Gin and tonic",
+      "certainty": "explicit",
+      "source_type": "reference_document"
+    },
+    {
+      "sequence": 3,
+      "title": "The coffee machine records five brews by Kevin",
+      "summary": "The coffee machine logs five jugs brewed on staff card 07 between 22:34 and 22:45, during the murder window.",
+      "actors": ["Kevin Larsson"],
+      "objects": ["coffee machine"],
+      "action": "Kevin brewed five jugs of coffee behind the bar.",
+      "location": "Barn bar",
+      "temporal_data": {
+        "kind": "range",
+        "label": "22:34-22:45",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "The coffee machine stood behind the bar in the barn.",
+      "excerpt": "22:34:12 KP-2 Bar card 07 (Kevin Larsson) Brew, jug 1.8 l ... 22:45:27 KP-2 Bar card 07 (Kevin Larsson) Brew, jug 1.8 l",
+      "certainty": "explicit",
+      "source_type": "reference_document"
+    },
+    {
+      "sequence": 4,
+      "title": "Kevin takes coffee to the cake table",
+      "summary": "Kevin carries coffee out to the cake table during the cake.",
+      "actors": ["Kevin Larsson"],
+      "objects": ["coffee jugs"],
+      "action": "Kevin took coffee to the cake table.",
+      "location": "Barn cake table",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "During the cake",
+        "precision": null,
+        "confidence": "explicit"
+      },
+      "spatial_data": "The cake table is inside the barn.",
+      "excerpt": "I took coffee out at the cake",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 5,
+      "title": "Kevin carries empties to the bin",
+      "summary": "At about quarter past one, Kevin carries empties to the bin by the path.",
+      "actors": ["Kevin Larsson"],
+      "objects": ["empties", "bin"],
+      "action": "Kevin carried empties to the bin by the path.",
+      "location": "Path near the jetty",
+      "temporal_data": {
+        "kind": "approximate",
+        "label": "About 01:15",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "The bin stood by the path near the jetty.",
+      "excerpt": "At quarter past one I was carrying empties to the bin by the path",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 6,
+      "title": "Kevin sees something pale in the water",
+      "summary": "Kevin sees something pale in the water by the jetty and goes down to it.",
+      "actors": ["Kevin Larsson"],
+      "objects": [],
+      "action": "Kevin went down to the jetty.",
+      "location": "Bathing jetty",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After carrying the empties",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "The jetty is below the path at the water's edge.",
+      "excerpt": "I saw something pale in the water by the jetty and went down",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 7,
+      "title": "Kevin calls 112",
+      "summary": "Kevin cannot pull Jonas out of the water, so he calls 112 at 01:17.",
+      "actors": ["Kevin Larsson"],
+      "objects": ["phone"],
+      "action": "Kevin called 112.",
+      "location": "Bathing jetty",
+      "temporal_data": {
+        "kind": "exact",
+        "label": "01:17",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "Kevin was at the jetty when he called.",
+      "excerpt": "I could not get him out, so I rang 112",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "visible": [
+    {
+      "value": "a barn interior with a bar along one side",
+      "source_type": "reference_image",
+      "certainty": "explicit",
+      "excerpt": "Visible in the supplied reference image."
+    },
+    {
+      "value": "a cake table and a dance floor inside the barn",
+      "source_type": "reference_image",
+      "certainty": "explicit",
+      "excerpt": "Visible in the supplied reference image."
+    },
+    {
+      "value": "a side entrance to the barn",
+      "source_type": "reference_image",
+      "certainty": "explicit",
+      "excerpt": "Visible in the supplied reference image."
+    }
+  ],
+  "interpretations": [
+    {
+      "value": "the bar and the cake table are close enough for a person to move between them in under a minute",
+      "source_type": "ai_interpretation",
+      "certainty": "inferred",
+      "explanation": "Estimated from the relative positions in the reference diagram, not from the testimony."
+    }
+  ],
+  "notes": ["Reference images are context only and are not proof of the incident."]
+}

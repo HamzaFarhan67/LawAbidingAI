@@ -1,27 +1,23 @@
-# W002 — East gallery guard
+# W002 — Linnea Åkesson — clarification answers
 
-## Expected clarification question
+**Question:** Did you adjust the camera's clock or time zone before the wedding?
 
-> What type of vehicle did you see outside?
+## Known answer (main run)
 
-This question is asked because W002 says he thinks the vehicle was a light-coloured van
-but is not sure.
+```text
+No, I did not change the camera clock. It was still on winter time.
+```
 
-## Suggested answer (known)
+Expected result: recorded as a clarification response with certainty `explicit`. The scene
+specification records that the camera clock was not adjusted.
 
-> It looked like a light-coloured panel van.
+## Unknown answer (unknown-handling run)
 
-## Alternative answer (unknown)
+```text
+I do not remember.
+```
 
-> I am not sure.
+Expected result: recorded as `unknown`. The scene keeps the camera-clock question unresolved.
 
-Use the alternative to confirm the answer is stored as unknown and does not become an
-explicit fact.
-
-## What this witness is useful for testing
-
-- Hedged statements (`I think`, `I am not sure`) preserved as uncertain.
-- A second physical action (hands tied) and a location change (loading door).
-- A vehicle description that conflicts with W003's dark car.
-- A departure direction that conflicts with W003's main road.
-- Police-style uniforms, which conflict with W001's dark jackets.
+Use one answer per testimony. To test both paths, create a second testimony for the same
+witness or run the case twice.

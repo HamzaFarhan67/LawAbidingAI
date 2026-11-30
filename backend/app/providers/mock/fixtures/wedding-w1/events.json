@@ -1,0 +1,118 @@
+{
+  "events": [
+    {
+      "sequence": 1,
+      "title": "A guest steps onto the terrace",
+      "summary": "Nadia goes out onto the terrace just before half past ten to smoke and book a taxi.",
+      "actors": ["Nadia Haddad"],
+      "objects": [],
+      "action": "The guest went out onto the terrace.",
+      "location": "Terrace outside the barn",
+      "temporal_data": {
+        "kind": "approximate",
+        "label": "Just before half past ten",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "The terrace is outside the barn, above the path to the lake.",
+      "excerpt": "just before half past ten I went out onto the terrace",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 2,
+      "title": "Jonas comes out and stands at the railing",
+      "summary": "Jonas comes out of the barn with a drink and stands at the terrace railing, looking over the lake.",
+      "actors": ["Jonas Lind"],
+      "objects": ["drinking glass"],
+      "action": "Jonas stood at the railing with a drink.",
+      "location": "Terrace railing",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "A short time later",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "Jonas stood a little way from the witness at the railing.",
+      "excerpt": "Jonas came out of the barn with a drink in his hand and stood at the railing",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 3,
+      "title": "Jonas goes down the path alone",
+      "summary": "Just after half past ten, Jonas walks down the path towards the lake on his own.",
+      "actors": ["Jonas Lind"],
+      "objects": [],
+      "action": "Jonas went down the path alone.",
+      "location": "Path from the terrace to the jetty",
+      "temporal_data": {
+        "kind": "approximate",
+        "label": "Just after half past ten",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "The path leads from the terrace down to the bathing jetty.",
+      "excerpt": "just after half past ten, he went down the path. He was alone.",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 4,
+      "title": "Someone shouts 'You promised!' by the lake",
+      "summary": "A few minutes after Jonas goes down, an unidentified voice shouts 'You promised!' from the lake.",
+      "actors": ["an unidentified person"],
+      "objects": [],
+      "action": "Someone shouted 'You promised!' down by the lake.",
+      "location": "By the lake",
+      "temporal_data": {
+        "kind": "approximate",
+        "label": "A few minutes later",
+        "precision": "minute",
+        "confidence": "uncertain"
+      },
+      "spatial_data": "The shout came from below the terrace, by the water.",
+      "excerpt": "A few minutes later I heard someone shout 'You promised!' down by the lake",
+      "certainty": "uncertain",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 5,
+      "title": "The guest books a taxi",
+      "summary": "Straight after the shout, the guest books a taxi and the app records 22:39.",
+      "actors": ["Nadia Haddad"],
+      "objects": [],
+      "action": "The guest booked a taxi.",
+      "location": "Terrace",
+      "temporal_data": {
+        "kind": "exact",
+        "label": "22:39",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "The guest remained on the terrace.",
+      "excerpt": "Straight after that I booked the taxi, the app says 22:39",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 6,
+      "title": "The guest leaves the wedding",
+      "summary": "The guest looks in on the cake at about quarter to eleven and leaves in the taxi at five to eleven.",
+      "actors": ["Nadia Haddad"],
+      "objects": [],
+      "action": "The guest left the wedding in a taxi.",
+      "location": "Barn and main house",
+      "temporal_data": {
+        "kind": "approximate",
+        "label": "About quarter to eleven",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "The guest went back into the barn, where Sara was at the cake, then left.",
+      "excerpt": "I went back in about quarter to eleven to get my cardigan, but Sara was in the middle of the cake",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "title": "Lövnäs gård terrace steps and bridal suite (W003 account)",
+  "summary": "The bride's sister argues with the groom on the terrace steps after dinner. She holds the plates while the bride cuts the cake alone, carries a box of spare roses to the bridal suite around eleven, and calls her boyfriend. She says she never went down to the lake. This is an illustrative specification of one witness account, not a reconstruction.",
+  "setting": {
+    "value": "the terrace steps outside the barn and the bridal suite in the main house at Lövnäs gård",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I spoke to Jonas on the terrace steps"
+  },
+  "entities": [
+    {
+      "kind": "person",
+      "label": {
+        "value": "Lovisa Wikström, the bride's sister",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I spoke to Jonas on the terrace steps"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "Jonas Lind, the groom",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I spoke to Jonas on the terrace steps"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "Sara Wikström, the bride",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I held the plates for Sara"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "object",
+      "label": {
+        "value": "a box of spare buttonhole roses",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "the box of spare roses"
+      },
+      "attributes": [
+        {
+          "value": "one rose remained in the box",
+          "source_type": "original_testimony",
+          "certainty": "explicit",
+          "excerpt": "There was only one rose left in it"
+        }
+      ]
+    },
+    {
+      "kind": "location",
+      "label": {
+        "value": "the bridal suite in the main house",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I carried the box of spare roses up to the bridal suite"
+      },
+      "attributes": []
+    }
+  ],
+  "actions": [
+    {
+      "value": "Lovisa and Jonas argued on the terrace steps after dinner",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "After dinner I said either he tells her tonight, or I will"
+    },
+    {
+      "value": "Lovisa went inside for the first dance",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I went inside for the first dance"
+    },
+    {
+      "value": "Lovisa held the plates while Sara cut the cake",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I held the plates for Sara"
+    },
+    {
+      "value": "Lovisa carried the box of spare roses to the bridal suite",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I carried the box of spare roses up to the bridal suite"
+    },
+    {
+      "value": "Lovisa called Simon from the suite",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I sat in the suite and rang Simon, my boyfriend"
+    }
+  ],
+  "temporal": [
+    {
+      "value": "the argument happened after dinner",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "After dinner I spoke to Jonas on the terrace steps"
+    },
+    {
+      "value": "Lovisa remembers the cake at half past ten but was not looking at the time",
+      "source_type": "original_testimony",
+      "certainty": "uncertain",
+      "excerpt": "I said the cake was cut at half past ten, but I was not looking at the time"
+    },
+    {
+      "value": "Lovisa carried the roses to the suite at around eleven",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "maybe around eleven"
+    },
+    {
+      "value": "the call to Simon ran from 23:12 to 23:40",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "rang Simon, my boyfriend"
+    }
+  ],
+  "spatial": [
+    {
+      "value": "the argument took place on the terrace steps",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I spoke to Jonas on the terrace steps"
+    },
+    {
+      "value": "the bridal suite was in the main house, separate from the barn",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I carried the box of spare roses up to the bridal suite"
+    }
+  ],
+  "uncertainties": [
+    {
+      "value": "the exact time the cake was cut",
+      "source_type": "original_testimony",
+      "certainty": "uncertain",
+      "excerpt": "Half past ten... roughly. I don't know, I wasn't looking at the time."
+    },
+    {
+      "value": "whether Lovisa went down to the lake at any point",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    }
+  ],
+  "clarifications": [],
+  "notes": [
+    "The witness describes what she says she did, not what could be seen from the bridal suite.",
+    "Reference images are context only and are not proof of the incident."
+  ]
+}

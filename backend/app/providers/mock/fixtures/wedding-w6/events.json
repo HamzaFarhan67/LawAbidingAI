@@ -1,0 +1,137 @@
+{
+  "events": [
+    {
+      "sequence": 1,
+      "title": "Jonas disappears after talking to Mattias",
+      "summary": "Jonas is last seen talking to Mattias at the bar, then he disappears.",
+      "actors": ["Jonas Lind", "Mattias Holm"],
+      "objects": [],
+      "action": "Jonas disappeared after talking to Mattias at the bar.",
+      "location": "Barn bar",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After the conversation at the bar",
+        "precision": null,
+        "confidence": "explicit"
+      },
+      "spatial_data": "The bar is inside the barn.",
+      "excerpt": "Jonas disappeared after he had been talking to Mattias at the bar",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 2,
+      "title": "Fredrik calls everyone in for the cake",
+      "summary": "The toastmaster calls everyone in for the cake.",
+      "actors": ["Fredrik Lind"],
+      "objects": ["cake"],
+      "action": "Fredrik called everyone in for the cake.",
+      "location": "Barn",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After the first dance",
+        "precision": null,
+        "confidence": "explicit"
+      },
+      "spatial_data": "The cake was inside the barn.",
+      "excerpt": "Then Fredrik called everyone in for the cake",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 3,
+      "title": "Sara searches for Jonas",
+      "summary": "Sara looks for Jonas inside the barn, in the toilets and in the hall.",
+      "actors": ["Sara Wikström"],
+      "objects": [],
+      "action": "Sara searched the barn, the toilets and the hall.",
+      "location": "Barn, toilets and hall",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "Before the cake",
+        "precision": null,
+        "confidence": "explicit"
+      },
+      "spatial_data": "The search covered the barn, the toilets and the hall.",
+      "excerpt": "I looked for him everywhere. Inside the barn, in the toilets, in the hall.",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 4,
+      "title": "Sara cuts the cake with Lovisa and Per beside her",
+      "summary": "Sara cuts the cake herself, with Lovisa and her father Per beside her.",
+      "actors": ["Sara Wikström", "Lovisa Wikström", "Per Wikström"],
+      "objects": ["cake", "knife"],
+      "action": "Sara cut the cake.",
+      "location": "Barn cake table",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After the search",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "They stood at the cake table inside the barn.",
+      "excerpt": "In the end I cut it myself, with Lovisa and Dad next to me",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 5,
+      "title": "Per gives a short speech",
+      "summary": "Per gives a short speech to save the mood.",
+      "actors": ["Per Wikström"],
+      "objects": [],
+      "action": "Per gave a short speech.",
+      "location": "Barn cake table",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "During the cake",
+        "precision": null,
+        "confidence": "explicit"
+      },
+      "spatial_data": "Per stood at the cake table.",
+      "excerpt": "Dad gave a little speech to save the mood",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 6,
+      "title": "Mattias is pale after the cake",
+      "summary": "Sara finds Mattias after the cake; he is completely pale and says he felt sick.",
+      "actors": ["Mattias Holm", "Sara Wikström"],
+      "objects": [],
+      "action": "Mattias was pale and said he felt sick.",
+      "location": "Barn",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After the cake",
+        "precision": null,
+        "confidence": "explicit"
+      },
+      "spatial_data": "Mattias was inside the barn after the cake.",
+      "excerpt": "When I found Mattias after the cake he was completely pale. He said he had been feeling sick.",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 7,
+      "title": "Mattias dances with Sara",
+      "summary": "Mattias dances with Sara and says Jonas will probably turn up.",
+      "actors": ["Mattias Holm", "Sara Wikström"],
+      "objects": [],
+      "action": "Mattias danced with Sara.",
+      "location": "Barn dance floor",
+      "temporal_data": {
+        "kind": "relative",
+        "label": "After the cake",
+        "precision": null,
+        "confidence": "inferred"
+      },
+      "spatial_data": "They danced on the dance floor in the barn.",
+      "excerpt": "he danced with me and said Jonas was probably sitting having a drink with some friends",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "events": [
+    {
+      "sequence": 1,
+      "title": "Jonas and Mattias talk at the bar",
+      "summary": "The photographer's last photograph of Jonas shows him face to face with Mattias at the bar, camera time 21:20.",
+      "actors": ["Jonas Lind", "Mattias Holm"],
+      "objects": [],
+      "action": "Jonas and Mattias stood face to face at the bar.",
+      "location": "Barn bar",
+      "temporal_data": {
+        "kind": "exact",
+        "label": "21:20 (camera time)",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "The bar is inside the barn.",
+      "excerpt": "The last time I saw Jonas he was standing with Mattias at the bar. That is photo 0611, 21:20.",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 2,
+      "title": "The cake is announced",
+      "summary": "The toastmaster announces the cake, photo 0640 at camera time 21:35.",
+      "actors": ["Fredrik Lind", "Sara Wikström"],
+      "objects": ["cake"],
+      "action": "The cake was announced.",
+      "location": "Barn cake table",
+      "temporal_data": {
+        "kind": "exact",
+        "label": "21:35 (camera time)",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "The cake table is inside the barn.",
+      "excerpt": "When it was time to cut the cake everyone was looking for him",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 3,
+      "title": "Sara cuts the cake alone",
+      "summary": "Sara cuts the cake alone while everyone looks for Jonas, photo 0644 at camera time 21:38.",
+      "actors": ["Sara Wikström"],
+      "objects": ["cake", "knife"],
+      "action": "Sara cut the cake alone.",
+      "location": "Barn cake table",
+      "temporal_data": {
+        "kind": "exact",
+        "label": "21:38 (camera time)",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "Sara stood at the cake table.",
+      "excerpt": "Sara was so upset. I took the pictures anyway.",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 4,
+      "title": "Mattias is alone at the bar",
+      "summary": "Mattias stands alone at the bar with a glass of whisky, photo 0662 at camera time 21:54.",
+      "actors": ["Mattias Holm"],
+      "objects": ["whisky glass"],
+      "action": "Mattias stood alone at the bar.",
+      "location": "Barn bar",
+      "temporal_data": {
+        "kind": "exact",
+        "label": "21:54 (camera time)",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "Mattias was at the bar inside the barn.",
+      "excerpt": "a photo of Mattias alone at the bar at 21:54",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 5,
+      "title": "Mattias raises a toast with a rose on his lapel",
+      "summary": "Mattias raises a toast with the bride's cousins and has a rose on his lapel, photo 0705 at camera time 22:05.",
+      "actors": ["Mattias Holm", "the bride's cousins"],
+      "objects": ["rose"],
+      "action": "Mattias raised a toast with a rose on his lapel.",
+      "location": "Barn bar",
+      "temporal_data": {
+        "kind": "exact",
+        "label": "22:05 (camera time)",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "Mattias was at the bar with the bride's cousins.",
+      "excerpt": "another at 22:05 with a rose on his lapel",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    },
+    {
+      "sequence": 6,
+      "title": "Sara and Mattias dance on a packed floor",
+      "summary": "Sara and Mattias are in the middle of a packed dance floor, photo 0811 at camera time 22:31.",
+      "actors": ["Sara Wikström", "Mattias Holm"],
+      "objects": [],
+      "action": "Sara and Mattias danced.",
+      "location": "Barn dance floor",
+      "temporal_data": {
+        "kind": "exact",
+        "label": "22:31 (camera time)",
+        "precision": "minute",
+        "confidence": "explicit"
+      },
+      "spatial_data": "The dance floor was in the barn.",
+      "excerpt": "I also have a photo of Sara and Mattias dancing on a packed floor at 22:31",
+      "certainty": "explicit",
+      "source_type": "original_testimony"
+    }
+  ]
+}

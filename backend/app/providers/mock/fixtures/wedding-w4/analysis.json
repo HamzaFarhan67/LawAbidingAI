@@ -1,0 +1,163 @@
+{
+  "scene_ready": false,
+  "entities": [
+    {
+      "kind": "person",
+      "label": {
+        "value": "Mattias Holm, the best man",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I have known Jonas since we were seven"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "Jonas Lind, the groom",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "Photo 0611 shows the two of us at the bar"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "the bride's cousins",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I had promised the bride's cousins a dance"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "person",
+      "label": {
+        "value": "Kevin Larsson, a waiter",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "I do not know the waiter Kevin Larsson"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "object",
+      "label": {
+        "value": "a buttonhole rose",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "My buttonhole rose has been on my jacket all evening"
+      },
+      "attributes": []
+    },
+    {
+      "kind": "location",
+      "label": {
+        "value": "the bar and the dance floor in the barn",
+        "source_type": "original_testimony",
+        "certainty": "explicit",
+        "excerpt": "When the cake was cut I was on the dance floor"
+      },
+      "attributes": []
+    }
+  ],
+  "spatial_relationships": [
+    {
+      "value": "Mattias was at the bar with Jonas after dinner",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "Photo 0611 shows the two of us at the bar"
+    },
+    {
+      "value": "Mattias was on the dance floor when the cake was cut",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "When the cake was cut I was on the dance floor"
+    }
+  ],
+  "actions": [
+    {
+      "value": "Mattias and Jonas talked about Mattias's speech at the bar",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "talking about my speech"
+    },
+    {
+      "value": "Mattias stayed on the dance floor during the cake",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "When the cake was cut I was on the dance floor"
+    },
+    {
+      "value": "Mattias danced with the bride's cousins",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I had promised the bride's cousins a dance"
+    },
+    {
+      "value": "Mattias says he did not go outside after dinner",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I did not go outside after dinner, not even for a smoke"
+    },
+    {
+      "value": "Mattias says his buttonhole rose stayed on his jacket all evening",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "My buttonhole rose has been on my jacket all evening"
+    },
+    {
+      "value": "Mattias says he does not know the waiter Kevin Larsson",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "I do not know the waiter Kevin Larsson"
+    }
+  ],
+  "temporal_references": [
+    {
+      "value": "photo 0611 was taken at camera time 21:20",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "Photo 0611 shows the two of us at the bar"
+    },
+    {
+      "value": "Mattias was on the dance floor when the cake was cut",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "When the cake was cut"
+    },
+    {
+      "value": "Mattias says he did not go outside after dinner",
+      "source_type": "original_testimony",
+      "certainty": "explicit",
+      "excerpt": "after dinner"
+    }
+  ],
+  "witness_viewpoint": {
+    "value": "at the bar and on the dance floor inside the barn",
+    "source_type": "original_testimony",
+    "certainty": "explicit",
+    "excerpt": "I was on the dance floor"
+  },
+  "uncertainties": [
+    {
+      "value": "Mattias's location between roughly 22:29 and 22:53",
+      "source_type": "original_testimony",
+      "certainty": "unknown"
+    },
+    {
+      "value": "the exact time the cake was cut",
+      "source_type": "original_testimony",
+      "certainty": "uncertain",
+      "excerpt": "When the cake was cut"
+    }
+  ],
+  "missing_information": [
+    {
+      "key": "movement_gap",
+      "description": "The account does not establish where Mattias was during the period around the cake and the murder window.",
+      "required_for_scene": true
+    }
+  ]
+}
