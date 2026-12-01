@@ -24,7 +24,18 @@ differ, and what remains unknown.
 | 5 | Multi-witness correlation and conflicts | planned |
 | 6 | Operator approval and versioning | planned |
 | 7 | UI polish, roles, presentation view | planned |
-| 8 | Testing, deployment, demo | planned |
+| 8 | Testing, deployment, demo | in progress |
+
+## Documentation
+
+New contributors start with [`docs/ONBOARDING.md`](docs/ONBOARDING.md). The rest of the set:
+
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — system, flows, status machines
+- [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) — tables, enums, relationships
+- [`docs/BACKEND.md`](docs/BACKEND.md) — backend file guide and recipes
+- [`docs/FRONTEND.md`](docs/FRONTEND.md) — routes, components, design patterns
+- [`docs/API.md`](docs/API.md) — endpoint reference
+- [`docs/STATUS.md`](docs/STATUS.md) — implemented features, gaps and next work
 
 ## Stack
 
@@ -236,7 +247,8 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
   in Phase 6)
 - Magic-byte upload validation, size limits, SHA-256 deduplication
 - Local storage with authenticated media streaming (no public file URLs)
-- Case dashboard, witness list, testimony view, audio playback, processing panels
+- Case dashboard, witness directory, witness profile, testimony workspace, full analysis and
+  scene specification pages, audio playback, processing panels
 - Idempotent demo seed
 
 ## Demo path
@@ -244,20 +256,18 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
 1. Seed the database (above).
 2. Start the backend and frontend.
 3. Sign in as the operator and open **Incident A - Shop Forecourt**.
-4. Choose **Start intake** on `W001`, use **Fill W001 sample**, attach an audio file, and submit.
-5. Add a transcript correction and confirm the original remains available.
-6. On the testimony page, transcribe (if audio-only), analyse, and build the scene
-   specification. `W001` completes analysis without questions.
-7. Run intake for `W002`: analyse and answer the single scene question (which person pushed
-   the other), then build the scene specification.
-8. On either testimony, open **Open video**, choose **Generate video**, and watch the
-   labelled illustrative clip. Confirm retry behaviour by forcing a failure only in tests.
-9. On a testimony page choose **Extract events**, then **Open timeline**. Switch between
-   Combined and Individual witness views, select event cards, and inspect each witness
-   description, excerpt and linked sources. Proposed events show a Proposed badge.
-10. Sign out and sign in as the viewer: processing controls are hidden, and the timeline
-    shows no proposed events. Analysis, clarifications, scene specifications and generated
-    clips remain readable.
+4. Open `W001` from the witness directory, then choose **Add testimony**. Keep **Auto** as the
+   fixture scenario, use the sample transcript (or record/upload audio), and submit.
+5. In the testimony workspace, transcribe if audio-only, analyse, and answer any scene question.
+   Use the full **Analysis** and **Scene specification** links to inspect the structured detail.
+6. Open **POV Studio**, choose **Generate video**, and watch the labelled illustrative clip.
+7. Choose **Extract events**, then **Open timeline**. Inspect the event cards, witness lane,
+   excerpts and sources. Proposed events show a **Proposed** badge for operators.
+8. Repeat for `W002`: add a testimony, analyse, answer the single scene question (which person
+   pushed the other), build the scene, generate a video, and extract events.
+9. Sign out and sign in as the viewer: processing controls are hidden, and the timeline shows no
+   proposed events. Analysis, clarifications, scene specifications and generated clips remain
+   readable.
 
 ## Roadmap
 

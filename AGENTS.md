@@ -4,10 +4,11 @@ Guidance for AI agents and contributors working in this repository.
 
 ## Read first
 
-1. `DESIGN.md` — the implemented Heritage Juridique UI system (tokens, shell, screens, caveats).
-2. `docs/PROJECT_SPEC.md` — the product/master specification.
-3. `.kiro/steering/` — product, architecture, tech, AI-behaviour, security, testing rules.
-4. `README.md` — setup, demo path, status.
+1. `docs/ONBOARDING.md` — the contributor catch-up and file guide.
+2. `DESIGN.md` — the implemented Heritage Juridique UI system (tokens, shell, screens, caveats).
+3. `docs/PROJECT_SPEC.md` — the product/master specification.
+4. `.kiro/steering/` — product, architecture, tech, AI-behaviour, security, testing rules.
+5. `README.md` — setup, demo path, status.
 
 `DESIGN.md` supersedes the earlier slate/stone UI direction described in
 `.kiro/steering/ui-ux.md`. Do not reintroduce the old sidebar or palette.
