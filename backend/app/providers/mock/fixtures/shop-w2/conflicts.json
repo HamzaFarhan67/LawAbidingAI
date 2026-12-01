@@ -1,0 +1,16 @@
+{
+  "conflicts": [
+    {
+      "source_sequence": 3,
+      "candidate_sequence": 4,
+      "conflict_type": "action_conflict",
+      "description": "One account describes a push; the other describes a hit. The accounts differ on the physical act."
+    },
+    {
+      "source_sequence": 4,
+      "candidate_sequence": 5,
+      "conflict_type": "direction_conflict",
+      "description": "One account describes the man walking east; the other describes him running north. The accounts differ on the direction."
+    }
+  ]
+}

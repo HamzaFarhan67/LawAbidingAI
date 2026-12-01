@@ -80,3 +80,12 @@ def load_fixture(scenario: str, filename: str) -> Any:
         if candidate.is_file():
             return json.loads(candidate.read_text(encoding="utf-8"))
     raise FileNotFoundError(f"Missing mock fixture {filename} for scenario '{scenario}'.")
+
+
+def load_optional_fixture(scenario: str, filename: str) -> Any | None:
+    """Load a fixture if present, without raising for scenarios that do not need it."""
+    candidates = [FIXTURES / scenario / filename, FIXTURES / base_scenario(scenario) / filename]
+    for candidate in candidates:
+        if candidate.is_file():
+            return json.loads(candidate.read_text(encoding="utf-8"))
+    return None

@@ -15,6 +15,10 @@ from app.schemas.ai import (
     SceneSpecification,
     TestimonyAnalysis,
 )
+from app.schemas.correlation import (
+    ConflictFindings,
+    CorrelationDecisions,
+)
 from app.schemas.events import ExtractedEvents
 
 
@@ -73,6 +77,24 @@ class EventExtractionRequest:
     witness_identifier: str | None = None
 
 
+@dataclass(frozen=True)
+class CorrelationRequest:
+    source_event: dict
+    candidates: list[dict] = field(default_factory=list)
+    scenario_key: str | None = None
+    witness_identifier: str | None = None
+
+
+@dataclass(frozen=True)
+class ConflictDetectionRequest:
+    source_event: dict
+    candidate_event: dict
+    source_observation: dict
+    candidate_observation: dict
+    scenario_key: str | None = None
+    witness_identifier: str | None = None
+
+
 class LLMProvider(ABC):
     name: str = "base"
     model: str = ""
@@ -98,3 +120,11 @@ class LLMProvider(ABC):
     @abstractmethod
     def extract_events(self, request: EventExtractionRequest) -> ExtractedEvents:
         """Extract discrete events in the witness's described order."""
+
+    @abstractmethod
+    def correlate_events(self, request: CorrelationRequest) -> CorrelationDecisions:
+        """Classify one source event against candidate events."""
+
+    @abstractmethod
+    def detect_conflicts(self, request: ConflictDetectionRequest) -> ConflictFindings:
+        """Identify differences between two observations of the same or linked event."""

@@ -66,6 +66,7 @@ class JobType(StrEnum):
     ANALYSE = "analyse"
     GENERATE_VIDEO = "generate_video"
     EXTRACT_EVENTS = "extract_events"
+    CORRELATE_EVENTS = "correlate_events"
     PROPOSE_UPDATE = "propose_update"
 
 

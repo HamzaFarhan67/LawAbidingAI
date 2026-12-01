@@ -29,8 +29,16 @@ erDiagram
     witnesses ||--o{ observations : observes
     events ||--o{ event_relationships : source
     events ||--o{ event_relationships : target
+    events ||--o{ inferences : supports
     cases ||--o{ conflicts : contains
+    cases ||--o{ inferences : contains
 ```
+
+## Phase 5 additions
+
+Phase 5 adds structured fields to events/observations, match metadata to relationships,
+witness/excerpt/upstream fields to conflicts, a `requires_correlation` flag and an `inferences`
+table. See the table dictionary below.
 
 ## Table dictionary
 
@@ -231,6 +239,7 @@ Unique on `(testimony_id, version)`.
 | `input_hash` | Transcript + latest analysis id |
 | `summary` | Human-readable summary |
 | `proposed_changes` | JSON counts/manifest |
+| `requires_correlation` | Boolean; set when an upstream update is superseded/rejected |
 | `created_by` | FK users |
 | `reviewed_by`, `reviewed_at` | Reserved for Phase 6 |
 | `created_at`, `updated_at` | UTC |
@@ -246,6 +255,9 @@ testimony and deletes its proposed rows before re-creating them.
 | `case_id` | FK cases |
 | `timeline_update_id` | FK timeline updates |
 | `title`, `summary` | Display text |
+| `actors` | JSON list of described actors |
+| `objects` | JSON list of described objects |
+| `action` | Described action, nullable |
 | `temporal_data` | JSON: kind, label, start, end, precision, confidence |
 | `location_data` | JSON |
 | `chronology_index` | Float; currently the extracted `sequence` |
@@ -264,6 +276,9 @@ testimony and deletes its proposed rows before re-creating them.
 | `source_excerpt` | Supporting quote |
 | `source_type` | `original_testimony`, `clarification_response`, etc. |
 | `certainty` | `explicit`, `corroborated`, `inferred`, `uncertain`, `unknown` |
+| `actors` | JSON list, persisted from extraction |
+| `objects` | JSON list, persisted from extraction |
+| `action` | Described action, nullable |
 | `temporal_data`, `spatial_data` | JSON |
 | `approval_status` | `proposed`, `approved`, `rejected` |
 | `timeline_update_id` | FK timeline updates |
@@ -280,9 +295,11 @@ testimony, witness and excerpt.
 | `case_id` | FK cases |
 | `source_event_id`, `target_event_id` | FKs events |
 | `relationship_type` | `before`, `after`, `during`, `overlaps`, `possibly_same_event`, `related_to`, `conflicts_with` |
+| `match_class` | `strong_match`, `possible_match`, `ambiguous_match`, nullable |
 | `confidence` | Certainty label |
 | `explanation` | Why the relationship exists |
 | `source_references` | JSON |
+| `upstream_update_ids` | JSON list of other updates used as candidates |
 | `approval_status` | Proposed/approved/rejected |
 | `timeline_update_id` | FK timeline updates |
 | `created_at` | UTC |
@@ -298,11 +315,36 @@ testimony. Cross-witness correlation is Phase 5.
 | `case_id` | FK cases |
 | `related_event_ids` | JSON list |
 | `involved_observation_ids` | JSON list |
+| `involved_witness_ids` | JSON list |
+| `excerpts` | JSON list of observation/witness/excerpt entries |
 | `conflict_type` | 11 conflict categories |
 | `description` | Neutral description of the difference |
 | `status` | `detected`, `operator_reviewed`, `linked_to_event`, `dismissed`, `unresolved` |
 | `approval_status` | Proposed/approved/rejected |
+| `upstream_update_ids` | JSON list |
 | `timeline_update_id` | FK timeline updates |
+| `created_at` | UTC |
+
+### `inferences`
+
+Proposed AI inferences and corroboration classifications.
+
+| Column | Notes |
+|---|---|
+| `id` | UUID |
+| `case_id` | FK cases |
+| `timeline_update_id` | FK timeline updates |
+| `kind` | `corroboration` or `inference` |
+| `label` | `Corroborated` or `AI inference` |
+| `source_type` | `ai_interpretation` |
+| `related_event_ids` | JSON list |
+| `description` | Neutral explanation |
+| `supporting_observation_ids` | JSON list |
+| `assumptions` | JSON list |
+| `confidence` | Certainty label |
+| `status` | `detected` by default |
+| `approval_status` | Proposed/approved/rejected |
+| `upstream_update_ids` | JSON list |
 | `created_at` | UTC |
 
 The table and read model exist, but no Phase 5 service creates conflicts yet.
@@ -353,6 +395,8 @@ Append-only. No audit API yet.
 | `486e46a614c0` | Phase 2: analyses, clarification, scene specifications |
 | `c11d8f426dd1` | Phase 3: video generations |
 | `1749f091eab0` | Phase 4: timeline updates, events, observations, relationships, conflicts |
+| `cc169eaec683` | Phase 5: structured event fields, match metadata, conflict witnesses/excerpts, inferences, correlation flag |
+| `875781510aec` | Phase 5: inference source type |
 
 Always apply migrations with:
 

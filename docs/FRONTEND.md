@@ -29,6 +29,7 @@ npm run build
 | `.../testimonies/[testimonyId]/scene` | `.../scene/page.tsx` | Full scene specification view and build action |
 | `.../testimonies/[testimonyId]/video` | `.../video/page.tsx` | POV studio, generation settings, video playback |
 | `/cases/[caseId]/timeline` | `.../timeline/page.tsx` | Combined timeline and discrepancy matrix |
+| `/cases/[caseId]/comparison` | `.../comparison/page.tsx` | Side-by-side witness comparison |
 | `/cases/[caseId]/intake` | `.../intake/page.tsx` | Legacy route; redirects to the case witness directory |
 | `/cases/[caseId]/testimonies` | `.../testimonies/page.tsx` | Redirects to the first testimony |
 | `/cases/[caseId]/pov` | `.../pov/page.tsx` | Redirects to the first testimony's POV studio |
@@ -119,7 +120,7 @@ path or a public URL in the UI.
 | `ClarificationPanel.tsx` | One-question-at-a-time clarification flow |
 | `ReferenceImages.tsx` | Image upload with usage role and limit feedback |
 | `SceneSpecPanel.tsx` | Scene specification versions and attributes |
-| `ExtractEvents.tsx` | Extract events, poll for results, link to the timeline |
+| `ExtractEvents.tsx` | Extract events, run correlation, poll for results, link to timeline/comparison |
 
 ### Timeline
 
@@ -127,7 +128,7 @@ path or a public URL in the UI.
 |---|---|
 | `TimelineGrid.tsx` | Reusable lane grid plus event cards; not currently imported — the timeline page composes its own lanes inline |
 | `EventCard.tsx` | Compact event card used by `TimelineGrid` |
-| `EventDetailPanel.tsx` | Observations, excerpts, certainty, conflicts, relationships, media |
+| `EventDetailPanel.tsx` | Observations, excerpts, certainty, conflicts, relationships, corroboration/inferences, media |
 
 ### UI primitives
 
@@ -190,6 +191,21 @@ Rules:
 - `caseItem.role === "operator"` gates mutating controls.
 - Viewers render a read-only experience.
 - This is cosmetic only. The backend enforces every action.
+
+## Comparison view
+
+`app/(app)/cases/[caseId]/comparison/page.tsx`:
+
+- selects two or more witnesses,
+- optionally includes proposed material for operators,
+- fetches `/cases/{id}/comparisons?witness_ids=…&include_proposed=…`,
+- renders aligned event rows with one column per witness,
+- shows `Not observed by this witness`, `Accounts differ`, `Corroborated`,
+  `Possibly the same event` and `AI inference — review` as text badges,
+- links back to the timeline.
+
+The timeline header also links to this page, and `ExtractEvents` exposes the
+`Correlate events` action.
 
 ## Adding a screen
 

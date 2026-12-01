@@ -5,6 +5,7 @@ from app.models.audit import AuditLog
 from app.models.case import Case, CaseMembership
 from app.models.clarification import ClarificationAnswer, ClarificationQuestion
 from app.models.event import Conflict, Event, EventRelationship, Observation
+from app.models.inference import Inference
 from app.models.job import ProcessingJob
 from app.models.media_asset import MediaAsset
 from app.models.scene import SceneSpecificationRecord
@@ -23,6 +24,7 @@ __all__ = [
     "Conflict",
     "Event",
     "EventRelationship",
+    "Inference",
     "MediaAsset",
     "Observation",
     "ProcessingJob",

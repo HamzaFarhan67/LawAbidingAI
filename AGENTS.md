@@ -123,6 +123,7 @@ Before declaring work done:
 | Full testimony analysis | `/cases/[caseId]/testimonies/[testimonyId]/analysis` | `.../testimonies/[testimonyId]/analysis/page.tsx` |
 | Full scene specification | `/cases/[caseId]/testimonies/[testimonyId]/scene` | `.../testimonies/[testimonyId]/scene/page.tsx` |
 | Combined timeline / discrepancy matrix | `/cases/[caseId]/timeline` | `.../timeline/page.tsx` |
+| Witness comparison | `/cases/[caseId]/comparison` | `.../comparison/page.tsx` |
 | Witness POV studio | `/cases/[caseId]/testimonies/[testimonyId]/video` | `.../video/page.tsx` |
 | Testimony intake (legacy) | `/cases/[caseId]/intake` | redirects to the witness directory |
 | Testimonies / POV shortcuts | `.../testimonies`, `.../pov` | redirect to first testimony |

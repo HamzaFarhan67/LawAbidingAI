@@ -37,12 +37,12 @@ Generated videos are labelled illustrative visualisations of one witness's accou
 | 2 | Transcription, analysis, clarification, scene spec | complete |
 | 3 | Individual video generation | complete |
 | 4 | Event extraction, single-witness timeline | complete |
-| 5 | Multi-witness correlation, conflicts, comparison | not started |
+| 5 | Multi-witness correlation, conflicts, comparison | complete |
 | 6 | Operator approval, versioning, audit UI | not started |
 | 7 | UI polish, roles, presentation view | not started |
 | 8 | Full test/deploy/demo pass | in progress |
 
-The backend has 56 passing tests. The frontend builds and type-checks.
+The backend has 66 passing tests. The frontend builds and type-checks.
 
 ## The 30-minute catch-up
 
@@ -94,8 +94,9 @@ six wedding witnesses, audio, reference images and expected results.
 4. In the testimony workspace, transcribe if needed, analyse, and answer any scene question.
 5. Open the full **Analysis** and **Scene specification** pages to inspect structured detail.
 6. Open **POV Studio**, generate the video, and watch the labelled clip.
-7. Choose **Extract events**, then open the **Timeline**.
-8. Repeat for `W002`, then sign in as the viewer to see the read-only experience.
+7. Choose **Extract events**, then **Correlate events**.
+8. Open the **Timeline** to inspect proposed links and conflicts, then **Compare witnesses**.
+9. Repeat for `W002`, then sign in as the viewer to see the read-only experience.
 
 ## The mental model
 
@@ -155,7 +156,7 @@ AGENTS.md           contributor rules
 | Change provider behaviour | `docs/BACKEND.md` → "Providers" |
 | Understand a status stuck in the UI | `docs/ARCHITECTURE.md` → status machines |
 | Understand proposed vs approved | `docs/ARCHITECTURE.md` → timeline staging |
-| Work on Phase 5 | `.kiro/specs/05-event-extraction-correlation/spec.md` |
+| Work on Phase 5 (maintenance) | `.kiro/specs/05-event-extraction-correlation/requirements.md` |
 | Work on Phase 6 | `.kiro/specs/07-approval-versioning/spec.md` |
 | Change visual design | `DESIGN.md` first |
 
@@ -208,6 +209,8 @@ uv run alembic upgrade head
    individual provider settings say otherwise. Tests always force mock mode.
 2. **Proposed events are not approved events.** Viewers see an empty timeline until Phase 6
    exists. Operators can request `include_proposed=true`.
+3. **Strong matches are reversible display links.** Correlation does not physically merge event
+   rows; Phase 6 decides whether approval applies the merge.
 3. **`scenario_key` is not evidence.** It only selects mock fixtures. Never display it as a
    factual attribute.
 4. **The original transcript is immutable.** Corrections append a new `transcript_version`;

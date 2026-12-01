@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, ForeignKey, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.enums import TimelineUpdateStatus
@@ -31,6 +31,9 @@ class TimelineUpdate(Base, TimestampMixin):
     summary: Mapped[str] = mapped_column(Text, default="", nullable=False)
     proposed_changes: Mapped[dict[str, Any]] = mapped_column(
         JSON, default=dict, nullable=False
+    )
+    requires_correlation: Mapped[bool] = mapped_column(
+        Boolean, default=False, nullable=False
     )
     created_by: Mapped[str | None] = mapped_column(
         String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True

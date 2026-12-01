@@ -1,0 +1,28 @@
+{
+  "pairs": [
+    {
+      "source_sequence": 1,
+      "candidate_sequence": 1,
+      "match_class": "strong_match",
+      "explanation": "Both witnesses describe a car arriving outside the shop at the start of the account."
+    },
+    {
+      "source_sequence": 2,
+      "candidate_sequence": 3,
+      "match_class": "strong_match",
+      "explanation": "Both describe the two men arguing or shouting outside the shop."
+    },
+    {
+      "source_sequence": 3,
+      "candidate_sequence": 4,
+      "match_class": "possible_match",
+      "explanation": "Both describe a physical act after the argument, but one account says push and the other says hit."
+    },
+    {
+      "source_sequence": 4,
+      "candidate_sequence": 5,
+      "match_class": "possible_match",
+      "explanation": "Both describe the man leaving after the physical act, but the stated directions differ."
+    }
+  ]
+}

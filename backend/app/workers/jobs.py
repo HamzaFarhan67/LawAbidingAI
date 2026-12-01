@@ -43,6 +43,10 @@ def _dispatch(db, job: ProcessingJob) -> None:
         from app.services.event_extraction_service import run_event_extraction
 
         run_event_extraction(db, testimony, job)
+    elif job.job_type == JobType.CORRELATE_EVENTS.value:
+        from app.services.correlation_service import run_correlation
+
+        run_correlation(db, testimony, job)
     else:
         raise AppError(
             501,
@@ -79,6 +83,26 @@ def run_job(job_id: str) -> None:
                     generation.attempts = job.attempts
                     generation.error_message = message[:2000]
                     generation.finished_at = utcnow()
+
+            if job.job_type == JobType.CORRELATE_EVENTS.value:
+                from app.models.timeline import TimelineUpdate
+                from app.services import audit_service
+
+                update = db.get(TimelineUpdate, job.payload.get("update_id"))
+                if update is not None:
+                    update.requires_correlation = True
+                audit_service.record(
+                    db,
+                    action="correlation.failed",
+                    target_type="timeline_update",
+                    target_id=job.payload.get("update_id"),
+                    case_id=job.case_id,
+                    user_id=job.payload.get("requested_by"),
+                    metadata={
+                        "testimony_id": job.testimony_id,
+                        "error": message[:300],
+                    },
+                )
 
             if job.testimony_id:
                 testimony = db.get(Testimony, job.testimony_id)

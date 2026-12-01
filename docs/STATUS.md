@@ -1,6 +1,6 @@
 # Status, Gaps and Next Work
 
-Snapshot: **1 December 2026**. This describes the code currently in the repository.
+Snapshot: **2 December 2026**. This describes the code currently in the repository.
 
 ## Phase status
 
@@ -11,10 +11,10 @@ Snapshot: **1 December 2026**. This describes the code currently in the reposito
 | 2 | Transcription, analysis, clarification, scene spec | complete |
 | 3 | Individual video generation | complete |
 | 4 | Event extraction, single-witness timeline | complete |
-| 5 | Multi-witness correlation, conflicts, comparison | **not started** |
-| 6 | Operator approval, versioning, audit UI | **not started** |
-| 7 | UI polish, roles, presentation view | **not started** |
-| 8 | Testing, deployment, demo | **in progress** |
+| 5 | Multi-witness correlation, conflicts, comparison | **complete** |
+| 6 | Operator approval, versioning, audit UI | not started |
+| 7 | UI polish, roles, presentation view | not started |
+| 8 | Testing, deployment, demo | in progress |
 
 ## What is built
 
@@ -24,9 +24,7 @@ Snapshot: **1 December 2026**. This describes the code currently in the reposito
 - Global operator and read-only viewer accounts.
 - Case membership checks on every case-scoped route.
 - Operator-only mutation paths enforced by the backend.
-- Structured error contract.
-- Audit rows for case, witness, testimony, media, transcription, analysis, scene, video and
-  event actions.
+- Structured error contract and append-only audit rows.
 
 ### Cases and witnesses
 
@@ -48,7 +46,6 @@ Snapshot: **1 December 2026**. This describes the code currently in the reposito
 - Async transcription through a mock or OpenRouter speech provider.
 - Structured testimony analysis validated by Pydantic.
 - Reference-image analysis with visible/interpretation separation.
-- Reference-image usage roles and limits.
 - Clarification questions with forbidden-topic filtering and a configurable cap.
 - One-at-a-time answers; unknown answers preserved.
 - Versioned scene specifications with source and certainty on every attribute.
@@ -58,132 +55,127 @@ Snapshot: **1 December 2026**. This describes the code currently in the reposito
 
 - Operator-triggered async generation.
 - Active-job dedupe, attempt cap and retry.
-- Mock FFmpeg provider that renders a real labelled MP4 from storyboard cards or up to three
-  reference images.
+- Mock FFmpeg provider that renders a real labelled MP4.
 - OpenRouter video adapter behind configuration.
 - Output linked to testimony, scene version and generation record.
-- Previous outputs preserved.
 
 ### Events and timeline
 
-- Event extraction from a testimony.
+- Event extraction with persisted actors, objects, action and location.
 - Proposed `TimelineUpdate`, `Event`, `Observation` and `EventRelationship` rows.
 - Idempotent re-extraction and superseding of pending updates.
 - Combined, individual-witness and compare timeline read model.
 - Witness lanes, event cards, detail panels, source excerpts, media and video links.
 - Uncertain ordering band and neutral labels.
-- Proposed rows visible only to operators; approved-only for viewers.
+
+### Phase 5 correlation
+
+- Operator-triggered `POST /api/testimonies/{id}/correlate` returning `202`.
+- Candidate set: approved events plus other witnesses' pending proposed events.
+- Six deterministic signals: actors, objects, action, location, timing, context.
+- Match classes: `strong_match`, `possible_match`, `ambiguous_match`, `no_match`.
+- Guardrails: opposite actions cap at possible; zero actor/object overlap caps at ambiguous.
+- Strong matches written as reversible `related_to` links and merged by the read model.
+- Possible/ambiguous matches written as `possibly_same_event` with distinct events.
+- Conflict detection for action, direction, timeline and description differences, storing both
+  excerpts and witness IDs.
+- Corroboration stored as an `Inference` with label `Corroborated` and source type
+  `ai_interpretation`.
+- `requires_correlation` and upstream-update tracking; dependent rows are invalidated and
+  correlation is recomputed when an upstream update is superseded.
+- Comparison API aligned by event with `not_observed` cells, conflicts, corroboration and
+  possible-match flags.
+- Comparison view at `/cases/[caseId]/comparison` with witness selection and neutral badges.
+- Shop correlation fixtures for `shop-w1` / `shop-w2`, including punch/push and north/east
+  conflicts.
 
 ## Verification status
 
 | Check | Result |
 |---|---|
-| `uv run pytest` | 56 passed |
-| `uv run pytest tests/test_phase4.py -q` | 9 passed |
+| `uv run pytest` | 66 passed |
+| `uv run pytest tests/test_phase5.py -q` | 8 passed |
 | `uv run ruff check app tests` | clean |
 | `npm run typecheck` | clean |
-| `npm run build` | passes, 16 routes |
-| `npm run lint` | 0 errors, 4 warnings |
-
-Lint warnings:
-
-- unused `ProcessingActions` import in the testimony page;
-- expected Google Fonts warnings in `app/layout.tsx` (see `AGENTS.md`).
+| `npm run build` | passes, 17 routes |
+| `npm run lint` | 0 errors, 3 expected font warnings |
 
 ## Known gaps
 
 ### Product
 
-- **Phase 5 is absent.** No cross-witness event matching, observation linking, temporal
-  relationships, conflict detection, corroboration classification or comparison UI.
 - **Phase 6 is absent.** No approval/rejection endpoints, review queue, timeline versions,
-  version diffs or audit read API. The `TimelineUpdate` and `approval_status` staging design
-  exists, but nothing flips a row to approved.
+  version diffs or audit read API. Correlation rows remain proposed.
 - **Phase 7 is absent.** No jury/presentation view and no endpoint to toggle
   `media_assets.presentation_approved`.
 - Judge/lawyer/jury roles are defined but behave as viewer; only operator/viewer are seeded.
-- `/login` is outside the authenticated shell and still uses the earlier token styling.
+- `/login` is outside the authenticated shell.
 
-### Timeline
+### Timeline and correlation
 
-- Ordering uses the witness-described event sequence (`chronology_index`), not parsed absolute
-  timestamps. The timeline label may show an approximate time, but cross-witness ordering is not
-  computed from those times.
-- Only one observation is created per extracted event. There is no many-to-many correlation.
-- Relationships created by extraction are only `before` links between consecutive events from
-  the same testimony.
-- Conflict rows render if present, but no service creates them.
-- `timeline.version` is always `null`.
+- Strong matches are merged for display through a reversible link; the database rows are not
+  physically merged. Phase 6 must decide the approval application.
+- Cross-witness `before`/`after`/`during`/`overlaps` relationships are not generated unless a
+  future implementation establishes temporal basis. `possibly_same_event` and
+  `conflicts_with` are generated.
+- Ordering still uses the witness-described event sequence, not parsed absolute timestamps.
+- Correlation results are deterministic in mock mode; live decisions depend on the configured
+  OpenRouter model.
+- Auto-recompute after an upstream supersede runs synchronously in the extraction worker; this
+  is acceptable for the demo but should move to a queued worker for larger cases.
 
 ### Backend
 
-- `PROPOSE_UPDATE` exists as a job type but has no worker branch.
-- `VISION_PROVIDER` is in settings/env but not read by the provider factory; image analysis uses
-  the LLM adapter and `VISION_MODEL`.
+- `PROPOSE_UPDATE` remains an enum value with no worker branch.
+- `VISION_PROVIDER` is not read by the provider factory; image analysis uses `VISION_MODEL`.
 - Only local storage is implemented. Selecting `s3` returns `501`.
 - No audit-log read endpoint.
 - No case archive endpoint, membership management or delete flows.
-- No idempotency-key handling for testimony creation.
-- No pagination, filtering or rate limiting on list endpoints.
-- Analysis re-runs delete the previous analysis row; only the latest is retained.
+- No idempotency-key handling, pagination or rate limiting.
+- Correlation failure stores the error and an audit row, but not the raw provider payload.
 - No database backup/retention policy.
 
 ### Frontend
 
 - Some design-fidelity fields have no backend support (case reference, practice area, witness
-  role/email/phone, exhibit metadata). They must not be presented as persisted facts.
-- POV schematic and telemetry are illustrative; only the generated MP4 is real output.
-- Polling is ad hoc (`ExtractEvents` loops; other screens refresh on action). No shared polling
-  layer or SSE.
-- Login and root redirect are outside the new shell.
+  role/email/phone, exhibit metadata).
+- POV schematic and telemetry are illustrative; the generated MP4 is the real output.
+- Polling is ad hoc; no shared polling layer or SSE.
 - No client-side test suite; only type-check, lint and build.
 
 ### Security and operations
 
 - JWT is stored in `localStorage`; no refresh tokens or httpOnly cookies.
 - No deployment manifests beyond `docker-compose.yml` for PostgreSQL.
-- No CI pipeline.
-- No public demo environment configuration in the repo.
-- No secret scanning or dependency audit automation.
+- No CI pipeline or dependency audit automation.
 
 ## Next work
-
-### Phase 5 — Multi-witness correlation
-
-1. Build deterministic correlation features (actors, actions, objects, location, time overlap,
-   context).
-2. Add an LLM correlation operation with `strong_match`, `possible_match`, `ambiguous_match`,
-   `no_match`.
-3. Add guardrails: only `strong_match` may attach to an existing event; opposite actions stay
-   separate.
-4. Add conflict detection across linked observations.
-5. Add corroboration classification without presenting it as proof.
-6. Add the witness comparison view and uncertain-match review UI.
 
 ### Phase 6 — Approval and versioning
 
 1. Add `timeline_versions` and the approval application transaction.
 2. Add pending-update list/detail/approve/reject endpoints.
 3. Enforce duplicate-approval protection and rollback.
-4. Add version snapshots and diffs.
-5. Add audit read API and review queue UI.
-6. Flip proposal rows to approved only inside the transaction.
+4. Apply strong-match links into approved observations/events.
+5. Add version snapshots and diffs.
+6. Add audit read API and review queue UI.
+7. Verify approved correlation rows remain unchanged on rejection.
 
 ### Phase 7 — Presentation and polish
 
 1. Presentation-approved media toggle.
-2. Jury/presentation view that excludes proposed and internal processing data.
+2. Jury/presentation view.
 3. Role-specific navigation and empty states.
-4. Error/loading/empty-state audit across all screens.
+4. Error/loading/empty-state audit.
 5. Responsive and accessibility pass.
 
 ### Phase 8 — Delivery
 
 1. CI: backend tests + frontend typecheck/build.
-2. Deployment configuration and environment checklist.
-3. Demo smoke script and recorded three-minute flow.
-4. Final security review (token storage, upload limits, CORS, secrets).
-5. README/Devpost/submission checklist.
+2. Deployment configuration.
+3. Demo smoke script and three-minute flow.
+4. Security review.
+5. Submission checklist.
 
 ## Demo readiness
 
@@ -193,5 +185,4 @@ The project is demo-ready offline with mock providers:
 - No API key or credits are required in mock mode.
 - The seed creates the shop case with two witnesses.
 - `case-files/` provides a six-witness wedding case for a richer demo.
-- The three-minute flow stops before approval because Phase 6 does not exist; it shows proposed
-  timeline material as an operator preview.
+- The flow stops at proposed correlation because Phase 6 approval does not exist.

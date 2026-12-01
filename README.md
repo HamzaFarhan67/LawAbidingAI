@@ -21,7 +21,7 @@ differ, and what remains unknown.
 | 2 | Transcription, analysis, clarification, scene spec | **complete** |
 | 3 | Individual video generation | **complete** |
 | 4 | Event extraction, single-witness timeline | **complete** |
-| 5 | Multi-witness correlation and conflicts | planned |
+| 5 | Multi-witness correlation and conflicts | **complete** |
 | 6 | Operator approval and versioning | planned |
 | 7 | UI polish, roles, presentation view | planned |
 | 8 | Testing, deployment, demo | in progress |
@@ -245,6 +245,11 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
   ordering, event cards, source excerpts, media links and a detail panel
 - Operator-only proposed-event preview; viewers see approved rows only (approval arrives
   in Phase 6)
+- Multi-witness correlation with six structured signals, strong/possible/ambiguous/no-match
+  classifications and deterministic guardrails
+- Conflict detection with both witness excerpts, corroboration classification and reversible
+  strong-match links
+- Witness comparison view aligned by event with not-observed cells and neutral badges
 - Magic-byte upload validation, size limits, SHA-256 deduplication
 - Local storage with authenticated media streaming (no public file URLs)
 - Case dashboard, witness directory, witness profile, testimony workspace, full analysis and
@@ -261,10 +266,10 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
 5. In the testimony workspace, transcribe if audio-only, analyse, and answer any scene question.
    Use the full **Analysis** and **Scene specification** links to inspect the structured detail.
 6. Open **POV Studio**, choose **Generate video**, and watch the labelled illustrative clip.
-7. Choose **Extract events**, then **Open timeline**. Inspect the event cards, witness lane,
-   excerpts and sources. Proposed events show a **Proposed** badge for operators.
+7. Choose **Extract events**, then **Correlate events**. Open the **Timeline** to inspect
+   proposed links and conflicts, then **Compare witnesses** to read the accounts side by side.
 8. Repeat for `W002`: add a testimony, analyse, answer the single scene question (which person
-   pushed the other), build the scene, generate a video, and extract events.
+   pushed the other), build the scene, generate a video, extract events, and correlate.
 9. Sign out and sign in as the viewer: processing controls are hidden, and the timeline shows no
    proposed events. Analysis, clarifications, scene specifications and generated clips remain
    readable.

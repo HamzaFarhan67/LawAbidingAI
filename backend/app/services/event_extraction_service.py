@@ -108,7 +108,11 @@ def run_event_extraction(
             TimelineUpdate.status == TimelineUpdateStatus.PENDING.value,
         )
     ).all()
+    affected_updates: set[str] = set()
     for pending in pending_updates:
+        from app.services.correlation_service import invalidate_dependents
+
+        affected_updates.update(invalidate_dependents(db, pending.id))
         _delete_proposed_rows(db, pending.id)
         pending.status = TimelineUpdateStatus.SUPERSEDED.value
 
@@ -146,6 +150,9 @@ def run_event_extraction(
             timeline_update_id=update.id,
             title=extracted_event.title,
             summary=extracted_event.summary,
+            actors=extracted_event.actors,
+            objects=extracted_event.objects,
+            action=extracted_event.action,
             temporal_data=extracted_event.temporal_data.model_dump(mode="json"),
             location_data=(
                 {"description": extracted_event.location} if extracted_event.location else {}
@@ -166,6 +173,9 @@ def run_event_extraction(
                 source_excerpt=extracted_event.excerpt,
                 source_type=extracted_event.source_type.value,
                 certainty=extracted_event.certainty.value,
+                actors=extracted_event.actors,
+                objects=extracted_event.objects,
+                action=extracted_event.action,
                 temporal_data=extracted_event.temporal_data.model_dump(mode="json"),
                 spatial_data=(
                     {"description": extracted_event.spatial_data}
@@ -205,6 +215,7 @@ def run_event_extraction(
         "observations": count,
         "relationships": max(0, count - 1),
     }
+    update.requires_correlation = True
 
     audit_service.record(
         db,
@@ -217,6 +228,10 @@ def run_event_extraction(
     )
     db.commit()
     db.refresh(update)
+    if affected_updates:
+        from app.services.correlation_service import recompute_dependents
+
+        recompute_dependents(affected_updates)
     return update
 
 

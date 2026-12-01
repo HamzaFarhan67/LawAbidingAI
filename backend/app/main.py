@@ -11,6 +11,8 @@ from app.api.routes import (
     auth,
     cases,
     clarification,
+    comparisons,
+    correlation,
     events,
     health,
     media,
@@ -67,7 +69,9 @@ def create_app() -> FastAPI:
         scene,
         video,
         events,
+        correlation,
         timeline,
+        comparisons,
     ):
         app.include_router(module.router, prefix=settings.api_prefix)
 

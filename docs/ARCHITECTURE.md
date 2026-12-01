@@ -83,13 +83,14 @@ flowchart TD
     F2 --> I
     I --> J[Generate witness video]
     J --> K[Extract events]
-    K --> L[Proposed TimelineUpdate<br/>Event + Observation rows]
-    L --> M[Timeline read model<br/>operator preview]
+    K --> C2[Correlate against approved<br/>and other proposed events]
+    C2 --> L[Proposed TimelineUpdate<br/>events, links, conflicts, corroboration]
+    L --> M[Timeline + comparison read models<br/>operator preview]
     M -. Phase 6 .-> N[Operator approval<br/>version history]
 ```
 
-Implemented through **event extraction and operator timeline preview**. Approval and versioning
-are not built yet.
+Implemented through **event extraction, correlation and operator preview**. Approval and
+versioning are not built yet.
 
 ## Testimony status machine
 
@@ -174,6 +175,9 @@ Each provider family has an interface, a factory and mock/live implementations.
 | Video | `VideoProvider` | `MockFFmpegVideoProvider`, `OpenRouterVideoProvider` | mock |
 | Storage | `StorageProvider` | `LocalStorageProvider` | local |
 
+LLM operations: testimony analysis, image analysis, clarification planning, scene
+specification, event extraction, event correlation and conflict detection.
+
 Selection:
 
 - `PROVIDER_MODE=mock` forces every family to its mock.
@@ -214,8 +218,34 @@ Rules:
   ordering.
 - Media is attached by testimony: audio, reference images and generated videos for the
   observations on that event.
-- Conflicts and relationships render only if rows already exist. No Phase 5 engine creates them
-  yet.
+- Conflict, relationship and inference rows render for that event when present.
+- Strong matches (`match_class=strong_match`) are collapsed for display through a union-find
+  over `related_to` links. The underlying events and observations remain separate and
+  reversible.
+
+## Phase 5 correlation pipeline
+
+`POST /api/testimonies/{id}/correlate` enqueues a `correlate_events` job.
+
+1. Require a pending owning update and extracted events.
+2. Candidate set = approved events + other testimonies' pending proposed events. Exclude the
+   source testimony and rejected/superseded updates.
+3. Compute actor, object, action, location, temporal and context signals for every pair.
+4. Ask the LLM provider for match decisions; fall back to deterministic classification when a
+   pair is not covered by a fixture.
+5. Apply guardrails: opposite actions cap at possible; zero actor/object overlap caps at
+   ambiguous; only one strong match may remain per source event.
+6. Write proposed relationships, conflicts and corroboration inferences owned by the source
+   update. Never mutate approved rows.
+7. Update the update summary and audit the result.
+
+Corroboration is stored in `inferences` with `kind='corroboration'`,
+`label='Corroborated'` and `source_type='ai_interpretation'`.
+
+Dependency handling: every correlation row records `upstream_update_ids`. When an upstream
+update is superseded, dependent rows are deleted, the owning update is marked
+`requires_correlation`, and correlation is recomputed by the extraction worker.
+
 
 ## Proposed vs approved timeline staging
 
@@ -281,7 +311,6 @@ tokens, httpOnly cookies or token rotation exist.
 
 ## Known architectural gaps
 
-- Phase 5 correlation, conflict detection and comparison are not implemented.
 - Phase 6 approval, timeline versions and audit UI are not implemented.
 - `TimelineVersionRead` exists in the API schema, but there is no version table or endpoint.
 - `PROPOSE_UPDATE` is an enum value without a worker branch.
@@ -290,4 +319,6 @@ tokens, httpOnly cookies or token rotation exist.
 - No presentation approval endpoint or jury view.
 - No SSE/WebSocket; the frontend polls or reloads.
 - Exact timestamp ordering across witnesses is not implemented.
+- Cross-witness `before`/`after`/`during`/`overlaps` relationships are not generated unless a
+  temporal basis is established.
 - Audit rows exist but there is no audit API.

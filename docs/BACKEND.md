@@ -29,7 +29,9 @@ backend/
       scene.py               scene specification list/latest/build
       video.py               generate, status, generation history
       events.py              extract events, list testimony events
+      correlation.py         trigger correlation
       timeline.py            combined/witness/compare timeline read model
+      comparisons.py         witness comparison read model
       health.py              health check
     core/
       config.py              Pydantic settings from .env
@@ -158,6 +160,9 @@ Common codes: `not_authenticated`, `invalid_credentials`, `operator_required`,
 | `scene_generation_service.py` | Build versioned scene specification from analysis + answers + images |
 | `video_generation_service.py` | Eligibility, attempt caps, provider submit/poll/fetch, asset linkage |
 | `event_extraction_service.py` | Create pending timeline update and proposed event/observation rows |
+| `correlation_features.py` | Six-signal feature builder and deterministic guardrails |
+| `correlation_service.py` | Candidate set, matching, conflicts, corroboration, invalidation |
+| `comparison_service.py` | Witness comparison aligned by event |
 | `timeline_service.py` | Build the combined/witness/compare timeline read model |
 | `job_service.py` | Queue, dedupe, retry, start/succeed/fail DB jobs |
 | `testimony_state.py` | Allowed processing-status transitions |
@@ -273,7 +278,29 @@ It does **not** approve anything and does **not** correlate across witnesses.
 - sorts established before uncertain, then by `chronology_index`,
 - returns lanes and groups.
 
-## Providers
+## Phase 5 correlation
+
+`correlation_service.py`:
+
+- `request_correlation` validates operator access, a pending owning update, extracted events,
+  retries and active jobs, then enqueues `correlate_events`.
+- `run_correlation` clears previous correlation rows for the owning update, loads the candidate
+  set (approved + other pending proposed events), computes six signals, asks the provider,
+  applies guardrails, writes relationships, detects conflicts, writes corroboration inferences,
+  updates the summary and audits the run.
+- Strong matches use `related_to` + `match_class=strong_match`; read models collapse them.
+- Possible/ambiguous matches use `possibly_same_event` and keep distinct events.
+- `invalidate_dependents` deletes rows whose `upstream_update_ids` reference a superseded
+  update and marks the owning update `requires_correlation`.
+- `recompute_dependents` enqueues and runs correlation again after an extraction supersede.
+
+`correlation_features.py` provides actor/object/action/location/timing/context signals,
+opposite-action detection and the guardrails.
+
+`comparison_service.py` builds the aligned comparison response, including `not_observed` cells,
+conflicts, possible matches and corroboration.
+
+
 
 ### LLM
 
@@ -284,6 +311,8 @@ It does **not** approve anything and does **not** correlate across witnesses.
 - `plan_clarification`
 - `build_scene_specification`
 - `extract_events`
+- `correlate_events`
+- `detect_conflicts`
 
 `MockLLMProvider` loads JSON from `app/providers/mock/fixtures/<scenario>/`. Fixtures include
 analysis, image analysis, clarification, scene and events for shop, gallery and wedding
@@ -322,15 +351,15 @@ reference images. `OpenRouterVideoProvider` submits and polls a remote job.
   generation row,
 - marks success when the service returns.
 
-Job types currently dispatched: transcribe, analyse, generate_video, extract_events.
-`propose_update` is a stub and returns `501`.
+Job types currently dispatched: transcribe, analyse, generate_video, extract_events,
+correlate_events. `propose_update` is a stub and returns `501`.
 
 ## Models
 
 See [`DATA_MODEL.md`](DATA_MODEL.md) for the full dictionary. The files are:
 
 `user.py`, `case.py`, `witness.py`, `testimony.py`, `media_asset.py`, `job.py`, `analysis.py`,
-`clarification.py`, `scene.py`, `video.py`, `timeline.py`, `event.py`, `audit.py`.
+`clarification.py`, `scene.py`, `video.py`, `timeline.py`, `event.py`, `inference.py`, `audit.py`.
 
 `models/__init__.py` imports every model so Alembic sees the full metadata.
 
@@ -371,6 +400,7 @@ uv run python -m app.db.seed
 | `test_phase2.py` | Transcription, analysis, image roles, clarification, scene specs |
 | `test_phase3.py` | Video eligibility, generation, retry, asset linkage |
 | `test_phase4.py` | Event extraction, idempotency, timeline, proposed visibility |
+| `test_phase5.py` | Correlation, guardrails, conflicts, corroboration, comparison, invalidation |
 | `test_openrouter_adapters.py` | Live adapter contracts with in-memory HTTP transport |
 
 Run:
@@ -415,8 +445,9 @@ def get_thing(
 ## Current backend stubs
 
 - `PROPOSE_UPDATE` job type has no dispatcher branch.
-- No correlation/conflict detection service.
 - No approval/rejection/version service.
 - No audit-log read endpoint.
 - No S3 provider.
 - `VISION_PROVIDER` is not wired into a factory.
+- Cross-witness `before`/`after`/`during`/`overlaps` relationships are not generated unless a
+  temporal basis exists.

@@ -264,6 +264,13 @@ export default function TimelinePage() {
               </p>
             </div>
             <div className="flex flex-shrink-0 items-center gap-2">
+              <Link
+                href={`/cases/${caseId}/comparison`}
+                className="flex cursor-pointer items-center gap-1 rounded-lg bg-surface-container-low px-6 py-2 text-sm font-medium text-on-surface shadow-sm transition-all hover:bg-surface-container-high"
+              >
+                <span className="material-symbols-outlined text-[18px]">compare_arrows</span>
+                <span>Compare witnesses</span>
+              </Link>
               <button
                 type="button"
                 onClick={exportTimeline}

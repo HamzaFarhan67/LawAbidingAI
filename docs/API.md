@@ -305,6 +305,94 @@ Extraction requires an effective transcript. It creates a pending `TimelineUpdat
 `proposed` events/observations. Re-running with unchanged input is idempotent. A new transcript
 version supersedes the previous pending update.
 
+## Correlation
+
+| Method | Path | Role | Purpose |
+|---|---|---|---|
+| POST | `/testimonies/{testimony_id}/correlate` | case operator | Queue correlation (202) |
+
+Requires a pending event-extraction update with events. Returns `JobRead` with
+`job_type="correlate_events"`. An active job is returned instead of creating a duplicate.
+Missing events returns `422 events_required`; exhausted retries return `409`.
+
+Correlation compares the source testimony against approved events plus other witnesses'
+pending proposed events. Output is always proposed:
+
+- strong match → reversible `related_to` link with `match_class="strong_match"`;
+- possible/ambiguous → `possibly_same_event`;
+- conflict → `Conflict` plus `conflicts_with`;
+- corroboration → `Inference` with label `Corroborated`.
+
+## Comparison
+
+| Method | Path | Role | Purpose |
+|---|---|---|---|
+| GET | `/cases/{case_id}/comparisons` | case member | Align two or more witnesses by event |
+
+Query parameters:
+
+| Param | Required | Notes |
+|---|---|---|
+| `witness_ids` | yes | Comma-separated case witness IDs; at least two |
+| `include_proposed` | no | Honoured only for case operators |
+
+Fewer than two witnesses → `422 comparison_requires_two_witnesses`.
+A witness outside the case → `404 witness_not_found`.
+Viewers always receive approved rows only.
+
+Response (abridged):
+
+```json
+{
+  "case_id": "…",
+  "case_title": "…",
+  "witnesses": [
+    { "id": "…", "identifier": "W001", "display_name": "Witness 1" }
+  ],
+  "include_proposed": true,
+  "rows": [
+    {
+      "event_id": "…",
+      "title": "The two men argue",
+      "summary": "…",
+      "time_label": "Then",
+      "ordering": "established",
+      "chronology_index": 3.0,
+      "proposed": true,
+      "possible_match": false,
+      "possible_match_event_id": null,
+      "observations": [
+        {
+          "witness_id": "…",
+          "witness_identifier": "W001",
+          "state": "observed",
+          "observation_id": "…",
+          "description": "…",
+          "excerpt": "…",
+          "certainty": "explicit",
+          "source_type": "original_testimony"
+        },
+        {
+          "witness_id": "…",
+          "witness_identifier": "W002",
+          "state": "not_observed",
+          "observation_id": null,
+          "description": null,
+          "excerpt": null,
+          "certainty": null,
+          "source_type": null
+        }
+      ],
+      "conflicts": [],
+      "corroborated": true,
+      "inferences": []
+    }
+  ]
+}
+```
+
+## Status codes
+
 ## Timeline
 
 | Method | Path | Role | Purpose |
@@ -339,6 +427,9 @@ Response (abridged):
         "id": "…",
         "title": "…",
         "summary": "…",
+        "actors": ["a man"],
+        "objects": ["car"],
+        "action": "A man got out of the car.",
         "temporal_data": {},
         "location_data": {},
         "chronology_index": 1.0,
@@ -355,6 +446,9 @@ Response (abridged):
           "excerpt": "…",
           "certainty": "explicit",
           "source_type": "original_testimony",
+          "actors": ["a man"],
+          "objects": ["car"],
+          "action": "A man got out of the car.",
           "temporal_data": {},
           "spatial_data": {}
         }
@@ -362,8 +456,10 @@ Response (abridged):
       "media": [],
       "conflicts": [],
       "relationships": [],
+      "inferences": [],
       "has_video": false,
       "has_conflict": false,
+      "corroborated": false,
       "source_count": 1,
       "proposed": true
     }
@@ -398,7 +494,6 @@ The following are described in the product spec but have no endpoints in this bu
 - Proposed-update listing, approval and rejection
 - Timeline versions and version diffs
 - Audit-log read API
-- Event comparison/correlation endpoints
 - Presentation approval and jury view
 - Case archive and membership management
 - Testimony/media deletion

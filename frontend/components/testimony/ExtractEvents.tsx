@@ -22,8 +22,10 @@ export function ExtractEvents({
   isOperator: boolean;
   disabled?: boolean;
 }) {
-  const [events, setEvents] = useState<EventSummary[] | null>(null);
+  const [eventList, setEventList] = useState<EventSummary[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [correlating, setCorrelating] = useState(false);
+  const [correlationNote, setCorrelationNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [timedOut, setTimedOut] = useState(false);
   const mounted = useRef(true);
@@ -40,7 +42,7 @@ export function ExtractEvents({
       `/testimonies/${testimonyId}/events`,
       { token },
     );
-    if (mounted.current) setEvents(loaded);
+    if (mounted.current) setEventList(loaded);
     return loaded;
   }, [testimonyId, token]);
 
@@ -76,9 +78,35 @@ export function ExtractEvents({
     }
   }
 
+  async function correlate() {
+    if (disabled || count === 0) return;
+    setCorrelating(true);
+    setError(null);
+    setCorrelationNote(null);
+    try {
+      await apiFetch<ProcessingJob>(`/testimonies/${testimonyId}/correlate`, {
+        method: "POST",
+        token,
+      });
+      if (mounted.current) {
+        setCorrelationNote(
+          "Correlation queued. Open the timeline to review proposed links and conflicts.",
+        );
+      }
+    } catch (caught) {
+      if (mounted.current) {
+        setError(
+          caught instanceof ApiError ? caught.message : "Could not start correlation.",
+        );
+      }
+    } finally {
+      if (mounted.current) setCorrelating(false);
+    }
+  }
+
   if (!isOperator) return null;
 
-  const count = events?.length ?? 0;
+  const count = eventList?.length ?? 0;
 
   return (
     <Card className="p-5">
@@ -93,7 +121,7 @@ export function ExtractEvents({
         visible to operators on the timeline and are not approved timeline material.
       </p>
 
-      {events === null && busy ? (
+      {eventList === null && busy ? (
         <div className="mt-3">
           <Spinner label="Loading events" />
         </div>
@@ -109,6 +137,9 @@ export function ExtractEvents({
           Extraction is still running. Open the timeline to check for new events.
         </p>
       ) : null}
+      {correlationNote ? (
+        <p className="mt-3 text-xs leading-5 text-tertiary">{correlationNote}</p>
+      ) : null}
 
       <div className="mt-3 flex flex-wrap gap-2">
         <Button
@@ -119,11 +150,25 @@ export function ExtractEvents({
         >
           {busy ? "Extracting…" : count > 0 ? "Re-extract events" : "Extract events"}
         </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={correlating || disabled || count === 0}
+          onClick={() => void correlate()}
+        >
+          {correlating ? "Starting…" : "Correlate events"}
+        </Button>
         <Link
           href={`/cases/${caseId}/timeline?view=witness&witness=${witnessId}`}
           className="inline-flex items-center rounded-md border border-tan bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:border-tan hover:bg-canvas"
         >
           Open timeline
+        </Link>
+        <Link
+          href={`/cases/${caseId}/comparison`}
+          className="inline-flex items-center rounded-md border border-tan bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:border-tan hover:bg-canvas"
+        >
+          Compare witnesses
         </Link>
       </div>
       {disabled ? (

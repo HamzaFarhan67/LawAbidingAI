@@ -13,6 +13,8 @@ from pydantic import BaseModel, ValidationError
 from app.core.config import Settings
 from app.providers.llm.base import (
     ClarificationRequest,
+    ConflictDetectionRequest,
+    CorrelationRequest,
     EventExtractionRequest,
     ImageAnalysisRequest,
     LLMProvider,
@@ -22,6 +24,8 @@ from app.providers.llm.base import (
 )
 from app.providers.llm.prompts import (
     clarification,
+    conflicts,
+    correlation,
     events,
     extraction,
     image_analysis,
@@ -34,6 +38,7 @@ from app.schemas.ai import (
     SceneSpecification,
     TestimonyAnalysis,
 )
+from app.schemas.correlation import ConflictFindings, CorrelationDecisions
 from app.schemas.events import ExtractedEvents
 
 logger = logging.getLogger(__name__)
@@ -327,4 +332,45 @@ class OpenRouterLLMProvider(LLMProvider):
             max_tokens=7000,
         )
         assert isinstance(result, ExtractedEvents)
+        return result
+
+    def correlate_events(self, request: CorrelationRequest) -> CorrelationDecisions:
+        prompt = correlation.build_prompt(
+            json.dumps(request.source_event, ensure_ascii=False, indent=2),
+            json.dumps(request.candidates, ensure_ascii=False, indent=2),
+            request.witness_identifier,
+        )
+        messages = [
+            {"role": "system", "content": correlation.SYSTEM},
+            {"role": "user", "content": prompt},
+        ]
+        result = self._complete_json(
+            model=self.model,
+            messages=messages,
+            schema_model=CorrelationDecisions,
+            schema_name="correlation_decisions",
+            max_tokens=5000,
+        )
+        assert isinstance(result, CorrelationDecisions)
+        return result
+
+    def detect_conflicts(self, request: ConflictDetectionRequest) -> ConflictFindings:
+        prompt = conflicts.build_prompt(
+            json.dumps(request.source_event, ensure_ascii=False, indent=2),
+            json.dumps(request.candidate_event, ensure_ascii=False, indent=2),
+            json.dumps(request.source_observation, ensure_ascii=False, indent=2),
+            json.dumps(request.candidate_observation, ensure_ascii=False, indent=2),
+        )
+        messages = [
+            {"role": "system", "content": conflicts.SYSTEM},
+            {"role": "user", "content": prompt},
+        ]
+        result = self._complete_json(
+            model=self.model,
+            messages=messages,
+            schema_model=ConflictFindings,
+            schema_name="conflict_findings",
+            max_tokens=3000,
+        )
+        assert isinstance(result, ConflictFindings)
         return result

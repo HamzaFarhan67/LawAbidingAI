@@ -245,6 +245,9 @@ export interface EventSummary {
   id: string;
   title: string;
   summary: string;
+  actors: string[];
+  objects: string[];
+  action: string | null;
   chronology_index: number | null;
   approval_status: "proposed" | "approved" | "rejected";
   created_at: string;
@@ -270,6 +273,9 @@ export interface TimelineEvent {
   id: string;
   title: string;
   summary: string;
+  actors: string[];
+  objects: string[];
+  action: string | null;
   temporal_data: Record<string, unknown>;
   location_data: Record<string, unknown>;
   chronology_index: number | null;
@@ -286,6 +292,9 @@ export interface TimelineObservation {
   excerpt: string;
   certainty: string;
   source_type: string;
+  actors: string[];
+  objects: string[];
+  action: string | null;
   temporal_data: Record<string, unknown>;
   spatial_data: Record<string, unknown>;
 }
@@ -306,6 +315,14 @@ export interface TimelineConflict {
   description: string;
   status: string;
   approval_status: string;
+  involved_observation_ids: string[];
+  involved_witness_ids: string[];
+  excerpts: Array<{
+    observation_id?: string;
+    witness_id?: string;
+    witness_identifier?: string;
+    excerpt?: string;
+  }>;
 }
 
 export interface TimelineRelationship {
@@ -313,8 +330,22 @@ export interface TimelineRelationship {
   source_event_id: string;
   target_event_id: string;
   relationship_type: string;
+  match_class: string | null;
   confidence: string;
   explanation: string;
+  approval_status: string;
+}
+
+export interface TimelineInference {
+  id: string;
+  kind: string;
+  label: string;
+  source_type: string;
+  description: string;
+  supporting_observation_ids: string[];
+  assumptions: string[];
+  confidence: string;
+  approval_status: string;
 }
 
 export interface TimelineGroup {
@@ -326,8 +357,10 @@ export interface TimelineGroup {
   media: TimelineMedia[];
   conflicts: TimelineConflict[];
   relationships: TimelineRelationship[];
+  inferences: TimelineInference[];
   has_video: boolean;
   has_conflict: boolean;
+  corroborated: boolean;
   source_count: number;
   proposed: boolean;
 }
@@ -339,4 +372,64 @@ export interface TimelineResponse {
   view: string;
   lanes: TimelineLane[];
   groups: TimelineGroup[];
+}
+
+export interface ComparisonWitness {
+  id: string;
+  identifier: string;
+  display_name: string | null;
+}
+
+export interface ComparisonCell {
+  witness_id: string;
+  witness_identifier: string;
+  state: "observed" | "not_observed";
+  observation_id: string | null;
+  description: string | null;
+  excerpt: string | null;
+  certainty: string | null;
+  source_type: string | null;
+}
+
+export interface ComparisonConflict {
+  id: string;
+  conflict_type: string;
+  description: string;
+  witness_ids: string[];
+  excerpts: Array<{
+    observation_id?: string;
+    witness_id?: string;
+    witness_identifier?: string;
+    excerpt?: string;
+  }>;
+}
+
+export interface ComparisonRow {
+  event_id: string;
+  title: string;
+  summary: string;
+  time_label: string;
+  ordering: "established" | "uncertain";
+  chronology_index: number | null;
+  proposed: boolean;
+  possible_match: boolean;
+  possible_match_event_id: string | null;
+  observations: ComparisonCell[];
+  conflicts: ComparisonConflict[];
+  corroborated: boolean;
+  inferences: Array<{
+    id: string;
+    label: string;
+    description: string;
+    confidence: string;
+    supporting_observation_ids: string[];
+  }>;
+}
+
+export interface ComparisonResponse {
+  case_id: string;
+  case_title: string;
+  witnesses: ComparisonWitness[];
+  rows: ComparisonRow[];
+  include_proposed: boolean;
 }

@@ -30,6 +30,9 @@ class TimelineEventRead(APIModel):
     id: str
     title: str
     summary: str
+    actors: list[str] = []
+    objects: list[str] = []
+    action: str | None = None
     temporal_data: dict[str, Any] = {}
     location_data: dict[str, Any] = {}
     chronology_index: float | None = None
@@ -46,6 +49,9 @@ class TimelineObservationRead(APIModel):
     excerpt: str
     certainty: str
     source_type: str
+    actors: list[str] = []
+    objects: list[str] = []
+    action: str | None = None
     temporal_data: dict[str, Any] = {}
     spatial_data: dict[str, Any] = {}
 
@@ -70,6 +76,9 @@ class TimelineConflictRead(APIModel):
     description: str
     status: str
     approval_status: str
+    involved_observation_ids: list[str] = []
+    involved_witness_ids: list[str] = []
+    excerpts: list[dict[str, Any]] = []
 
 
 class TimelineRelationshipRead(APIModel):
@@ -77,8 +86,22 @@ class TimelineRelationshipRead(APIModel):
     source_event_id: str
     target_event_id: str
     relationship_type: str
+    match_class: str | None = None
     confidence: str
     explanation: str
+    approval_status: str = "proposed"
+
+
+class TimelineInferenceRead(APIModel):
+    id: str
+    kind: str
+    label: str
+    source_type: str = "ai_interpretation"
+    description: str
+    supporting_observation_ids: list[str] = []
+    assumptions: list[str] = []
+    confidence: str
+    approval_status: str
 
 
 class TimelineGroupRead(APIModel):
@@ -90,8 +113,10 @@ class TimelineGroupRead(APIModel):
     media: list[TimelineMediaRead] = []
     conflicts: list[TimelineConflictRead] = []
     relationships: list[TimelineRelationshipRead] = []
+    inferences: list[TimelineInferenceRead] = []
     has_video: bool = False
     has_conflict: bool = False
+    corroborated: bool = False
     source_count: int = 0
     proposed: bool = False
 
@@ -109,6 +134,9 @@ class EventSummaryRead(APIModel):
     id: str
     title: str
     summary: str
+    actors: list[str] = []
+    objects: list[str] = []
+    action: str | None = None
     chronology_index: float | None = None
     approval_status: str
     created_at: datetime

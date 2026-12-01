@@ -50,6 +50,7 @@ export function EventDetailPanel({
           {group.event.approval_status === "approved" ? "Approved" : "Proposed"}
         </Badge>
         {group.has_conflict ? <Badge tone="red">Accounts differ</Badge> : null}
+        {group.corroborated ? <Badge tone="green">Corroborated</Badge> : null}
         {group.ordering === "uncertain" ? (
           <Badge tone="amber">Order uncertain</Badge>
         ) : null}
@@ -133,9 +134,43 @@ export function EventDetailPanel({
             {group.relationships.map((relationship) => (
               <li key={relationship.id} className="text-xs leading-5 text-muted">
                 <span className="font-medium text-ink">
-                  {relationship.relationship_type.replaceAll("_", " ")}
+                  {relationship.match_class === "strong_match"
+                    ? "Strongly linked"
+                    : relationship.relationship_type === "possibly_same_event"
+                      ? "Possibly the same event"
+                      : relationship.relationship_type.replaceAll("_", " ")}
                 </span>
                 {relationship.explanation ? ` — ${relationship.explanation}` : ""}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {group.inferences.length > 0 ? (
+        <section className="mt-4">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
+            Case notes and observations
+          </h3>
+          <ul className="mt-2 space-y-2">
+            {group.inferences.map((inference) => (
+              <li
+                key={inference.id}
+                className="rounded-md border border-line bg-surface-container px-3 py-2"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone={inference.kind === "corroboration" ? "green" : "amber"}>
+                    {inference.kind === "corroboration"
+                      ? "Corroborated"
+                      : "AI inference — review"}
+                  </Badge>
+                  <span className="text-[11px] text-muted/70">
+                    {inference.confidence}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs leading-5 text-ink">
+                  {inference.description}
+                </p>
               </li>
             ))}
           </ul>

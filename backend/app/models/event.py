@@ -30,6 +30,9 @@ class Event(Base, TimestampMixin):
     )
     title: Mapped[str] = mapped_column(String(240), nullable=False)
     summary: Mapped[str] = mapped_column(Text, nullable=False)
+    actors: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    objects: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    action: Mapped[str | None] = mapped_column(String(500), nullable=True)
     temporal_data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     location_data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     chronology_index: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -62,6 +65,9 @@ class Observation(Base):
     source_excerpt: Mapped[str] = mapped_column(Text, nullable=False)
     source_type: Mapped[str] = mapped_column(String(48), nullable=False)
     certainty: Mapped[str] = mapped_column(String(24), nullable=False)
+    actors: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    objects: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    action: Mapped[str | None] = mapped_column(String(500), nullable=True)
     temporal_data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     spatial_data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     approval_status: Mapped[str] = mapped_column(
@@ -94,11 +100,13 @@ class EventRelationship(Base):
         String(36), ForeignKey("events.id", ondelete="CASCADE"), index=True, nullable=False
     )
     relationship_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    match_class: Mapped[str | None] = mapped_column(String(32), nullable=True)
     confidence: Mapped[str] = mapped_column(String(24), default="inferred", nullable=False)
     explanation: Mapped[str] = mapped_column(Text, default="", nullable=False)
     source_references: Mapped[list[dict[str, Any]]] = mapped_column(
         JSON, default=list, nullable=False
     )
+    upstream_update_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     approval_status: Mapped[str] = mapped_column(
         String(24), default=ApprovalStatus.PROPOSED.value, nullable=False
     )
@@ -124,12 +132,15 @@ class Conflict(Base):
     involved_observation_ids: Mapped[list[str]] = mapped_column(
         JSON, default=list, nullable=False
     )
+    involved_witness_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    excerpts: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False)
     conflict_type: Mapped[str] = mapped_column(String(40), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     status: Mapped[str] = mapped_column(String(32), default="detected", nullable=False)
     approval_status: Mapped[str] = mapped_column(
         String(24), default=ApprovalStatus.PROPOSED.value, nullable=False
     )
+    upstream_update_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     timeline_update_id: Mapped[str | None] = mapped_column(
         String(36),
         ForeignKey("timeline_updates.id", ondelete="SET NULL"),
