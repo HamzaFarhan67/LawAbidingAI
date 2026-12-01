@@ -305,8 +305,15 @@ class OpenRouterLLMProvider(LLMProvider):
         analysis_json = (
             request.analysis.model_dump_json(indent=2) if request.analysis else None
         )
+        answers_text = "\n".join(
+            f"- {answer.key}: {answer.answer} ({answer.answer_kind})"
+            for answer in request.answers
+        )
         prompt = events.build_prompt(
-            request.transcript, request.witness_identifier, analysis_json
+            request.transcript,
+            request.witness_identifier,
+            analysis_json,
+            answers_text,
         )
         messages = [
             {"role": "system", "content": events.SYSTEM},

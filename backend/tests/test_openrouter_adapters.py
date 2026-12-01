@@ -10,6 +10,7 @@ import pytest
 
 from app.core.config import Settings
 from app.providers.llm.base import (
+    AnswerContext,
     ClarificationRequest,
     EventExtractionRequest,
     ImageAnalysisRequest,
@@ -214,6 +215,40 @@ def test_llm_event_extraction_contract() -> None:
     assert isinstance(result, ExtractedEvents)
     assert result.events[0].sequence == 1
     assert captured[0]["response_format"]["json_schema"]["name"] == "extracted_events"
+
+
+def test_scene_and_event_prompts_include_clarification_answers() -> None:
+    captured: list[dict[str, Any]] = []
+    state = {"kind": "scene"}
+    answer = AnswerContext(
+        key="directions",
+        question="Which way did he go?",
+        answer="He went down the path toward the lake.",
+        answer_kind="answered",
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(json.loads(request.content))
+        if state["kind"] == "scene":
+            return _chat_response(SCENE)
+        return _chat_response(EVENTS)
+
+    provider = OpenRouterLLMProvider(_settings(), client=_client(handler))
+    analysis = AnalysisModel.model_validate(ANALYSIS)
+    provider.build_scene_specification(
+        SceneSpecificationRequest(
+            transcript="A short account.", analysis=analysis, answers=[answer]
+        )
+    )
+    assert "He went down the path toward the lake." in captured[0]["messages"][1]["content"]
+
+    state["kind"] = "events"
+    provider.extract_events(
+        EventExtractionRequest(
+            transcript="A short account.", analysis=analysis, answers=[answer]
+        )
+    )
+    assert "He went down the path toward the lake." in captured[1]["messages"][1]["content"]
 
 
 def test_image_analysis_sends_a_data_url_with_the_vision_model() -> None:

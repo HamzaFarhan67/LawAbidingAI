@@ -95,7 +95,8 @@ the standard Tailwind scale.
 - Content: each page owns its container (`max-w-7xl` for case/witness, full-width with
   `px-8` for timeline/testimony/POV).
 - Footer: confidential work-product line and archival links.
-- `/` and `/login` sit outside the shell and retain the earlier token styling.
+- `/` redirects to `/login`; the sign-in screen sits outside the shell and retains the
+  earlier token styling.
 
 ## Screens & routes
 
@@ -103,11 +104,19 @@ the standard Tailwind scale.
 |---|---|---|
 | Case files (landscape cards + Add case drawer) | `/cases` | `app/(app)/cases/page.tsx` |
 | Witness directory (+ Add witness drawer) | `/cases/[caseId]` | `app/(app)/cases/[caseId]/page.tsx` |
+| Witness profile (+ Add testimony drawer) | `/cases/[caseId]/witnesses/[witnessId]` | `.../witnesses/[witnessId]/page.tsx` |
 | Testimony workspace (+ Add testimony drawer) | `/cases/[caseId]/testimonies/[testimonyId]` | `.../testimonies/[testimonyId]/page.tsx` |
+| Full testimony analysis | `/cases/[caseId]/testimonies/[testimonyId]/analysis` | `.../testimonies/[testimonyId]/analysis/page.tsx` |
+| Full scene specification | `/cases/[caseId]/testimonies/[testimonyId]/scene` | `.../testimonies/[testimonyId]/scene/page.tsx` |
 | Combined timeline / discrepancy matrix | `/cases/[caseId]/timeline` | `.../timeline/page.tsx` |
 | Witness POV studio | `/cases/[caseId]/testimonies/[testimonyId]/video` | `.../video/page.tsx` |
-| Testimony intake (legacy full-page form) | `/cases/[caseId]/intake` | `.../intake/page.tsx` |
+| Testimony intake (legacy) | `/cases/[caseId]/intake` | redirects to the witness directory |
 | Testimonies / POV shortcuts | `.../testimonies`, `.../pov` | redirect to first testimony |
+
+Testimony creation is a single reusable drawer: `components/testimony/AddTestimonyDrawer.tsx`.
+It is mounted on the witness directory, witness profile and testimony workspace, and includes
+witness selection, transcript entry, sample-fixture fill, browser recording and audio upload.
+Witness rows open the witness profile; the profile exposes a "Go to testimonies" action.
 
 ## Component patterns
 
@@ -152,4 +161,5 @@ the standard Tailwind scale.
 - Timeline block positions are derived from event order, not exact timestamps.
 - The POV viewport schematic and optics telemetry are illustrative; the generated MP4 is the
   actual output.
-- `/` and `/login` are outside the new shell and are candidates for a future pass.
+- `/login` is outside the new shell and is a candidate for a future pass; `/` redirects to
+  `/login`.

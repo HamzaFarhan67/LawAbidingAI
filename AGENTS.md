@@ -117,11 +117,18 @@ Before declaring work done:
 |---|---|---|
 | Case files + Add case drawer | `/cases` | `app/(app)/cases/page.tsx` |
 | Witness directory + Add witness drawer | `/cases/[caseId]` | `app/(app)/cases/[caseId]/page.tsx` |
+| Witness profile + Add testimony drawer | `/cases/[caseId]/witnesses/[witnessId]` | `.../witnesses/[witnessId]/page.tsx` |
 | Testimony workspace + Add testimony drawer | `/cases/[caseId]/testimonies/[testimonyId]` | `.../testimonies/[testimonyId]/page.tsx` |
+| Full testimony analysis | `/cases/[caseId]/testimonies/[testimonyId]/analysis` | `.../testimonies/[testimonyId]/analysis/page.tsx` |
+| Full scene specification | `/cases/[caseId]/testimonies/[testimonyId]/scene` | `.../testimonies/[testimonyId]/scene/page.tsx` |
 | Combined timeline / discrepancy matrix | `/cases/[caseId]/timeline` | `.../timeline/page.tsx` |
 | Witness POV studio | `/cases/[caseId]/testimonies/[testimonyId]/video` | `.../video/page.tsx` |
-| Testimony intake (legacy full page) | `/cases/[caseId]/intake` | `.../intake/page.tsx` |
+| Testimony intake (legacy) | `/cases/[caseId]/intake` | redirects to the witness directory |
 | Testimonies / POV shortcuts | `.../testimonies`, `.../pov` | redirect to first testimony |
+
+Testimony creation lives in `components/testimony/AddTestimonyDrawer.tsx` (witness select,
+transcript, sample fixtures, browser recording, audio upload). Reuse it rather than adding new
+intake forms. Witness table rows navigate to the witness profile.
 
 ## Known gaps
 
@@ -130,7 +137,8 @@ Before declaring work done:
   backend model + schemas before claiming these work.
 - Timeline blocks are positioned by event order, not exact timestamps.
 - POV schematic/telemetry is illustrative; the generated MP4 is the real output.
-- `/` and `/login` are outside the new shell and may need a future design pass.
+- `/login` is outside the new shell and may need a future design pass; `/` redirects to
+  `/login`.
 
 ## Do not
 

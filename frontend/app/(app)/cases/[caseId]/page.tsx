@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
+import { AddTestimonyDrawer } from "@/components/testimony/AddTestimonyDrawer";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { useSession } from "@/lib/session";
@@ -60,12 +61,14 @@ export default function WitnessDirectoryPage() {
   const params = useParams<{ caseId: string }>();
   const caseId = params.caseId;
   const { session } = useSession();
+  const router = useRouter();
   const [caseItem, setCaseItem] = useState<CaseSummary | null>(null);
   const [witnesses, setWitnesses] = useState<Witness[]>([]);
   const [testimonies, setTestimonies] = useState<Testimony[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showDrawer, setShowDrawer] = useState(false);
+  const [showAddTestimony, setShowAddTestimony] = useState(false);
   const [displayName, setDisplayName] = useState("");
   const [saving, setSaving] = useState(false);
   const [query, setQuery] = useState("");
@@ -315,12 +318,13 @@ export default function WitnessDirectoryPage() {
             </thead>
             <tbody className="divide-y divide-surface-container">
               {rows.map(({ witness, own, status }) => {
-                const first = own[0];
-                const href = first
-                  ? `/cases/${caseId}/testimonies/${first.id}`
-                  : `/cases/${caseId}/intake?witness=${witness.id}`;
+                const profileHref = `/cases/${caseId}/witnesses/${witness.id}`;
                 return (
-                  <tr key={witness.id} className="group cursor-pointer transition-colors hover:bg-surface-container-low">
+                  <tr
+                    key={witness.id}
+                    onClick={() => router.push(profileHref)}
+                    className="group cursor-pointer transition-colors hover:bg-surface-container-low"
+                  >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-secondary-fixed/50 text-sm font-semibold text-on-secondary-fixed">
@@ -359,6 +363,7 @@ export default function WitnessDirectoryPage() {
                       {own.length > 0 ? (
                         <Link
                           href={`/cases/${caseId}/testimonies/${own[0].id}/video`}
+                          onClick={(event) => event.stopPropagation()}
                           className="inline-flex items-center gap-1.5 text-sm font-medium text-oxblood"
                         >
                           <span className="material-symbols-outlined text-base">smart_display</span>
@@ -370,7 +375,8 @@ export default function WitnessDirectoryPage() {
                     </td>
                     <td className="py-4 pl-6 pr-6 text-right">
                       <Link
-                        href={href}
+                        href={profileHref}
+                        onClick={(event) => event.stopPropagation()}
                         aria-label={`Open ${witness.display_name ?? witness.identifier}`}
                         className="inline-flex rounded-full p-2 text-saddle transition-colors group-hover:text-oxblood hover:bg-surface-container"
                       >
@@ -401,28 +407,29 @@ export default function WitnessDirectoryPage() {
         </div>
       </div>
 
-      <div className="flex flex-col justify-between gap-4 rounded-lg bg-surface-container-high/60 p-6 shadow-sm md:flex-row md:items-center">
+      
+
+      <div className="mb-6 flex flex-col justify-between gap-4 rounded-lg bg-surface-container-high/60 p-6 shadow-sm md:flex-row md:items-center">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-xl text-oxblood">verified_user</span>
             <h2 className="font-serif text-xl font-semibold text-espresso">Keep the original on record.</h2>
           </div>
           <p className="text-sm text-saddle">
-            Add a witness, then collect or upload their testimony before refinement and legal POV
-            rendering.
+            Add a witness, then collect or upload their testimony before refinement and legal POV rendering.
           </p>
         </div>
         {isOperator ? (
-          <Link
-            href={`/cases/${caseId}/intake`}
+          <button
+            type="button"
+            onClick={() => setShowAddTestimony(true)}
             className="inline-flex flex-shrink-0 items-center gap-2 rounded bg-surface-container-lowest px-4 py-2.5 text-sm font-semibold text-oxblood shadow-sm transition hover:bg-surface"
           >
             <span className="material-symbols-outlined text-lg leading-none">add_circle</span>
             <span>Add testimony</span>
-          </Link>
+          </button>
         ) : null}
       </div>
-
       {showDrawer ? (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex justify-end">
           <button
@@ -551,6 +558,17 @@ export default function WitnessDirectoryPage() {
           </aside>
         </div>
       ) : null}
+
+      <AddTestimonyDrawer
+        key={`${showAddTestimony}-${witnesses[0]?.id ?? "none"}`}
+        open={showAddTestimony}
+        onClose={() => setShowAddTestimony(false)}
+        caseId={caseId}
+        caseTitle={caseItem.title}
+        witnesses={witnesses}
+        token={session?.token ?? ""}
+        defaultWitnessId={witnesses[0]?.id}
+      />
     </div>
   );
 }

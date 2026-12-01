@@ -219,6 +219,8 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
 - Structured testimony and image analysis, validated by Pydantic contracts
 - Scene-focused clarification: one question at a time, forbidden-topic filtering,
   unknown answers preserved verbatim
+- Clarification answers are applied to the scene specification (source-tagged) and to
+  event extraction, without inventing new events
 - Versioned scene specifications where every attribute keeps a source type, certainty
   label, and excerpt or explanation
 - Individual illustrative MP4 generation through a mock FFmpeg provider: storyboard

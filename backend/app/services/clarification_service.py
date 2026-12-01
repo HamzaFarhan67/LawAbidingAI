@@ -14,6 +14,7 @@ from app.core.errors import AppError
 from app.core.permissions import TestimonyAccess
 from app.models.clarification import ClarificationAnswer, ClarificationQuestion
 from app.models.testimony import Testimony
+from app.providers.llm.base import AnswerContext
 from app.schemas.ai import ClarificationPlan
 from app.schemas.processing import (
     ClarificationAnswerRead,
@@ -61,6 +62,23 @@ def questions_for(db: Session, testimony_id: str) -> list[ClarificationQuestion]
             .order_by(ClarificationQuestion.sequence)
         ).all()
     )
+
+
+def answered_contexts(db: Session, testimony_id: str) -> list[AnswerContext]:
+    contexts: list[AnswerContext] = []
+    for question in questions_for(db, testimony_id):
+        if not question.answers:
+            continue
+        answer = question.answers[-1]
+        contexts.append(
+            AnswerContext(
+                key=question.key,
+                question=question.text,
+                answer=answer.answer_text,
+                answer_kind=answer.answer_kind,
+            )
+        )
+    return contexts
 
 
 def create_questions(

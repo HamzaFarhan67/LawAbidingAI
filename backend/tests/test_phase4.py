@@ -245,6 +245,37 @@ def test_extraction_permissions_and_validation(client) -> None:
     assert bad_view.json()["detail"]["code"] == "invalid_timeline_view"
 
 
+def test_answering_clarification_changes_the_extraction_hash(client) -> None:
+    token = login(client, OPERATOR)
+    case = create_case(client, token)
+    witness = create_witness(client, token, case["id"])
+    testimony = _transcript_testimony(
+        client, token, witness["id"], "shop-missing-direction"
+    )
+    analyse = client.post(
+        f"/api/testimonies/{testimony['id']}/analyse", headers=auth(token)
+    )
+    assert analyse.status_code == 202
+
+    _extract(client, token, testimony["id"])
+    first_ids = {event["id"] for event in _events(client, token, testimony["id"])}
+    assert first_ids
+    assert _update_count(testimony["id"]) == 1
+
+    answer = client.post(
+        f"/api/testimonies/{testimony['id']}/clarification/respond",
+        json={"answer": "He went straight ahead toward the lake."},
+        headers=auth(token),
+    )
+    assert answer.status_code == 200
+
+    _extract(client, token, testimony["id"])
+    second_ids = {event["id"] for event in _events(client, token, testimony["id"])}
+    assert second_ids
+    assert not (first_ids & second_ids)
+    assert _update_count(testimony["id"]) == 2
+
+
 def test_reference_images_appear_as_event_sources(client) -> None:
     from tests.conftest import PNG_BYTES
 

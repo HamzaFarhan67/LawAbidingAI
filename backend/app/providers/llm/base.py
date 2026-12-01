@@ -68,6 +68,7 @@ class SceneSpecificationRequest:
 class EventExtractionRequest:
     transcript: str
     analysis: TestimonyAnalysis | None = None
+    answers: list[AnswerContext] = field(default_factory=list)
     scenario_key: str | None = None
     witness_identifier: str | None = None
 

@@ -66,7 +66,7 @@ export default function LoginPage() {
   return (
     <div className="grid min-h-dvh bg-canvas lg:grid-cols-2">
       <section className="hidden flex-col justify-between border-r border-line bg-surface p-10 lg:flex">
-        <Link href="/" className="flex items-center gap-3">
+        <Link href="/login" className="flex items-center gap-3">
           <span
             aria-hidden="true"
             className="grid h-9 w-9 place-items-center rounded-md bg-accent text-sm font-semibold text-canvas"
@@ -99,7 +99,7 @@ export default function LoginPage() {
       <section className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
           <div className="lg:hidden">
-            <Link href="/" className="text-sm font-semibold tracking-tight">
+            <Link href="/login" className="text-sm font-semibold tracking-tight">
               ← VERITY
             </Link>
           </div>
@@ -176,11 +176,6 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <p className="mt-6 text-center text-xs text-muted">
-            <Link href="/" className="underline decoration-tan underline-offset-2">
-              Back to overview
-            </Link>
-          </p>
         </div>
       </section>
     </div>

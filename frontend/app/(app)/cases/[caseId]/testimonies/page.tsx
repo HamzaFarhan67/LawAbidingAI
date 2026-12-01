@@ -61,10 +61,10 @@ export default function TestimoniesIndexPage() {
         {caseItem?.title ?? "this case"}.
       </p>
       <Link
-        href={`/cases/${caseId}/intake`}
+        href={`/cases/${caseId}`}
         className="mt-5 inline-block rounded-lg bg-oxblood px-5 py-2.5 text-sm font-semibold text-parchment hover:bg-oxblood-dark"
       >
-        Add testimony
+        Go to witnesses
       </Link>
     </div>
   );

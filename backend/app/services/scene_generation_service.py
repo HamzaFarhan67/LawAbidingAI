@@ -14,6 +14,7 @@ from app.models.media_asset import MediaAsset
 from app.models.scene import SceneSpecificationRecord
 from app.models.testimony import Testimony
 from app.providers.llm import AnswerContext, SceneSpecificationRequest, get_llm
+from app.providers.llm.prompts import scene as scene_prompt
 from app.schemas.ai import SceneAttribute, TestimonyAnalysis
 from app.schemas.processing import SceneSpecificationRead
 from app.services import audit_service, clarification_service, testimony_state
@@ -56,6 +57,7 @@ def _input_hash(
     answers: list[AnswerContext],
 ) -> str:
     digest = hashlib.sha256()
+    digest.update(scene_prompt.PROMPT_VERSION.encode("utf-8"))
     digest.update(transcript.encode("utf-8"))
     for asset in sorted(image_assets, key=lambda item: item.id):
         digest.update(asset.sha256.encode("utf-8"))
@@ -85,18 +87,7 @@ def build_scene_specification(
         )
 
     transcript = effective_transcript(testimony) or ""
-    answers: list[AnswerContext] = []
-    for question in questions:
-        if question.answers:
-            answer = question.answers[-1]
-            answers.append(
-                AnswerContext(
-                    key=question.key,
-                    question=question.text,
-                    answer=answer.answer_text,
-                    answer_kind=answer.answer_kind,
-                )
-            )
+    answers = clarification_service.answered_contexts(db, testimony.id)
 
     llm = get_llm()
     analysis = TestimonyAnalysis.model_validate(analysis_record.analysis)
@@ -129,6 +120,13 @@ def build_scene_specification(
                 ),
             )
         )
+
+    scene.notes = [
+        note
+        for note in scene.notes
+        if "clarification answers are appended" not in note.lower()
+        and "not included in this specification" not in note.lower()
+    ]
 
     image_assets = list(
         db.scalars(

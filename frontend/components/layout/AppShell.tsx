@@ -8,13 +8,6 @@ import { Spinner } from "@/components/ui/primitives";
 import { roleLabel } from "@/lib/format";
 import { useSession } from "@/lib/session";
 
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "AM";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
 export function AppShell({ children }: { children: ReactNode }) {
   const { session, ready, signOut } = useSession();
   const router = useRouter();
@@ -38,11 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const caseId = caseMatch?.[1] ?? null;
 
   const nav = [
-    {
-      label: "Case Files",
-      href: "/cases",
-      active: pathname === "/cases",
-    },
+    { label: "Case Files", href: "/cases", active: pathname === "/cases" },
     {
       label: "Witnesses",
       href: caseId ? `/cases/${caseId}` : "/cases",
@@ -117,9 +106,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-5">
+            
 
 
             <div className="flex items-center gap-3">
+              
               <div className="hidden text-left lg:block">
                 <p className="text-xs font-bold leading-none text-espresso">{session.user.name}</p>
                 <p className="mt-0.5 text-[11px] leading-tight text-saddle">

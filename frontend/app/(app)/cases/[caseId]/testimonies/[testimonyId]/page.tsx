@@ -5,12 +5,11 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { AuthenticatedAudio } from "@/components/media/AuthenticatedMedia";
-import { AnalysisPanel } from "@/components/testimony/AnalysisPanel";
+import { AddTestimonyDrawer } from "@/components/testimony/AddTestimonyDrawer";
 import { ClarificationPanel } from "@/components/testimony/ClarificationPanel";
 import { ExtractEvents } from "@/components/testimony/ExtractEvents";
 import { ProcessingActions } from "@/components/testimony/ProcessingActions";
 import { ReferenceImages } from "@/components/testimony/ReferenceImages";
-import { SceneSpecPanel } from "@/components/testimony/SceneSpecPanel";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatBytes, formatDateTime, humanize, processingMeta } from "@/lib/format";
 import { useSession } from "@/lib/session";
@@ -19,6 +18,7 @@ import type {
   CaseSummary,
   ClarificationState,
   MediaAsset,
+  ProcessingJob,
   SceneSpecificationRecord,
   Testimony,
   TranscriptVersion,
@@ -68,12 +68,9 @@ export default function TestimonyPage() {
   const [correction, setCorrection] = useState("");
   const [savingCorrection, setSavingCorrection] = useState(false);
   const [activeTab, setActiveTab] = useState<"original" | "refined">("refined");
-  const [approval, setApproval] = useState(false);
   const [showAddTestimony, setShowAddTestimony] = useState(false);
-  const [newWitnessId, setNewWitnessId] = useState("");
-  const [newTranscript, setNewTranscript] = useState("");
-  const [newMethod, setNewMethod] = useState<"write" | "upload">("write");
-  const [savingTestimony, setSavingTestimony] = useState(false);
+  const [analysisBusy, setAnalysisBusy] = useState(false);
+  const [sceneBusy, setSceneBusy] = useState(false);
 
   const isOperator = caseItem?.role === "operator";
 
@@ -106,29 +103,7 @@ export default function TestimonyPage() {
     setScenes(loadedScenes ?? []);
     setWitnesses(loadedWitnesses);
     setCaseTestimonies(loadedTestimonies);
-    setNewWitnessId((current) => current || loadedWitnesses[0]?.id || "");
   }, [caseId, testimonyId, session]);
-
-  async function handleAddTestimony(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!session || !newWitnessId || !newTranscript.trim()) return;
-    setSavingTestimony(true);
-    setError(null);
-    try {
-      const created = await apiFetch<Testimony>(`/witnesses/${newWitnessId}/testimonies`, {
-        method: "POST",
-        token: session.token,
-        body: { transcript: newTranscript.trim() },
-      });
-      setShowAddTestimony(false);
-      setNewTranscript("");
-      router.push(`/cases/${caseId}/testimonies/${created.id}`);
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "Could not add the testimony.");
-    } finally {
-      setSavingTestimony(false);
-    }
-  }
 
   useEffect(() => {
     if (!session) return;
@@ -177,6 +152,42 @@ export default function TestimonyPage() {
     }
   }
 
+  async function runAnalysis() {
+    if (!session || !testimony) return;
+    setAnalysisBusy(true);
+    setError(null);
+    try {
+      await apiFetch<ProcessingJob>(`/testimonies/${testimony.id}/analyse`, {
+        method: "POST",
+        token: session.token,
+      });
+      await load();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Could not start analysis.");
+    } finally {
+      setAnalysisBusy(false);
+    }
+  }
+
+  async function buildScene() {
+    if (!session || !testimony) return;
+    setSceneBusy(true);
+    setError(null);
+    try {
+      await apiFetch<SceneSpecificationRecord>(
+        `/testimonies/${testimony.id}/scene-specifications`,
+        { method: "POST", token: session.token },
+      );
+      await load();
+    } catch (caught) {
+      setError(
+        caught instanceof ApiError ? caught.message : "Could not build the scene specification.",
+      );
+    } finally {
+      setSceneBusy(false);
+    }
+  }
+
   if (loading) {
     return <div className="w-full px-8 py-16 text-sm text-saddle">Loading testimony workspace…</div>;
   }
@@ -205,10 +216,15 @@ export default function TestimonyPage() {
   const currentName = currentWitness?.display_name || testimony.witness_identifier || "Witness";
   const latestClarification = clarification?.questions.find((question) => question.answer);
   const displayText = activeTab === "original" ? original : effective;
+  const hasTranscript = Boolean(effective);
+  const processingActive = ["transcribing", "analysing", "generating"].includes(
+    testimony.processing_status,
+  );
+  const canRunAnalysis =
+    Boolean(isOperator) && hasTranscript && !clarificationPending && !processingActive;
 
   const done = [true, Boolean(effective), Boolean(scene), testimony.processing_status === "completed"];
   const currentStep = done.findIndex((value) => !value) === -1 ? 3 : done.findIndex((value) => !value);
-  const collected = caseTestimonies.length;
 
   return (
     <div className="flex flex-col">
@@ -254,6 +270,30 @@ export default function TestimonyPage() {
           </div>
         </div>
 
+        <div className="flex">
+          <div className="relative w-full max-w-md">
+            <select
+              aria-label="Select a witness testimony"
+              value={testimony.id}
+              onChange={(event) => router.push(`/cases/${caseId}/testimonies/${event.target.value}`)}
+              className="w-full appearance-none rounded-lg border border-tan bg-surface py-2 pl-3 pr-9 text-sm font-medium text-on-surface shadow-sm focus:border-oxblood focus:outline-none focus:ring-2 focus:ring-oxblood/20"
+            >
+              {caseTestimonies.map((item) => {
+                const witness = witnessById.get(item.witness_id);
+                const name = witness?.display_name || item.witness_identifier || "Witness";
+                const itemStatus = processingMeta(item.processing_status);
+                return (
+                  <option key={item.id} value={item.id}>
+                    {name} — {testimonyRef(item.id)} · {itemStatus.label}
+                  </option>
+                );
+              })}
+            </select>
+            <span className="material-symbols-outlined pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-secondary">
+              expand_more
+            </span>
+          </div>
+        </div>
         <div className="w-full rounded-xl bg-surface-container-lowest p-4 shadow-sm">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, index) => {
@@ -321,93 +361,7 @@ export default function TestimonyPage() {
 
       <main className="w-full px-8 pb-10">
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-          <div className="flex flex-col gap-4 lg:col-span-3">
-            <div className="flex flex-col gap-4 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
-              <div className="flex items-baseline justify-between">
-                <div className="flex flex-col">
-                  <h2 className="font-serif text-xl font-semibold text-on-surface">Case testimonies</h2>
-                  <span className="mt-0.5 text-[11px] uppercase tracking-widest text-secondary">
-                    {collected} accounts · {witnesses.length} witnesses
-                  </span>
-                </div>
-                <span className="material-symbols-outlined text-[18px] text-secondary">filter_list</span>
-              </div>
-              <div className="flex flex-col gap-1">
-                {caseTestimonies.map((item) => {
-                  const active = item.id === testimony.id;
-                  const itemStatus = processingMeta(item.processing_status);
-                  const witness = witnessById.get(item.witness_id);
-                  const name = witness?.display_name || item.witness_identifier || "Witness";
-                  return (
-                    <Link
-                      key={item.id}
-                      href={`/cases/${caseId}/testimonies/${item.id}`}
-                      className={`group relative cursor-pointer overflow-hidden rounded-lg p-2 transition-all ${
-                        active ? "bg-surface-container-low shadow-sm" : "hover:bg-surface-container-low"
-                      }`}
-                    >
-                      {active ? <div className="absolute bottom-0 left-0 top-0 w-1 bg-oxblood" /> : null}
-                      <div className="flex items-start justify-between pl-2">
-                        <div className="flex flex-col">
-                          <span
-                            className={`text-sm font-semibold transition-colors group-hover:text-primary ${
-                              active ? "text-oxblood" : "text-on-surface"
-                            }`}
-                          >
-                            {name}
-                          </span>
-                          <span className="text-xs text-secondary">
-                            {testimonyRef(item.id)} · {humanize(item.processing_status)}
-                          </span>
-                        </div>
-                        <span
-                          className={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-                            itemStatus.tone === "amber"
-                              ? "bg-secondary-container text-on-secondary-container"
-                              : itemStatus.tone === "red"
-                                ? "bg-error-container text-on-error-container"
-                                : "bg-surface-container text-on-surface-variant"
-                          }`}
-                        >
-                          {itemStatus.label}
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-              <div className="mt-1 flex items-center justify-between pt-2 text-[11px] text-secondary">
-                <Link href={`/cases/${caseId}/timeline`} className="inline-flex items-center gap-1 font-semibold hover:text-oxblood">
-                  <span>Open case timeline</span>
-                  <span className="material-symbols-outlined text-[14px]">north_east</span>
-                </Link>
-                <span className="text-outline-variant">SHA-256</span>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2 rounded-xl bg-surface-container-low p-4 shadow-sm">
-              <div className="flex items-center gap-2 text-oxblood">
-                <span className="material-symbols-outlined text-[20px]">inventory_2</span>
-                <span className="text-sm font-medium">Associated exhibits</span>
-              </div>
-              <p className="text-xs text-secondary">
-                Reference material and physical exhibits cross-referenced to this dossier.
-              </p>
-              <div className="flex items-center gap-2 pt-1">
-                {imageAssets.length === 0 ? (
-                  <span className="text-[11px] text-secondary">No exhibits attached.</span>
-                ) : (
-                  imageAssets.slice(0, 3).map((asset) => (
-                    <span key={asset.id} className="rounded bg-surface-container px-2 py-0.5 text-[11px] text-tertiary">
-                      {asset.filename.slice(0, 10)}
-                    </span>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-4 lg:col-span-6">
+          <div className="flex flex-col gap-4 lg:col-span-8">
             <div className="relative flex flex-col gap-6 rounded-xl bg-surface-container-lowest p-6 shadow-md">
               <div className="flex flex-col justify-between gap-4 pb-2 sm:flex-row sm:items-center">
                 <div className="flex flex-col">
@@ -559,7 +513,7 @@ export default function TestimonyPage() {
               ) : null}
             </div>
 
-            <div className="flex flex-col items-center justify-between gap-4 rounded-xl bg-surface-container-lowest p-4 shadow-sm sm:flex-row">
+            {/* <div className="flex flex-col items-center justify-between gap-4 rounded-xl bg-surface-container-lowest p-4 shadow-sm sm:flex-row">
               <div className="flex w-full items-center gap-4 sm:w-auto">
                 <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-oxblood text-surface-bright shadow-sm">
                   <span className="material-symbols-outlined text-[22px]">graphic_eq</span>
@@ -594,19 +548,109 @@ export default function TestimonyPage() {
                   ))}
                 </div>
               )}
-            </div>
+            </div> */}
 
-            <div className="grid gap-4 lg:grid-cols-2">
-              <AnalysisPanel analysis={analysisResult?.analysis ?? null} />
-              <SceneSpecPanel
-                testimonyId={testimony.id}
-                token={session?.token ?? ""}
-                isOperator={Boolean(isOperator)}
-                scene={scene}
-                versions={scenes}
-                clarificationPending={clarificationPending}
-                onChanged={load}
-              />
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-4 shadow-sm">
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-serif text-lg font-semibold text-on-surface">Analysis</h3>
+                    {analysisResult ? (
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                          analysisResult.scene_ready
+                            ? "bg-secondary-container text-on-secondary-container"
+                            : "bg-tertiary-fixed text-on-tertiary-fixed-variant"
+                        }`}
+                      >
+                        {analysisResult.scene_ready ? "Scene ready" : "Detail missing"}
+                      </span>
+                    ) : null}
+                  </div>
+                  {analysisResult ? (
+                    <p className="mt-1 text-xs text-secondary">
+                      {analysisResult.analysis.entities.length} entities ·{" "}
+                      {analysisResult.analysis.actions.length} actions ·{" "}
+                      {analysisResult.analysis.uncertainties.length} uncertainties
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-xs text-secondary">
+                      No analysis yet. Run analysis from Processing.
+                    </p>
+                  )}
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <Link
+                    href={`/cases/${caseId}/testimonies/${testimony.id}/analysis`}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-oxblood hover:underline"
+                  >
+                    View analysis
+                    <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                  </Link>
+                  {isOperator ? (
+                    <button
+                      type="button"
+                      onClick={() => void runAnalysis()}
+                      disabled={!canRunAnalysis || analysisBusy}
+                      className="rounded border border-tan bg-surface px-3 py-1.5 text-[11px] font-semibold text-oxblood transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {analysisBusy ? "Starting…" : analysisResult ? "Re-run analysis" : "Run analysis"}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between rounded-xl bg-surface-container-lowest p-4 shadow-sm">
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-serif text-lg font-semibold text-on-surface">Scene specification</h3>
+                    {scene ? (
+                      <span className="rounded-full bg-surface-container px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-secondary">
+                        v{scene.version}
+                      </span>
+                    ) : null}
+                  </div>
+                  {scene ? (
+                    <>
+                      <p className="mt-1 text-xs text-secondary">{scene.specification.title}</p>
+                      <p className="mt-0.5 text-[11px] text-secondary">
+                        {scene.specification.entities.length} entities ·{" "}
+                        {scene.specification.actions.length} actions ·{" "}
+                        {scene.specification.uncertainties.length} uncertainties
+                      </p>
+                    </>
+                  ) : (
+                    <p className="mt-1 text-xs text-secondary">
+                      {clarificationPending
+                        ? "Answer the scene question before building."
+                        : "Not built yet. Open to build the scene."}
+                    </p>
+                  )}
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <Link
+                    href={`/cases/${caseId}/testimonies/${testimony.id}/scene`}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-oxblood hover:underline"
+                  >
+                    {scene ? "View scene specification" : "Open scene specification"}
+                    <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                  </Link>
+                  {isOperator ? (
+                    <button
+                      type="button"
+                      onClick={() => void buildScene()}
+                      disabled={clarificationPending || sceneBusy}
+                      className="rounded border border-tan bg-surface px-3 py-1.5 text-[11px] font-semibold text-oxblood transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {sceneBusy
+                        ? "Building…"
+                        : scene
+                          ? "Rebuild specification"
+                          : "Build specification"}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
             </div>
             <ExtractEvents
               caseId={caseId}
@@ -617,8 +661,8 @@ export default function TestimonyPage() {
             />
           </div>
 
-          <div className="flex flex-col gap-4 lg:col-span-3">
-            <div className="flex flex-col gap-4 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
+          <div className="flex flex-col gap-4 lg:col-span-4">
+            {/*<div className="flex flex-col gap-4 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
               <div className="flex items-center justify-between pb-1">
                 <div className="flex items-center gap-2">
                   <div className="flex h-7 w-7 items-center justify-center rounded bg-tertiary text-on-tertiary">
@@ -711,9 +755,9 @@ export default function TestimonyPage() {
                   statements are permanently sealed. Revisions spawn a new version.
                 </p>
               </div>
-            </div>
+            </div> */}
 
-            <div className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
+            {/* <div className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
               <h2 className="text-sm font-semibold text-on-surface">Processing</h2>
               <ProcessingActions
                 testimony={testimony}
@@ -724,15 +768,44 @@ export default function TestimonyPage() {
                 clarificationPending={clarificationPending}
                 onChanged={load}
               />
-            </div>
+            </div> */}
 
-            <ClarificationPanel
-              testimonyId={testimony.id}
-              token={session?.token ?? ""}
-              state={clarification}
-              isOperator={Boolean(isOperator)}
-              onChanged={load}
-            />
+            <div className="flex flex-col items-center justify-between gap-4 rounded-xl bg-surface-container-lowest p-4 shadow-sm sm:flex-row">
+              <div className="flex w-full items-center gap-4 sm:w-auto">
+                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-oxblood text-surface-bright shadow-sm">
+                  <span className="material-symbols-outlined text-[22px]">graphic_eq</span>
+                </div>
+                <div className="flex min-w-0 flex-col">
+                  <span className="truncate text-sm font-medium text-on-surface">
+                    {audioAssets[0]?.filename ?? "No audio attached"}
+                  </span>
+                  <span className="text-xs text-secondary">
+                    {audioAssets[0]
+                      ? `${formatBytes(audioAssets[0].file_size)} · original recording preserved`
+                      : "Transcript-only testimony is supported"}
+                  </span>
+                </div>
+              </div>
+              {audioAssets[0] && session ? (
+                <div className="w-full sm:w-56">
+                  <AuthenticatedAudio
+                    contentUrl={audioAssets[0].content_url}
+                    token={session.token}
+                    filename={audioAssets[0].filename}
+                  />
+                </div>
+              ) : (
+                <div className="flex h-8 w-full items-center justify-between gap-1 rounded bg-surface-container px-2 py-1 sm:w-48">
+                  {[3, 5, 7, 4, 6, 8, 5, 3, 6, 7, 4, 2].map((height, index) => (
+                    <div
+                      key={index}
+                      className={`w-1 rounded ${height > 6 ? "bg-primary" : "bg-secondary"}`}
+                      style={{ height: `${height * 4}px` }}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
 
             <ReferenceImages
               testimonyId={testimony.id}
@@ -740,6 +813,14 @@ export default function TestimonyPage() {
               images={imageAssets}
               isOperator={Boolean(isOperator)}
               onUploaded={load}
+            />
+
+            <ClarificationPanel
+              testimonyId={testimony.id}
+              token={session?.token ?? ""}
+              state={clarification}
+              isOperator={Boolean(isOperator)}
+              onChanged={load}
             />
           </div>
         </div>
@@ -778,168 +859,16 @@ export default function TestimonyPage() {
         </div>
       </footer>
 
-      {showAddTestimony ? (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-primary-container/20 backdrop-blur-[1px]"
-          id="add-testimony-drawer-overlay"
-        >
-          <button
-            type="button"
-            aria-label="Close drawer"
-            onClick={() => setShowAddTestimony(false)}
-            className="fixed inset-0"
-          />
-          <aside
-            aria-labelledby="add-testimony-title"
-            aria-modal="true"
-            role="dialog"
-            className="relative z-10 flex h-full w-[480px] max-w-full flex-col justify-between border-l border-[#D8C3A5] bg-[#FFFDF9] shadow-2xl"
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-[#D8C3A5]/50 px-6 py-5">
-              <div className="flex flex-col">
-                <span className="text-[11px] font-semibold uppercase tracking-widest text-[#745853]">
-                  CASE MANAGEMENT
-                </span>
-                <h2 id="add-testimony-title" className="mt-1 font-serif text-[24px] font-semibold leading-tight text-[#3E2723]">
-                  Add testimony
-                </h2>
-                <p className="mt-1 text-[13px] text-[#534342]">
-                  Capture an account exactly as it was given.
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close drawer"
-                onClick={() => setShowAddTestimony(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-[#534342] transition-colors hover:bg-[#F4EDE3] hover:text-[#1e1b15]"
-              >
-                <span className="material-symbols-outlined text-[20px]">close</span>
-              </button>
-            </div>
-
-            <form
-              id="add-testimony-form"
-              onSubmit={handleAddTestimony}
-              className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-5"
-            >
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[12px] font-semibold text-[#1e1b15]">
-                  Case <span className="text-[#ba1a1a]">*</span>
-                </label>
-                <select className="w-full appearance-none rounded border border-[#D8C3A5] bg-white px-3 py-2 text-[14px] text-[#1e1b15] focus:border-[#6B2C2C] focus:outline-none">
-                  <option>
-                    {caseRef(caseId)} — {caseItem?.title}
-                  </option>
-                </select>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[12px] font-semibold text-[#1e1b15]" htmlFor="drawer-testimony-witness">
-                  Witness <span className="text-[#ba1a1a]">*</span>
-                </label>
-                <div className="relative">
-                  <select
-                    id="drawer-testimony-witness"
-                    className="w-full appearance-none rounded border border-[#D8C3A5] bg-white px-3 py-2 pr-9 text-[14px] text-[#1e1b15] focus:border-[#6B2C2C] focus:outline-none"
-                    value={newWitnessId}
-                    onChange={(event) => setNewWitnessId(event.target.value)}
-                  >
-                    {witnesses.map((witness) => (
-                      <option key={witness.id} value={witness.id}>
-                        {witness.display_name || witness.identifier} ({witness.identifier})
-                      </option>
-                    ))}
-                  </select>
-                  <span className="material-symbols-outlined pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-[#745853]">
-                    expand_more
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[12px] font-semibold text-[#1e1b15]">Collection method</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setNewMethod("write")}
-                    className={`flex items-center justify-center gap-1.5 rounded px-3 py-2 text-[13px] font-semibold shadow-sm ${
-                      newMethod === "write"
-                        ? "bg-[#6B2C2C] text-white"
-                        : "border border-[#D8C3A5] bg-white text-[#534342] hover:bg-[#FAF3E9]"
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-[16px]">edit_note</span>
-                    <span>Write statement</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setNewMethod("upload")}
-                    className={`flex items-center justify-center gap-1.5 rounded px-3 py-2 text-[13px] font-semibold transition-colors ${
-                      newMethod === "upload"
-                        ? "bg-[#6B2C2C] text-white"
-                        : "border border-[#D8C3A5] bg-white text-[#534342] hover:bg-[#FAF3E9]"
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-[16px]">upload_file</span>
-                    <span>Upload file</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[12px] font-semibold text-[#1e1b15]" htmlFor="drawer-testimony-statement">
-                  Original statement <span className="text-[#ba1a1a]">*</span>
-                </label>
-                <textarea
-                  id="drawer-testimony-statement"
-                  className="w-full resize-y rounded border border-[#D8C3A5] bg-white p-3 text-[14px] leading-relaxed text-[#1e1b15] focus:border-[#6B2C2C] focus:outline-none"
-                  rows={5}
-                  value={newTranscript}
-                  onChange={(event) => setNewTranscript(event.target.value)}
-                  placeholder="Record the witness's exact words…"
-                />
-                <p className="text-[12px] leading-snug text-[#745853]">
-                  Preserve the witness&apos;s exact words. Refinement happens in the next step; the
-                  original stays on record.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-1.5 pt-1 text-[12px] text-[#745853]">
-                <span className="material-symbols-outlined text-[15px]">calendar_today</span>
-                <span>Collected on: {new Date().toLocaleDateString()}</span>
-              </div>
-
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#D8C3A5]/60 bg-[#FAF3E9] p-3">
-                <input defaultChecked className="mt-0.5 h-4 w-4 cursor-pointer rounded accent-[#6B2C2C]" type="checkbox" />
-                <span className="text-[13px] font-medium text-[#1e1b15]">
-                  Permission to record this statement confirmed
-                </span>
-              </label>
-            </form>
-
-            <div className="flex items-center justify-between gap-3 border-t border-[#D8C3A5]/50 bg-[#FAF3E9]/60 px-6 py-4">
-              <span className="text-[12px] text-[#745853]">* Required fields</span>
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setShowAddTestimony(false)}
-                  className="rounded border border-[#D8C3A5] bg-white px-4 py-2 text-[13px] font-semibold text-[#534342] transition-colors hover:bg-[#F4EDE3]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  form="add-testimony-form"
-                  disabled={savingTestimony || !newWitnessId || !newTranscript.trim()}
-                  className="rounded bg-[#6B2C2C] px-5 py-2 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-[#4f1718] disabled:opacity-50"
-                >
-                  {savingTestimony ? "Saving…" : "Save original & refine"}
-                </button>
-              </div>
-            </div>
-          </aside>
-        </div>
-      ) : null}
+            <AddTestimonyDrawer
+        key={`${showAddTestimony}-${testimony.witness_id}`}
+        open={showAddTestimony}
+        onClose={() => setShowAddTestimony(false)}
+        caseId={caseId}
+        caseTitle={caseItem?.title ?? "Case"}
+        witnesses={witnesses}
+        token={session?.token ?? ""}
+        defaultWitnessId={testimony.witness_id}
+      />
     </div>
   );
 }

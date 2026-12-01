@@ -17,18 +17,26 @@ from app.models.event import Conflict, Event, EventRelationship, Observation
 from app.models.job import ProcessingJob
 from app.models.testimony import Testimony
 from app.models.timeline import TimelineUpdate
-from app.providers.llm import EventExtractionRequest, get_llm
+from app.providers.llm import AnswerContext, EventExtractionRequest, get_llm
+from app.providers.llm.prompts import events as events_prompt
 from app.schemas.ai import TestimonyAnalysis
-from app.services import audit_service
+from app.services import audit_service, clarification_service
 from app.services.testimony_analysis_service import latest_analysis
 from app.services.testimony_service import effective_transcript
 
 
-def _input_hash(transcript: str, analysis_id: str | None) -> str:
+def _input_hash(
+    transcript: str, analysis_id: str | None, answers: list[AnswerContext]
+) -> str:
     digest = hashlib.sha256()
+    digest.update(events_prompt.PROMPT_VERSION.encode("utf-8"))
     digest.update(transcript.encode("utf-8"))
     digest.update(b"|")
     digest.update((analysis_id or "").encode("utf-8"))
+    for answer in answers:
+        digest.update(
+            f"|{answer.key}:{answer.answer_kind}:{answer.answer}".encode()
+        )
     return digest.hexdigest()
 
 
@@ -67,7 +75,10 @@ def run_event_extraction(
         if analysis_record is not None
         else None
     )
-    digest = _input_hash(transcript, analysis_record.id if analysis_record else None)
+    answers = clarification_service.answered_contexts(db, testimony.id)
+    digest = _input_hash(
+        transcript, analysis_record.id if analysis_record else None, answers
+    )
 
     latest = latest_update(db, testimony.id)
     if (
@@ -116,6 +127,7 @@ def run_event_extraction(
         EventExtractionRequest(
             transcript=transcript,
             analysis=analysis,
+            answers=answers,
             scenario_key=testimony.scenario_key,
             witness_identifier=testimony.witness.identifier if testimony.witness else None,
         )
