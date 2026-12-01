@@ -155,7 +155,7 @@ def run_analysis(db: Session, testimony: Testimony, job: ProcessingJob) -> None:
         (
             ProcessingStatus.AWAITING_CLARIFICATION.value
             if pending
-            else ProcessingStatus.READY_FOR_GENERATION.value
+            else ProcessingStatus.ANALYSED.value
         ),
     )
 

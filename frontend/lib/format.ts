@@ -8,6 +8,7 @@ const PROCESSING_LABELS: Record<string, { label: string; tone: BadgeTone }> = {
   transcribed: { label: "Transcript ready", tone: "green" },
   analysing: { label: "Analysing", tone: "amber" },
   analysis_failed: { label: "Analysis failed", tone: "red" },
+  analysed: { label: "Analysed", tone: "blue" },
   awaiting_clarification: { label: "Awaiting clarification", tone: "amber" },
   ready_for_generation: { label: "Ready for video", tone: "green" },
   generating: { label: "Generating video", tone: "amber" },

@@ -26,16 +26,20 @@ _ALLOWED: dict[str, set[str]] = {
         ProcessingStatus.ANALYSING.value,
     },
     ProcessingStatus.ANALYSING.value: {
+        ProcessingStatus.ANALYSED.value,
         ProcessingStatus.AWAITING_CLARIFICATION.value,
-        ProcessingStatus.READY_FOR_GENERATION.value,
         ProcessingStatus.ANALYSIS_FAILED.value,
     },
     ProcessingStatus.ANALYSIS_FAILED.value: {
         ProcessingStatus.ANALYSING.value,
     },
+    ProcessingStatus.ANALYSED.value: {
+        ProcessingStatus.ANALYSING.value,
+        ProcessingStatus.READY_FOR_GENERATION.value,
+    },
     ProcessingStatus.AWAITING_CLARIFICATION.value: {
         ProcessingStatus.AWAITING_CLARIFICATION.value,
-        ProcessingStatus.READY_FOR_GENERATION.value,
+        ProcessingStatus.ANALYSED.value,
         ProcessingStatus.ANALYSING.value,
     },
     ProcessingStatus.READY_FOR_GENERATION.value: {

@@ -8,7 +8,6 @@ import { AuthenticatedAudio } from "@/components/media/AuthenticatedMedia";
 import { AddTestimonyDrawer } from "@/components/testimony/AddTestimonyDrawer";
 import { ClarificationPanel } from "@/components/testimony/ClarificationPanel";
 import { ExtractEvents } from "@/components/testimony/ExtractEvents";
-import { ProcessingActions } from "@/components/testimony/ProcessingActions";
 import { ReferenceImages } from "@/components/testimony/ReferenceImages";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatBytes, formatDateTime, humanize, processingMeta } from "@/lib/format";
@@ -211,6 +210,9 @@ export default function TestimonyPage() {
   const imageAssets = media.filter((asset) => asset.asset_type === "reference_image");
   const scene = scenes[0] ?? null;
   const clarificationPending = clarification?.current_question != null;
+  const clarificationIncomplete = Boolean(
+    clarification && clarification.total_count > clarification.answered_count,
+  );
   const witnessById = new Map(witnesses.map((item) => [item.id, item]));
   const currentWitness = witnessById.get(testimony.witness_id);
   const currentName = currentWitness?.display_name || testimony.witness_identifier || "Witness";
@@ -621,8 +623,8 @@ export default function TestimonyPage() {
                     </>
                   ) : (
                     <p className="mt-1 text-xs text-secondary">
-                      {clarificationPending
-                        ? "Answer the scene question before building."
+                      {clarificationIncomplete
+                        ? "Answer the clarification questions before building."
                         : "Not built yet. Open to build the scene."}
                     </p>
                   )}
@@ -639,7 +641,7 @@ export default function TestimonyPage() {
                     <button
                       type="button"
                       onClick={() => void buildScene()}
-                      disabled={clarificationPending || sceneBusy}
+                      disabled={clarificationIncomplete || sceneBusy}
                       className="rounded border border-tan bg-surface px-3 py-1.5 text-[11px] font-semibold text-oxblood transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {sceneBusy
@@ -658,6 +660,7 @@ export default function TestimonyPage() {
               witnessId={testimony.witness_id}
               token={session?.token ?? ""}
               isOperator={Boolean(isOperator)}
+              disabled={!scene}
             />
           </div>
 
@@ -835,8 +838,6 @@ export default function TestimonyPage() {
             </div>
             <div className="flex items-center gap-2 text-xs text-on-surface-variant">
               <span>Not yet attested by witness {currentName}</span>
-              <span className="text-outline-variant">•</span>
-              <span className="font-serif italic text-secondary">Jurisdiction: Southern District Court</span>
             </div>
           </div>
           <div className="flex w-full items-center justify-end gap-4 sm:w-auto">

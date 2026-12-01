@@ -33,6 +33,111 @@ function observationsFor(group: TimelineGroup, lane: TimelineLane): TimelineObse
   return group.observations.filter((item) => item.witness_id === lane.witness_id);
 }
 
+const NUMBER_WORDS: Record<string, number> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+};
+
+type ParsedClock = { hour: number; minute: number; explicit: boolean };
+
+function parseClock(text: string): ParsedClock | null {
+  const lower = text.toLowerCase();
+
+  const numeric = lower.match(/(\d{1,2}):(\d{2})/);
+  if (numeric) {
+    let hour = Number(numeric[1]);
+    const minute = Number(numeric[2]);
+    if (hour <= 12 && /pm|p\.m\./.test(lower)) hour += 12;
+    else if (hour > 0 && hour < 12 && !/am|a\.m\./.test(lower)) hour += 12;
+    return { hour, minute, explicit: true };
+  }
+
+  const ampm = lower.match(/(\d{1,2})\s*(am|pm|a\.m\.|p\.m\.)/);
+  if (ampm) {
+    let hour = Number(ampm[1]);
+    if (/pm/.test(ampm[2]) && hour < 12) hour += 12;
+    if (/am/.test(ampm[2]) && hour === 12) hour = 0;
+    return { hour, minute: 0, explicit: true };
+  }
+
+  const relative = lower.match(
+    /\b(quarter|half|twenty[- ]?five|twenty|ten|five)\s+(to|past)\s+([a-z]+)\b/,
+  );
+  if (relative) {
+    const hourWord = relative[3];
+    const base = NUMBER_WORDS[hourWord];
+    if (base === undefined) return null;
+    const hour = base < 12 ? base + 12 : base;
+    const word = relative[1].replace(/[- ]/g, "");
+    const pastMinutes =
+      word === "quarter" ? 15 : word === "half" ? 30 : word === "twentyfive" ? 25 : word === "twenty" ? 20 : word === "ten" ? 10 : 5;
+    if (relative[2] === "to") {
+      return { hour: hour - 1, minute: 60 - pastMinutes, explicit: false };
+    }
+    return { hour, minute: pastMinutes, explicit: false };
+  }
+
+  const word = lower.match(
+    /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/,
+  );
+  if (!word) return null;
+  const base = NUMBER_WORDS[word[1]];
+  return { hour: base < 12 ? base + 12 : base, minute: 0, explicit: false };
+}
+
+type EstimatedGroup = {
+  group: TimelineGroup;
+  display: string;
+  description: string;
+  estimated: boolean;
+};
+
+function estimateGroupTimes(groups: TimelineGroup[]): EstimatedGroup[] {
+  let previous = 22 * 60;
+
+  return groups.map((group) => {
+    const label = group.time_label || "";
+    const parsed = parseClock(label);
+    let minutes: number;
+
+    if (parsed) {
+      minutes = parsed.hour * 60 + parsed.minute;
+      if (!/\d{1,2}:\d{2}/.test(label)) {
+        if (/just before|\bbefore\b/i.test(label)) minutes -= 2;
+        else if (/just after|\bafter\b/i.test(label)) minutes += 2;
+      }
+    } else {
+      const lower = label.toLowerCase();
+      if (/few minutes|minutes later/.test(lower)) minutes = previous + 5;
+      else if (/short time|later/.test(lower)) minutes = previous + 3;
+      else if (/same time|meanwhile|during/.test(lower)) minutes = previous + 1;
+      else minutes = previous + 3;
+      if (minutes <= previous) minutes = previous + 3;
+    }
+
+    previous = minutes;
+    const hour = Math.floor(minutes / 60) % 24;
+    const minute = ((minutes % 60) + 60) % 60;
+    const display = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+    const description = /^\d{1,2}:\d{2}/.test(label.trim()) ? group.event.title : label;
+    const estimated =
+      !parsed?.explicit ||
+      /about|around|roughly|approximately|believe|just|before|after|later/i.test(label);
+
+    return { group, display, description, estimated };
+  });
+}
+
 export default function TimelinePage() {
   const params = useParams<{ caseId: string }>();
   const caseId = params.caseId;
@@ -132,6 +237,9 @@ export default function TimelinePage() {
   const lanes = timeline?.lanes ?? [];
   const conflictGroups = groups.filter((group) => group.has_conflict);
   const activeConflict = conflictGroups[configIndex % Math.max(conflictGroups.length, 1)] ?? null;
+  const timedGroups = estimateGroupTimes(groups);
+  const columnWidth = Math.round(220 * (zoom / 100));
+  const gridMinWidth = 180 + timedGroups.length * columnWidth;
   const selectedGroup = groups.find((group) => group.event.id === selectedEventId) ?? null;
   const witnessById = new Map(witnesses.map((item) => [item.id, item]));
 
@@ -279,89 +387,121 @@ export default function TimelinePage() {
           </section>
         ) : (
           <section className="flex flex-col overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm">
-            <div className="grid grid-cols-12 items-center bg-surface-container-low px-6 py-4">
-              <div className="col-span-4 text-[11px] uppercase tracking-wider text-on-surface-variant md:col-span-3">
-                WITNESS / SOURCE
-              </div>
-              <div className="col-span-8 grid grid-cols-5 text-[11px] text-on-surface-variant md:col-span-9">
-                {[0, 1, 2, 3, 4].map((slot) => {
-                  const group = groups[Math.floor((slot / 5) * groups.length)] ?? groups[0];
+            <div className="overflow-x-auto">
+              <div
+                className="min-w-full"
+                style={{
+                  minWidth: gridMinWidth,
+                  display: "grid",
+                  gridTemplateColumns: `180px repeat(${timedGroups.length}, minmax(${columnWidth}px, 1fr))`,
+                }}
+              >
+                <div className="sticky left-0 z-20 border-b border-line bg-surface-container-low px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                  Witness / source
+                </div>
+                {timedGroups.map((timed) => (
+                  <div
+                    key={`head-${timed.group.event.id}`}
+                    className="border-b border-l border-line bg-surface-container-low px-3 py-3"
+                  >
+                    <p className="font-mono text-sm font-semibold text-on-surface">
+                      {timed.estimated ? "~" : ""}
+                      {timed.display}
+                    </p>
+                    <p className="mt-1 text-[11px] leading-4 text-on-surface-variant">
+                      {timed.description}
+                    </p>
+                  </div>
+                ))}
+
+                {lanes.map((lane, laneIndex) => {
+                  const witness = witnessById.get(lane.witness_id);
+                  const own = testimonies.filter((item) => item.witness_id === lane.witness_id);
+                  const status = own[0] ? processingMeta(own[0].processing_status) : null;
                   return (
-                    <span key={slot} className={slot === 4 ? "text-right" : ""}>
-                      {group?.time_label ?? "—"}
-                    </span>
+                    <div key={lane.witness_id} className="contents">
+                      <div
+                        className={`sticky left-0 z-10 flex items-center gap-2 border-b border-line px-4 py-4 ${
+                          laneIndex % 2 === 1 ? "bg-surface-container-low" : "bg-surface-container-lowest"
+                        }`}
+                      >
+                        <span className="h-8 w-1 shrink-0 rounded-full bg-saddle/60" aria-hidden="true" />
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-on-surface">
+                            {witness?.display_name || lane.display_name || lane.identifier}
+                          </p>
+                          <p className="text-[11px] text-on-surface-variant">
+                            {own[0]
+                              ? `${own[0].id.slice(0, 5).toUpperCase()} · ${status?.label}`
+                              : "No testimony"}
+                          </p>
+                        </div>
+                      </div>
+
+                      {timedGroups.map((timed) => {
+                        const observations = observationsFor(timed.group, lane);
+                        const conflict = timed.group.has_conflict;
+                        const proposed = timed.group.proposed;
+                        return (
+                          <div
+                            key={`${lane.witness_id}-${timed.group.event.id}`}
+                            className={`border-b border-l border-line p-2 ${
+                              laneIndex % 2 === 1 ? "bg-surface-container-low/40" : ""
+                            }`}
+                          >
+                            {observations.length > 0 ? (
+                              <button
+                                type="button"
+                                onClick={() => setSelectedEventId(timed.group.event.id)}
+                                className={`flex h-full min-h-[104px] w-full flex-col justify-between rounded-lg border border-l-[3px] px-3 py-3 text-left transition-colors ${
+                                  conflict
+                                    ? "border-line border-l-primary-container bg-primary-fixed/50 hover:bg-primary-fixed/70"
+                                    : proposed
+                                      ? "border-line border-l-secondary bg-secondary-fixed/50 hover:bg-secondary-fixed/70"
+                                      : "border-line border-l-tertiary bg-tertiary-fixed/40 hover:bg-tertiary-fixed/60"
+                                }`}
+                              >
+                                <div>
+                                  <p className="text-sm font-medium leading-5 text-on-surface">
+                                    {timed.group.event.title}
+                                  </p>
+                                  <p className="mt-1 text-[11px] text-on-surface-variant">
+                                    {observations[0].witness_identifier} · {timed.display}
+                                  </p>
+                                </div>
+                                <div className="mt-2 flex flex-wrap items-center gap-1">
+                                  {conflict ? (
+                                    <span className="rounded bg-primary-container px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-on-primary">
+                                      Accounts differ
+                                    </span>
+                                  ) : null}
+                                  {proposed ? (
+                                    <span className="rounded bg-surface-container px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-secondary">
+                                      Proposed
+                                    </span>
+                                  ) : null}
+                                  {timed.group.has_video ? (
+                                    <span className="rounded bg-surface-container px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-secondary">
+                                      Video
+                                    </span>
+                                  ) : null}
+                                </div>
+                              </button>
+                            ) : (
+                              <div className="flex h-full min-h-[104px] items-center justify-center rounded-lg border border-dashed border-line/70 text-[10px] text-on-surface-variant/50">
+                                Not observed
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   );
                 })}
               </div>
             </div>
-
-            <div className="relative flex flex-col">
-              <div className="pointer-events-none absolute bottom-0 left-[48%] right-[6%] top-0 hidden bg-primary-fixed/20 md:block" />
-              {lanes.map((lane, laneIndex) => {
-                const witness = witnessById.get(lane.witness_id);
-                const own = testimonies.filter((item) => item.witness_id === lane.witness_id);
-                const status = own[0] ? processingMeta(own[0].processing_status) : null;
-                return (
-                  <div
-                    key={lane.witness_id}
-                    className={`relative z-10 grid grid-cols-12 items-center px-6 py-4 transition-colors hover:bg-surface-container-low/70 ${
-                      laneIndex % 2 === 1 ? "bg-surface-container-low/40" : ""
-                    }`}
-                  >
-                    <div className="col-span-4 min-w-0 pr-4 md:col-span-3">
-                      <div className="truncate text-sm font-medium text-on-surface">
-                        {witness?.display_name || lane.display_name || lane.identifier}
-                      </div>
-                      <div className="text-xs text-on-surface-variant">
-                        {own[0] ? `${own[0].id.slice(0, 5).toUpperCase()} · ${status?.label}` : "No testimony"}
-                      </div>
-                    </div>
-                    <div className="relative col-span-8 flex h-14 items-center md:col-span-9">
-                      {groups.map((group, groupIndex) => {
-                        const observations = observationsFor(group, lane);
-                        if (observations.length === 0) return null;
-                        const left = groups.length <= 1 ? 10 : 4 + (groupIndex / (groups.length - 1)) * 72;
-                        const width = Math.max(18, Math.min(30, 88 / groups.length));
-                        const conflict = group.has_conflict;
-                        const blockClass = conflict
-                          ? "bg-primary-fixed/70 text-on-primary-fixed"
-                          : group.proposed
-                            ? "bg-secondary-fixed/70 text-on-secondary-fixed"
-                            : "bg-tertiary-fixed/60 text-on-tertiary-fixed";
-                        const barClass = conflict
-                          ? "bg-primary-container"
-                          : group.proposed
-                            ? "bg-secondary"
-                            : "bg-tertiary";
-                        return (
-                          <button
-                            key={group.event.id}
-                            type="button"
-                            onClick={() => setSelectedEventId(group.event.id)}
-                            className={`absolute flex items-center gap-2 overflow-hidden rounded-lg px-3 py-1 text-left shadow-sm ${blockClass}`}
-                            style={{ left: `${left}%`, width: `${width}%`, minWidth: 155, transform: `scale(${zoom / 100})`, transformOrigin: "left center" }}
-                          >
-                            <span className={`h-full min-h-[28px] w-1 flex-shrink-0 self-stretch rounded-full ${barClass}`} />
-                            <span className="min-w-0">
-                              <span className="flex items-center gap-1 truncate text-sm font-medium">
-                                {group.event.title}
-                                {conflict ? <span className="material-symbols-outlined text-[14px]">flag</span> : null}
-                              </span>
-                              <span className="block truncate text-xs opacity-80">
-                                {group.time_label} · {observations[0].witness_identifier}
-                              </span>
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
             <div className="bg-surface-container-low px-6 py-2 text-xs text-on-surface-variant">
-              All times local · Approximate times retain the witness&apos;s stated uncertainty.
+              All times local · Estimated times are shown with ~ and retain the witness&apos;s stated uncertainty.
             </div>
           </section>
         )}

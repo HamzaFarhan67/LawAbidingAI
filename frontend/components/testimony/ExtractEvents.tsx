@@ -13,12 +13,14 @@ export function ExtractEvents({
   witnessId,
   token,
   isOperator,
+  disabled = false,
 }: {
   caseId: string;
   testimonyId: string;
   witnessId: string;
   token: string;
   isOperator: boolean;
+  disabled?: boolean;
 }) {
   const [events, setEvents] = useState<EventSummary[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,6 +50,7 @@ export function ExtractEvents({
   }, [loadEvents, token]);
 
   async function extract() {
+    if (disabled) return;
     setBusy(true);
     setError(null);
     setTimedOut(false);
@@ -111,7 +114,7 @@ export function ExtractEvents({
         <Button
           size="sm"
           variant={count > 0 ? "secondary" : "primary"}
-          disabled={busy}
+          disabled={busy || disabled}
           onClick={() => void extract()}
         >
           {busy ? "Extracting…" : count > 0 ? "Re-extract events" : "Extract events"}
@@ -123,6 +126,11 @@ export function ExtractEvents({
           Open timeline
         </Link>
       </div>
+      {disabled ? (
+        <p className="mt-2 text-xs leading-5 text-muted">
+          Build the scene specification before extracting timeline events.
+        </p>
+      ) : null}
     </Card>
   );
 }

@@ -282,7 +282,7 @@ def test_clarification_asks_one_question_then_completes(client) -> None:
     refreshed = client.get(
         f"/api/testimonies/{testimony['id']}", headers=auth(token)
     ).json()
-    assert refreshed["processing_status"] == "ready_for_generation"
+    assert refreshed["processing_status"] == "analysed"
 
     again = client.post(
         f"/api/testimonies/{testimony['id']}/clarification/respond",

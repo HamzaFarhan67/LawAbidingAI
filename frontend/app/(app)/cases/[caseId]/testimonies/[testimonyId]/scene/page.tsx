@@ -154,7 +154,9 @@ export default function SceneSpecificationPage() {
   const scene = scenes[0] ?? null;
   const spec = scene?.specification ?? null;
   const name = witness?.display_name || testimony.witness_identifier || "Witness";
-  const clarificationPending = clarification?.current_question != null;
+  const clarificationIncomplete = Boolean(
+    clarification && clarification.total_count > clarification.answered_count,
+  );
 
   return (
     <div className="mx-auto w-full max-w-6xl px-6 py-8">
@@ -195,7 +197,7 @@ export default function SceneSpecificationPage() {
             <button
               type="button"
               onClick={() => void build()}
-              disabled={busy || clarificationPending}
+              disabled={busy || clarificationIncomplete}
               className="inline-flex items-center gap-2 rounded-lg bg-oxblood px-5 py-2.5 text-sm font-semibold text-parchment shadow-sm transition-colors hover:bg-oxblood-dark disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-[18px]">auto_awesome</span>
@@ -211,7 +213,7 @@ export default function SceneSpecificationPage() {
         </div>
       ) : null}
 
-      {clarificationPending ? (
+      {clarificationIncomplete ? (
         <div className="mt-4 rounded-lg border border-tan bg-sunken px-4 py-3 text-sm text-espresso">
           Answer the pending scene question before building or rebuilding the scene specification.
         </div>
@@ -221,11 +223,11 @@ export default function SceneSpecificationPage() {
         <div className="mt-8 rounded-xl border border-dashed border-linen bg-[#FAF5EE] px-6 py-14 text-center">
           <p className="font-serif text-xl font-semibold text-espresso">No scene specification yet</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-saddle">
-            {clarificationPending
+            {clarificationIncomplete
               ? "Complete the pending clarification question, then build the scene specification."
               : "Build a scene specification from the analysed testimony and clarification answers."}
           </p>
-          {isOperator && !clarificationPending ? (
+          {isOperator && !clarificationIncomplete ? (
             <button
               type="button"
               onClick={() => void build()}

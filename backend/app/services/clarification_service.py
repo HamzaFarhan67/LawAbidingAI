@@ -202,7 +202,7 @@ def respond(
 
     remaining = [item for item in questions if item.status == QuestionStatus.PENDING.value]
     if not remaining:
-        testimony_state.transition(testimony, ProcessingStatus.READY_FOR_GENERATION.value)
+        testimony_state.transition(testimony, ProcessingStatus.ANALYSED.value)
 
     audit_service.record(
         db,

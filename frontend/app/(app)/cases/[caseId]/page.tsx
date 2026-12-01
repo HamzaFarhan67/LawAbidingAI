@@ -43,7 +43,7 @@ function witnessStatus(testimonies: Testimony[]): { label: string; className: st
   }
   if (
     testimonies.some((item) =>
-      ["transcribing", "analysing", "awaiting_clarification", "generating"].includes(
+      ["transcribing", "analysing", "analysed", "awaiting_clarification", "generating"].includes(
         item.processing_status,
       ),
     )

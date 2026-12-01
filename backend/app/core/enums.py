@@ -30,6 +30,7 @@ class ProcessingStatus(StrEnum):
     TRANSCRIBED = "transcribed"
     ANALYSING = "analysing"
     ANALYSIS_FAILED = "analysis_failed"
+    ANALYSED = "analysed"
     AWAITING_CLARIFICATION = "awaiting_clarification"
     READY_FOR_GENERATION = "ready_for_generation"
     GENERATING = "generating"
