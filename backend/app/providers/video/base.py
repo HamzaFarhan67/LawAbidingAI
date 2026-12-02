@@ -41,6 +41,12 @@ class VideoRequest:
     summary: str
     setting: str
     actions: list[str] = field(default_factory=list)
+    entities: list[str] = field(default_factory=list)
+    spatial: list[str] = field(default_factory=list)
+    temporal: list[str] = field(default_factory=list)
+    uncertainties: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+    dialogue: list[str] = field(default_factory=list)
     reference_images: list[VideoReferenceImage] = field(default_factory=list)
     scenario_key: str | None = None
     parameters: dict[str, Any] = field(default_factory=dict)

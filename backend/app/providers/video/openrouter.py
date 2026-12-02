@@ -23,21 +23,56 @@ logger = logging.getLogger(__name__)
 _TERMINAL_FAILURES = {"failed", "cancelled", "expired"}
 
 
+def _join(items: list[str], fallback: str) -> str:
+    return "; ".join(item.strip() for item in items if item and item.strip()) or fallback
+
+
 def _prompt(request: VideoRequest) -> str:
-    actions = "; ".join(request.actions[:6]) or "No actions were described."
+    actions = _join(request.actions, "No actions were described.")
+    entities = _join(request.entities, "No people or objects were described.")
+    spatial = _join(request.spatial, "No spatial relationships were described.")
+    temporal = _join(request.temporal, "No temporal references were described.")
+    uncertainties = _join(request.uncertainties, "No specific uncertainties were listed.")
+    dialogue = _join(request.dialogue, "No spoken dialogue was described.")
+    notes = _join(request.notes, "None.")
+    reference = (
+        "A first-frame reference image is supplied for environment and geography only. "
+        "Do not treat it as footage of the event, as proof, or as a source for people's "
+        "appearance."
+        if request.reference_images
+        else "No reference image is supplied."
+    )
     return (
         "Create a short, neutral, observational-style illustrative visualisation of one "
         "witness's account. This is not actual footage, a reconstruction, or evidence of "
-        "what happened. Use restrained documentary framing: a steady wide or medium shot, "
-        "natural lighting, consistent location and geography. Avoid dramatic effects, "
-        "stylised animation, and identifiable real people. "
-        "Do not add text, captions, logos, watermarks, or on-screen titles. "
+        "what happened. "
+        "Camera: first-person point of view from the witness's eyes, at the witness's eye "
+        "height and position, looking where the witness looked. Do not show the witness; "
+        "the witness's hands or forearms may appear only when the account describes their "
+        "own actions. Do not use a third-person, omniscient, or cinematic observer camera. "
+        "Use restrained documentary framing, natural lighting, and consistent location and "
+        "geography. Avoid dramatic effects, stylised animation, slow motion, camera "
+        "tricks, and identifiable real people. "
         "Use generic, neutral people and objects when details were not described. "
-        "Do not invent faces, clothing, vehicle plates, exact times, or new actions. "
+        "Do not invent faces, clothing, vehicle plates, exact clock times, or new actions. "
+        "Do not render text, subtitles, captions, logos, watermarks, timestamps, or "
+        "on-screen titles; captions are added in post-production. Keep the lower third of "
+        "the frame relatively uncluttered. The clip is silent. "
+        "Treat the details below as factual constraints, not as a shot list. Visualise "
+        "only what the witness described as seen; do not depict context-only places, "
+        "unknown details, or demeanour as visible facts. "
+        f"{reference} "
         f"Scene title: {request.title}. "
         f"Summary: {request.summary} "
         f"Setting: {request.setting}. "
+        f"People and objects: {entities}. "
+        f"Spatial layout: {spatial}. "
+        f"Timing and sequence: {temporal}. "
         f"Described actions, in order: {actions}. "
+        f"Spoken dialogue: {dialogue} Do not invent dialogue, and keep off-screen "
+        "voices off-screen. "
+        f"Must remain uncertain or unseen: {uncertainties}. "
+        f"Notes: {notes} "
         f"This clip is an illustrative visualisation for Witness {request.witness_identifier}."
     )
 

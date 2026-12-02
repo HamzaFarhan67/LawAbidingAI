@@ -23,7 +23,8 @@ from app.providers.llm.openrouter import OpenRouterLLMProvider, strict_schema
 from app.providers.speech.base import SpeechProviderError, SpeechRequest
 from app.providers.speech.openrouter import OpenRouterSpeechProvider
 from app.providers.video.base import VideoReferenceImage, VideoRequest
-from app.providers.video.openrouter import OpenRouterVideoProvider
+from app.providers.video.openrouter import OpenRouterVideoProvider, _prompt
+from app.providers.video.subtitles import build_dialogue_srt, build_srt, extract_dialogue
 from app.schemas.ai import ClarificationPlan, ImageAnalysis, SceneSpecification
 from app.schemas.ai import TestimonyAnalysis as AnalysisModel
 from app.schemas.events import ExtractedEvents
@@ -429,3 +430,110 @@ def test_video_adapter_clamps_duration_to_30() -> None:
     )
     payload = provider._payload(request, include_image=False)
     assert payload["duration"] == 30
+
+
+def test_video_prompt_uses_witness_pov_and_includes_scene_detail() -> None:
+    request = VideoRequest(
+        witness_identifier="W001",
+        title="Terrace scene",
+        summary="A guest sees Jonas walk down to the lake.",
+        setting="a terrace outside a barn at night",
+        actions=[
+            "the guest steps onto the terrace",
+            "Jonas comes out of the barn",
+            "Jonas walks down the path",
+            "a shout is heard from the lake",
+            "the guest books a taxi",
+            "the guest waves at Sara",
+            "the guest leaves in the taxi",
+            "the taxi drives away",
+        ],
+        entities=["person: Jonas (dark suit; white buttonhole rose; green ribbon)"],
+        spatial=["the terrace is directly outside the barn"],
+        temporal=["Jonas leaves just after 22:30"],
+        uncertainties=["the person who shouted is not identified"],
+        notes=["reference images may inform environment only"],
+        dialogue=["You promised!"],
+    )
+    prompt = _prompt(request)
+    assert "first-person point of view from the witness's eyes" in prompt
+    assert "Do not show the witness" in prompt
+    assert "Do not use a third-person" in prompt
+    assert "dark suit" in prompt
+    assert "the terrace is directly outside the barn" in prompt
+    assert "Jonas leaves just after 22:30" in prompt
+    assert "the person who shouted is not identified" in prompt
+    assert "the taxi drives away" in prompt
+    assert prompt.index("Jonas comes out of the barn") < prompt.index(
+        "Jonas walks down the path"
+    )
+    assert "The clip is silent" in prompt
+    assert "captions are added in post-production" in prompt
+    assert "factual constraints, not as a shot list" in prompt
+    assert "Spoken dialogue: You promised!" in prompt
+
+
+def test_video_prompt_mentions_reference_image_constraints() -> None:
+    request = VideoRequest(
+        witness_identifier="W001",
+        title="Test scene",
+        summary="A neutral test scene.",
+        setting="a neutral room",
+        reference_images=[
+            VideoReferenceImage(
+                data=b"png-bytes",
+                mime_type="image/png",
+                filename="scene.png",
+                usage_role="environment_reference",
+            )
+        ],
+    )
+    prompt = _prompt(request)
+    assert "first-frame reference image" in prompt
+    assert "environment and geography only" in prompt
+
+
+def test_build_srt_distributes_cues_across_duration() -> None:
+    srt = build_srt(["first cue", "second cue"], 10)
+    assert "00:00:00,000" in srt
+    assert "00:00:10,000" in srt
+    assert "first cue" in srt
+    assert "second cue" in srt
+    assert build_srt([], 10) == ""
+
+
+def test_build_srt_merges_cues_for_short_videos() -> None:
+    srt = build_srt(["one", "two", "three", "four", "five"], 4)
+    assert srt.count("-->") == 2
+
+
+def test_extract_dialogue_only_returns_direct_quotes() -> None:
+    text = (
+        "I heard someone shout 'You promised!' down by the lake. "
+        "Sara's birthday was in April and Jonas's jacket was dark. "
+        'Then she said "Run!" and left.'
+    )
+    assert extract_dialogue(text) == ["You promised!", "Run!"]
+
+
+def test_build_dialogue_srt_places_quote_in_matching_action_window() -> None:
+    actions = [
+        "the witness steps onto the terrace",
+        "Jonas walks down the path",
+        "a shout of 'You promised!' is heard from the lake",
+        "the witness leaves in a taxi",
+    ]
+    srt = build_dialogue_srt(actions, "", 12)
+    assert srt.count("-->") == 1
+    assert "\u201cYou promised!\u201d" in srt
+    assert "the witness steps onto the terrace" not in srt
+
+
+def test_build_dialogue_srt_falls_back_to_transcript_quotes() -> None:
+    srt = build_dialogue_srt(
+        ["the witness waits"],
+        "Then she said 'Run!' and left.",
+        10,
+    )
+    assert "\u201cRun!\u201d" in srt
+    assert build_dialogue_srt(["no dialogue"], "no dialogue", 10) == ""

@@ -146,10 +146,11 @@ export default function PovStudioPage() {
   const status = current ? generationMeta(current.status) : null;
   const actions = scene?.specification.actions ?? [];
   const temporal = scene?.specification.temporal ?? [];
-  const retryBlocked =
-    current !== null && current.attempts >= current.max_attempts && current.status === "failed";
   const canGenerate =
-    Boolean(isOperator) && Boolean(scene) && confirmed && (!current || current.status === "failed");
+    Boolean(isOperator) &&
+    Boolean(scene) &&
+    confirmed &&
+    (!current || !["queued", "running"].includes(current.status));
 
   return (
     <div className="flex w-full flex-col">
@@ -573,7 +574,7 @@ export default function PovStudioPage() {
                       <button
                         type="button"
                         onClick={() => void generate()}
-                        disabled={busy || !canGenerate || retryBlocked}
+                        disabled={busy || !canGenerate}
                         className="flex w-full items-center justify-center gap-2 rounded bg-oxblood py-3 text-base font-semibold tracking-wide text-on-primary shadow-md transition-all hover:bg-primary disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <span>
@@ -582,7 +583,7 @@ export default function PovStudioPage() {
                             : current?.status === "failed"
                               ? "Retry witness POV"
                               : current?.status === "succeeded"
-                                ? "Clip already generated"
+                                ? "Regenerate witness POV"
                                 : "Generate witness POV"}
                         </span>
                         <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
@@ -594,7 +595,7 @@ export default function PovStudioPage() {
                         <span className="flex items-center gap-1 font-mono text-[11px] text-secondary">
                           <span className="h-1.5 w-1.5 rounded-full bg-secondary" />
                           {current
-                            ? `Status: ${current.status} · attempt ${current.attempts}/${current.max_attempts}`
+                            ? `Status: ${current.status} · attempt ${current.attempts}`
                             : "Not generated yet · No request sent"}
                         </span>
                         {current?.parameters?.duration_seconds ? (

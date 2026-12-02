@@ -33,9 +33,11 @@ from app.providers.video import (
     get_video,
 )
 from app.providers.video.base import ILLUSTRATIVE_CAPTION, VideoCapabilities
+from app.providers.video.subtitles import build_dialogue_srt, burn_srt, extract_dialogue
 from app.schemas.ai import SceneSpecification
 from app.schemas.video import VideoGenerationRead
 from app.services import audit_service, job_service, scene_generation_service, testimony_state
+from app.services.testimony_service import effective_transcript
 
 MAX_REFERENCE_IMAGES = 3
 _ACTIVE_STATUSES = {
@@ -47,6 +49,31 @@ _ELIGIBLE_STATUSES = {
     ProcessingStatus.GENERATION_FAILED.value,
     ProcessingStatus.COMPLETED.value,
 }
+
+
+def _entity_descriptions(
+    scene: SceneSpecification, witness_identifier: str | None = None
+) -> list[str]:
+    descriptions: list[str] = []
+    for entity in scene.entities:
+        label = entity.label.value.strip()
+        lowered = label.lower()
+        if (
+            witness_identifier
+            and witness_identifier.lower() in lowered
+            and "witness" in lowered
+        ):
+            continue
+        attributes = "; ".join(
+            attribute.value.strip()
+            for attribute in entity.attributes
+            if attribute.value.strip()
+        )
+        description = f"{entity.kind}: {label}"
+        if attributes:
+            description = f"{description} ({attributes})"
+        descriptions.append(description)
+    return descriptions
 
 
 def latest_for_testimony(db: Session, testimony_id: str) -> VideoGeneration | None:
@@ -127,20 +154,7 @@ def request_generation(
 
     latest = latest_for_testimony(db, testimony.id)
     if latest is not None and latest.scene_specification_id == scene_record.id:
-        if latest.status == VideoGenerationStatus.SUCCEEDED.value:
-            raise AppError(
-                409,
-                "video_already_generated",
-                "A video already exists for this scene specification. "
-                "Build a new scene specification version to generate another.",
-            )
         if latest.status == VideoGenerationStatus.FAILED.value:
-            if latest.attempts >= latest.max_attempts:
-                raise AppError(
-                    409,
-                    "max_attempts_reached",
-                    "Video generation has reached its retry limit for this scene specification.",
-                )
             latest.status = VideoGenerationStatus.QUEUED.value
             latest.error_message = None
             latest.started_at = None
@@ -293,12 +307,21 @@ def run_generation(db: Session, testimony: Testimony, job: ProcessingJob) -> Non
     elif references and not capabilities.multiple_references:
         references = references[:1]
 
+    actions = [action.value for action in scene.actions]
+    dialogue = extract_dialogue(" ".join(actions))
+    witness_identifier = testimony.witness.identifier if testimony.witness else "Witness"
     request = VideoRequest(
-        witness_identifier=testimony.witness.identifier if testimony.witness else "Witness",
+        witness_identifier=witness_identifier,
         title=scene.title,
         summary=scene.summary,
         setting=scene.setting.value,
-        actions=[action.value for action in scene.actions],
+        actions=actions,
+        entities=_entity_descriptions(scene, witness_identifier),
+        spatial=[attribute.value for attribute in scene.spatial],
+        temporal=[attribute.value for attribute in scene.temporal],
+        uncertainties=[attribute.value for attribute in scene.uncertainties],
+        notes=scene.notes,
+        dialogue=dialogue,
         reference_images=references,
         scenario_key=testimony.scenario_key,
         parameters={
@@ -315,6 +338,14 @@ def run_generation(db: Session, testimony: Testimony, job: ProcessingJob) -> Non
     db.flush()
     _wait_for_provider(provider, provider_job_ref)
     data = provider.fetch(provider_job_ref)
+
+    transcript = effective_transcript(testimony) or ""
+    srt = build_dialogue_srt(actions, transcript, duration)
+    margin_v = 110 if provider.name == "mock_ffmpeg" else 40
+    subtitled = burn_srt(data, srt, margin_v=margin_v)
+    subtitles_burned = subtitled is not None
+    if subtitled is not None:
+        data = subtitled
 
     key = f"cases/{testimony.case_id}/generated_video/{new_id()}.mp4"
     stored = storage.save(key, data)
@@ -340,6 +371,7 @@ def run_generation(db: Session, testimony: Testimony, job: ProcessingJob) -> Non
             "duration_seconds": duration,
             "reference_images_used": len(references),
             "reference_images_ignored": max(0, len(images) - len(references)),
+            "subtitles_burned": subtitles_burned,
             "illustrative": True,
         },
         uploaded_by=job.payload.get("requested_by"),
@@ -356,6 +388,7 @@ def run_generation(db: Session, testimony: Testimony, job: ProcessingJob) -> Non
         "duration_seconds": duration,
         "reference_images_used": len(references),
         "reference_images_ignored": max(0, len(images) - len(references)),
+        "subtitles_burned": subtitles_burned,
         "output_sha256": hashlib.sha256(data).hexdigest(),
     }
     testimony.error_message = None

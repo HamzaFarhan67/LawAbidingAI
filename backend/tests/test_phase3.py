@@ -185,7 +185,7 @@ def test_failure_is_visible_and_retry_can_succeed(client) -> None:
     assert succeeded["output_asset_id"]
 
 
-def test_attempt_cap_refuses_a_third_generation(client) -> None:
+def test_failed_generation_can_be_retried_beyond_the_previous_cap(client) -> None:
     token = login(client, OPERATOR)
     testimony = _prepare(client, token, scenario_key="shop-w1-videofail")
 
@@ -194,9 +194,33 @@ def test_attempt_cap_refuses_a_third_generation(client) -> None:
     assert _generate(client, token, testimony["id"]).status_code == 202
     assert _status(client, token, testimony["id"])["attempts"] == 2
 
+    with SessionLocal() as db:
+        record = db.get(testimony_models.Testimony, testimony["id"])
+        assert record is not None
+        record.scenario_key = "shop-w1"
+        db.commit()
+
     third = _generate(client, token, testimony["id"])
-    assert third.status_code == 409
-    assert third.json()["detail"]["code"] == "max_attempts_reached"
+    assert third.status_code == 202
+    succeeded = _status(client, token, testimony["id"])
+    assert succeeded["status"] == "succeeded"
+    assert succeeded["output_asset_id"]
+
+
+def test_successful_generation_can_be_regenerated(client) -> None:
+    token = login(client, OPERATOR)
+    testimony = _prepare(client, token)
+
+    assert _generate(client, token, testimony["id"]).status_code == 202
+    first = _status(client, token, testimony["id"])
+    assert first["status"] == "succeeded"
+
+    second_response = _generate(client, token, testimony["id"])
+    assert second_response.status_code == 202, second_response.text
+    second = _status(client, token, testimony["id"])
+    assert second["status"] == "succeeded"
+    assert second["output_asset_id"] != first["output_asset_id"]
+    assert _count_generations(testimony["id"]) == 2
 
 
 def test_new_scene_version_creates_a_new_asset_and_keeps_the_old(client) -> None:

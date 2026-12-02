@@ -201,7 +201,6 @@ export default function TestimonyPage() {
     );
   }
 
-  const status = processingMeta(testimony.processing_status);
   const versions = testimony.transcript_versions ?? [];
   const effective = testimony.effective_transcript ?? testimony.transcript ?? "";
   const original = testimony.original_transcript ?? testimony.transcript ?? "";
@@ -216,7 +215,6 @@ export default function TestimonyPage() {
   const witnessById = new Map(witnesses.map((item) => [item.id, item]));
   const currentWitness = witnessById.get(testimony.witness_id);
   const currentName = currentWitness?.display_name || testimony.witness_identifier || "Witness";
-  const latestClarification = clarification?.questions.find((question) => question.answer);
   const displayText = activeTab === "original" ? original : effective;
   const hasTranscript = Boolean(effective);
   const processingActive = ["transcribing", "analysing", "generating"].includes(
@@ -425,26 +423,7 @@ export default function TestimonyPage() {
                   </p>
                 )}
 
-                {latestClarification?.answer ? (
-                  <div className="group relative rounded-lg bg-tertiary-fixed/30 p-4 shadow-sm transition-all hover:bg-tertiary-fixed/40">
-                    <div className="mb-1 flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-tertiary">
-                        <span className="material-symbols-outlined text-[16px]">history_toggle_off</span>
-                        <span>Clarification response</span>
-                      </div>
-                      <span className="rounded bg-tertiary-container px-2 py-0.5 text-[11px] font-medium text-surface-bright">
-                        Preserved
-                      </span>
-                    </div>
-                    <p className="font-serif text-xl font-medium italic leading-relaxed text-tertiary">
-                      “{latestClarification.answer.answer_text}”
-                    </p>
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-on-tertiary-fixed-variant">
-                      <span>{latestClarification.text}</span>
-                      <span>{latestClarification.answer.answer_kind === "unknown" ? "Stored as unknown" : "Answer"}</span>
-                    </div>
-                  </div>
-                ) : null}
+                
               </div>
 
               <div className="mt-2 flex flex-col gap-2 rounded-lg bg-surface-container-low p-4">
@@ -825,7 +804,7 @@ export default function TestimonyPage() {
         </div>
       </main>
 
-      <footer className="sticky bottom-0 left-0 right-0 z-40 w-full bg-surface-container-lowest px-8 py-2 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+      {/* <footer className="sticky bottom-0 left-0 right-0 z-40 w-full bg-surface-container-lowest px-8 py-2 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1 rounded bg-secondary-fixed/50 px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-on-secondary-fixed">
@@ -854,7 +833,7 @@ export default function TestimonyPage() {
             </Link>
           </div>
         </div>
-      </footer>
+      </footer> */}
 
             <AddTestimonyDrawer
         key={`${showAddTestimony}-${testimony.witness_id}`}

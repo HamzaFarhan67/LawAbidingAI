@@ -113,20 +113,168 @@ function parseClock(text: string): ParsedClock | null {
   return { hour: base < 12 ? base + 12 : base, minute: 0, explicit: false };
 }
 
+const STOP_WORDS = new Set([
+  "the",
+  "a",
+  "an",
+  "of",
+  "at",
+  "in",
+  "on",
+  "to",
+  "from",
+  "with",
+  "and",
+  "or",
+  "for",
+  "by",
+  "as",
+  "is",
+  "was",
+  "were",
+  "be",
+  "been",
+  "being",
+  "it",
+  "its",
+  "this",
+  "that",
+  "these",
+  "those",
+  "he",
+  "she",
+  "they",
+  "them",
+  "his",
+  "her",
+  "their",
+  "we",
+  "our",
+  "you",
+  "your",
+  "i",
+  "my",
+  "me",
+  "not",
+  "but",
+  "then",
+  "later",
+  "just",
+  "few",
+  "short",
+  "time",
+  "minutes",
+  "minute",
+  "about",
+  "around",
+  "roughly",
+  "approximately",
+  "photo",
+  "camera",
+  "per",
+  "went",
+  "goes",
+  "comes",
+  "came",
+  "arrives",
+  "arrived",
+  "during",
+  "before",
+  "after",
+  "when",
+  "while",
+]);
+
+function contentTokens(text: string): Set<string> {
+  return new Set(
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .map((word) => word.replace(/(?:s|es|ed|ing)$/, ""))
+      .filter((word) => word.length > 2 && !STOP_WORDS.has(word)),
+  );
+}
+
+function overlapScore(reference: string, candidate: string): number {
+  const ref = contentTokens(reference);
+  const cand = contentTokens(candidate);
+  let score = 0;
+  for (const token of ref) {
+    if (cand.has(token)) score += 1;
+  }
+  return score;
+}
+
+type DisplayReference = {
+  direction: "before" | "after" | "during";
+  text: string;
+  offset: number;
+};
+
+function parseReference(label: string): DisplayReference | null {
+  const match = label.match(
+    /\b(?:a few minutes|shortly|just|immediately)?\s*(before|after|during|following|when)\s+(.+)/i,
+  );
+  if (!match) return null;
+  const word = match[1].toLowerCase();
+  const direction =
+    word === "before"
+      ? "before"
+      : word === "after" || word === "following"
+        ? "after"
+        : "during";
+  return {
+    direction,
+    text: match[2],
+    offset: /a few minutes/i.test(label) ? 5 : 2,
+  };
+}
+
+type TimedEntry = {
+  group: TimelineGroup;
+  sequence: number;
+  witnessId: string;
+  label: string;
+  minutes: number | null;
+  explicitTime: boolean;
+  reference: DisplayReference | null;
+};
+
 type EstimatedGroup = {
   group: TimelineGroup;
+  minutes: number;
   display: string;
   description: string;
   estimated: boolean;
 };
 
-function estimateGroupTimes(groups: TimelineGroup[]): EstimatedGroup[] {
-  let previous = 22 * 60;
+function bestMatch(
+  reference: string,
+  entries: TimedEntry[],
+  self: TimedEntry,
+): TimedEntry | null {
+  let best: TimedEntry | null = null;
+  let bestScore = 0;
+  for (const candidate of entries) {
+    if (candidate === self) continue;
+    const score = overlapScore(
+      reference,
+      `${candidate.group.event.title} ${candidate.group.event.summary}`,
+    );
+    if (score > bestScore) {
+      bestScore = score;
+      best = candidate;
+    }
+  }
+  return bestScore >= 1 ? best : null;
+}
 
-  return groups.map((group) => {
+function estimateGroupTimes(groups: TimelineGroup[]): EstimatedGroup[] {
+  const entries: TimedEntry[] = groups.map((group, index) => {
     const label = group.time_label || "";
     const parsed = parseClock(label);
-    let minutes: number;
+    let minutes: number | null = null;
 
     if (parsed) {
       minutes = parsed.hour * 60 + parsed.minute;
@@ -134,32 +282,97 @@ function estimateGroupTimes(groups: TimelineGroup[]): EstimatedGroup[] {
         if (/just before|\bbefore\b/i.test(label)) minutes -= 2;
         else if (/just after|\bafter\b/i.test(label)) minutes += 2;
       }
-    } else {
-      const lower = label.toLowerCase();
-      if (/few minutes|minutes later/.test(lower)) minutes = previous + 5;
-      else if (/short time|later/.test(lower)) minutes = previous + 3;
-      else if (/same time|meanwhile|during/.test(lower)) minutes = previous + 1;
-      else minutes = previous + 3;
-      if (minutes <= previous) minutes = previous + 3;
     }
 
-    previous = minutes;
-    const hour = Math.floor(minutes / 60) % 24;
-    const minute = ((minutes % 60) + 60) % 60;
-    const display = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-    const description = /^\d{1,2}:\d{2}/.test(label.trim())
-      ? group.event.title
-      : label;
-    const estimated =
-      !parsed?.explicit ||
-      /about|around|roughly|approximately|believe|just|before|after|later/i.test(
-        label,
-      );
-
-    return { group, display, description, estimated };
+    return {
+      group,
+      sequence: group.event.chronology_index ?? index + 1,
+      witnessId: group.observations[0]?.witness_id ?? "unknown",
+      label,
+      minutes,
+      explicitTime: parsed !== null && /\d{1,2}:\d{2}/.test(label),
+      reference: minutes === null ? parseReference(label) : null,
+    };
   });
-}
 
+  const byWitness = new Map<string, TimedEntry[]>();
+  for (const entry of entries) {
+    const list = byWitness.get(entry.witnessId) ?? [];
+    list.push(entry);
+    byWitness.set(entry.witnessId, list);
+  }
+
+  for (const list of byWitness.values()) {
+    list.sort((a, b) => a.sequence - b.sequence);
+
+    // Resolve “before/after/during <named event>” against the same witness’s
+    // events. Several passes allow chains like “after X” where X is itself
+    // “before Y”.
+    for (let pass = 0; pass < 6; pass += 1) {
+      let changed = false;
+      for (const entry of list) {
+        if (entry.minutes !== null || entry.reference === null) continue;
+        const target = bestMatch(entry.reference.text, list, entry);
+        if (target === null || target.minutes === null) continue;
+        const delta =
+          entry.reference.direction === "before"
+            ? -entry.reference.offset
+            : entry.reference.direction === "after"
+              ? entry.reference.offset
+              : 0;
+        entry.minutes = target.minutes + delta;
+        changed = true;
+      }
+      if (!changed) break;
+    }
+
+    // Anything still unresolved is placed between its nearest known neighbours
+    // in the witness’s own sequence.
+    for (let index = 0; index < list.length; index += 1) {
+      const entry = list[index];
+      if (entry.minutes !== null) continue;
+      const prev = [...list.slice(0, index)]
+        .reverse()
+        .find((item) => item.minutes !== null);
+      const next = list.slice(index + 1).find((item) => item.minutes !== null);
+
+      if (prev && prev.minutes !== null && next && next.minutes !== null) {
+        const span = Math.max(1, next.sequence - prev.sequence);
+        entry.minutes =
+          prev.minutes +
+          ((next.minutes - prev.minutes) * (entry.sequence - prev.sequence)) / span;
+      } else if (prev && prev.minutes !== null) {
+        entry.minutes = prev.minutes + 2 * Math.max(1, entry.sequence - prev.sequence);
+      } else if (next && next.minutes !== null) {
+        entry.minutes = next.minutes - 2 * Math.max(1, next.sequence - entry.sequence);
+      } else {
+        entry.minutes = 22 * 60 + entry.sequence * 2;
+      }
+    }
+  }
+
+  return entries
+    .map((entry) => {
+      const minutes = Math.round(entry.minutes ?? 22 * 60);
+      const hour = Math.floor(minutes / 60) % 24;
+      const minute = ((minutes % 60) + 60) % 60;
+      const display = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+      const description = /^\d{1,2}:\d{2}/.test(entry.label.trim())
+        ? entry.group.event.title
+        : entry.label;
+      const estimated =
+        !entry.explicitTime ||
+        /about|around|roughly|approximately|believe|just|before|after|later|during|when/i.test(
+          entry.label,
+        );
+      return { group: entry.group, minutes, display, description, estimated };
+    })
+    .sort(
+      (a, b) =>
+        a.minutes - b.minutes ||
+        (a.group.event.chronology_index ?? 0) - (b.group.event.chronology_index ?? 0),
+    );
+}
 export default function TimelinePage() {
   const params = useParams<{ caseId: string }>();
   const caseId = params.caseId;
@@ -281,7 +494,7 @@ export default function TimelinePage() {
   const conflictGroups = groups.filter((group) => group.has_conflict);
   const activeConflict =
     conflictGroups[configIndex % Math.max(conflictGroups.length, 1)] ?? null;
-  const timedGroups = estimateGroupTimes(groups);
+  const timedGroups = estimateGroupTimes(groups).sort((a, b) => a.minutes - b.minutes);
   const columnWidth = Math.round(220 * (zoom / 100));
   const gridMinWidth = 180 + timedGroups.length * columnWidth;
   const selectedGroup =

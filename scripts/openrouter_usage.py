@@ -194,7 +194,7 @@ def main() -> None:
 
     key_payload = api_get("/key", api_key)
     key_data = key_payload.get("data", key_payload) if isinstance(key_payload, dict) else {}
-    models, source = fetch_models(api_key)
+    #models, source = fetch_models(api_key)
     credits = fetch_credits(api_key, key_data)
 
     if args.search:
@@ -224,7 +224,7 @@ def main() -> None:
                 f"{money(credits.get('total_usage'))} used"
             )
 
-    print_models(models, source, args.limit)
+    #print_models(models, source, args.limit)
 
 
 if __name__ == "__main__":
