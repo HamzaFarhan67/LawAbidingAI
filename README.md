@@ -143,23 +143,23 @@ modes and model ids in `.env`:
 ```text
 PROVIDER_MODE=live
 
-LLM_PROVIDER=openrouter
-LLM_MODEL=anthropic/claude-haiku-5.5
-VISION_PROVIDER=openrouter
-VISION_MODEL=google/gemini-2.5-flash-lite
-SPEECH_PROVIDER=openrouter
-SPEECH_MODEL=openai/gpt-4o-mini-transcribe
-SPEECH_FALLBACK_MODEL=google/gemini-2.5-flash-lite
+# Text/vision/speech can stay mock if you only want a live video.
+LLM_PROVIDER=mock
+SPEECH_PROVIDER=mock
+
 VIDEO_PROVIDER=openrouter
-VIDEO_MODEL=google/veo-3.1-lite
+VIDEO_MODEL=heygen/heygen-video-1
 
 OPENROUTER_API_KEY=...
 OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
 OPENROUTER_VIDEO_DURATION=6
-OPENROUTER_VIDEO_RESOLUTION=720p
+OPENROUTER_VIDEO_RESOLUTION=480p
 OPENROUTER_VIDEO_ASPECT_RATIO=16:9
 OPENROUTER_VIDEO_GENERATE_AUDIO=false
 ```
+
+For full live text/vision/speech instead, set `LLM_PROVIDER=openrouter`,
+`SPEECH_PROVIDER=openrouter`, and their model IDs.
 
 Notes:
 
@@ -171,6 +171,10 @@ Notes:
   blocked for free-tier keys even through a multimodal chat fallback, so the optional
   `SPEECH_FALLBACK_MODEL` only helps when audio access exists but the dedicated STT model
   fails. Video generation likewise returns `402` until credits are added.
+- `heygen/heygen-video-1` is a low-cost general text-to-video model. At 480p it is about
+  $0.02 per second (roughly $0.12 for a six-second clip) at current list prices. Verify live
+  pricing before a demo. `tbc/mischief-1` is cheaper but image-only and limited to 3/5s;
+  `google/veo-3.1-lite` is a higher-quality option at about $0.03/s for 720p without audio.
 - If you want to test the rest of the workflow without buying credits, set
   `SPEECH_PROVIDER=mock` and `VIDEO_PROVIDER=mock` while keeping the LLM and vision
   providers live.

@@ -26,8 +26,11 @@ _TERMINAL_FAILURES = {"failed", "cancelled", "expired"}
 def _prompt(request: VideoRequest) -> str:
     actions = "; ".join(request.actions[:6]) or "No actions were described."
     return (
-        "Create a short, neutral, illustrative visualisation of one witness's account. "
-        "This is not actual footage, a reconstruction, or evidence of what happened. "
+        "Create a short, neutral, observational-style illustrative visualisation of one "
+        "witness's account. This is not actual footage, a reconstruction, or evidence of "
+        "what happened. Use restrained documentary framing: a steady wide or medium shot, "
+        "natural lighting, consistent location and geography. Avoid dramatic effects, "
+        "stylised animation, and identifiable real people. "
         "Do not add text, captions, logos, watermarks, or on-screen titles. "
         "Use generic, neutral people and objects when details were not described. "
         "Do not invent faces, clothing, vehicle plates, exact times, or new actions. "
@@ -69,9 +72,15 @@ class OpenRouterVideoProvider(VideoProvider):
             "duration": settings.openrouter_video_duration,
             "resolution": settings.openrouter_video_resolution,
             "aspect_ratio": settings.openrouter_video_aspect_ratio,
-            "generate_audio": settings.openrouter_video_generate_audio,
             "session_id": request.parameters.get("generation_id"),
         }
+        # HeyGen Video does not advertise a generate_audio parameter. Omitting it avoids a
+        # 400 from models that reject unsupported top-level fields. Models that support it
+        # keep the explicit false value so they do not default to paid audio generation.
+        if settings.openrouter_video_generate_audio:
+            payload["generate_audio"] = True
+        elif not self.model.startswith("heygen/"):
+            payload["generate_audio"] = False
         if include_image and request.reference_images:
             reference = request.reference_images[0]
             encoded = base64.b64encode(reference.data).decode("ascii")
@@ -144,7 +153,7 @@ class OpenRouterVideoProvider(VideoProvider):
         )
 
     def fetch(self, job_ref: str) -> bytes:
-        response = self._client.get(f"/videos/{job_ref}/content")
+        response = self._client.get(f"/videos/{job_ref}/content?index=0")
         if response.status_code >= 400:
             raise VideoProviderError(
                 f"OpenRouter video download failed ({response.status_code}): "
