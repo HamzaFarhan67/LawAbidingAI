@@ -225,7 +225,7 @@ The known answer is the barn, the toilets and the hall. The unknown answer is pr
 ## Video expectations
 
 After a scene specification exists, **Generate video** should return `202` and move
-`queued → running → succeeded`. The result is a 6–10 second, 1280×720 H.264 MP4 with the
+`queued → running → succeeded`. The result is a clip of up to 30 seconds (scene-based by default), 1280×720 H.264 MP4 with the
 burned-in caption:
 
 > Illustrative visualisation — not actual footage

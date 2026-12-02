@@ -10,7 +10,7 @@ from app.core.permissions import (
     get_testimony_access,
 )
 from app.db.session import get_db
-from app.schemas.video import VideoGenerationRead
+from app.schemas.video import VideoGenerationRead, VideoGenerationRequest
 from app.services import video_generation_service
 from app.workers.jobs import run_job
 
@@ -24,11 +24,14 @@ router = APIRouter(tags=["video"])
 )
 def generate_video(
     background_tasks: BackgroundTasks,
+    payload: VideoGenerationRequest | None = None,
     access: TestimonyAccess = Depends(get_testimony_access),
     db: Session = Depends(get_db),
 ) -> VideoGenerationRead:
     ensure_case_operator(access.case_access)
-    generation, job = video_generation_service.request_generation(db, access)
+    generation, job = video_generation_service.request_generation(
+        db, access, duration_seconds=payload.duration_seconds if payload else None
+    )
     if job is not None:
         background_tasks.add_task(run_job, job.id)
     read = video_generation_service.to_read(generation)

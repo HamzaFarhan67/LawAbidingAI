@@ -75,9 +75,9 @@ def _prepare(
     return testimony
 
 
-def _generate(client, token: str, testimony_id: str):
+def _generate(client, token: str, testimony_id: str, **kwargs):
     return client.post(
-        f"/api/testimonies/{testimony_id}/generate-video", headers=auth(token)
+        f"/api/testimonies/{testimony_id}/generate-video", headers=auth(token), **kwargs
     )
 
 
@@ -102,17 +102,21 @@ def test_video_generation_succeeds_and_links_asset(client) -> None:
     token = login(client, OPERATOR)
     testimony = _prepare(client, token)
 
-    response = _generate(client, token, testimony["id"])
+    response = _generate(
+        client, token, testimony["id"], json={"duration_seconds": 12}
+    )
     assert response.status_code == 202, response.text
     queued = response.json()
     assert queued["status"] == "queued"
     assert queued["job_id"]
     assert queued["content_url"] is None
+    assert queued["parameters"]["duration_seconds"] == 12
 
     status = _status(client, token, testimony["id"])
     assert status["status"] == "succeeded"
     assert status["attempts"] == 1
     assert status["provider"] == "mock_ffmpeg"
+    assert status["parameters"]["duration_seconds"] == 12
     assert status["output_asset_id"]
     assert status["content_url"] == f"/api/media/{status['output_asset_id']}/content"
 

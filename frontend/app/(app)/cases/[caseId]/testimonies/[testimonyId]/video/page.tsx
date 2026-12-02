@@ -49,9 +49,10 @@ export default function PovStudioPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
-  const [fov, setFov] = useState(120);
+  const [durationChoice, setDurationChoice] = useState("auto");
 
   const isOperator = caseItem?.role === "operator";
+  const durationSeconds = durationChoice === "auto" ? null : Number(durationChoice);
   const current =
     scene === null ? null : (generations.find((item) => item.scene_specification_id === scene.id) ?? null);
 
@@ -111,6 +112,7 @@ export default function PovStudioPage() {
       await apiFetch<VideoGeneration>(`/testimonies/${testimonyId}/generate-video`, {
         method: "POST",
         token: session.token,
+        body: { duration_seconds: durationSeconds },
       });
       await load();
     } catch (caught) {
@@ -219,44 +221,9 @@ export default function PovStudioPage() {
         <section className="w-full px-8 pb-10">
           <div className="mx-auto grid max-w-7xl grid-cols-1 items-start gap-5 lg:grid-cols-12">
             <div className="flex flex-col gap-6 lg:col-span-8">
-              <div className="relative w-full overflow-hidden rounded-xl bg-primary p-6 text-on-primary shadow-md">
-                <div className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-on-primary/5 blur-2xl" />
-                <div className="relative z-10 flex flex-col gap-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded bg-on-primary/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-widest text-primary-fixed">
-                      <span className="material-symbols-outlined text-[14px]">fact_check</span>
-                      {current?.status === "succeeded" ? "Reconstruction generated" : "Ready for reconstruction"}
-                    </span>
-                    <span className="font-mono text-[11px] text-primary-fixed/80">
-                      HASH: SHA256-{scene.id.slice(0, 9)}
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <h2 className="font-serif text-2xl font-semibold text-surface-bright">A perspective, not proof.</h2>
-                    <p className="max-w-2xl text-sm leading-relaxed text-primary-fixed/90">
-                      Synthesize a precise first-person optical recreation from {witnessName}&apos;s
-                      sealed deposition. Only authenticated sworn paragraphs are passed into the spatial
-                      rendering engine to preserve demonstrative admissibility.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest/15 px-3 py-1 text-sm text-surface-bright backdrop-blur-sm">
-                      <span className="material-symbols-outlined text-[16px] text-surface-bright">check_circle</span>
-                      Finalised Source ({testimonyRef(testimony.id)})
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest/15 px-3 py-1 text-sm text-surface-bright backdrop-blur-sm">
-                      <span className="material-symbols-outlined text-[16px] text-surface-bright">verified</span>
-                      Source record linked
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest/15 px-3 py-1 text-sm text-surface-bright backdrop-blur-sm">
-                      <span className="material-symbols-outlined text-[16px] text-surface-bright">shield_with_heart</span>
-                      {scene.specification.uncertainties.length} uncertainties preserved
-                    </span>
-                  </div>
-                </div>
-              </div>
+              
 
-              <div className="flex w-full flex-col gap-4 rounded-xl bg-surface-container-lowest p-6 shadow-sm">
+              {/* <div className="flex w-full flex-col gap-4 rounded-xl bg-surface-container-lowest p-6 shadow-sm">
                 <div className="flex flex-col justify-between gap-2 pb-1 sm:flex-row sm:items-center">
                   <div>
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
@@ -271,7 +238,7 @@ export default function PovStudioPage() {
                       1.72m Eye Elevation
                     </span>
                     <span className="rounded bg-secondary-fixed px-2 py-0.5 text-[11px] font-semibold text-on-secondary-fixed">
-                      {fov}° FOV Conical
+                      Witness eye level
                     </span>
                   </div>
                 </div>
@@ -293,9 +260,9 @@ export default function PovStudioPage() {
                     <circle cx="400" cy="380" fill="#4f1718" r="6" />
                     <circle cx="340" cy="220" fill="#ba1a1a" r="5" />
                     <circle className="animate-ping" cx="340" cy="220" opacity="0.6" r="14" stroke="#ba1a1a" strokeDasharray="2 2" strokeWidth="1" />
-                  </svg>
+                  </svg> */}
 
-                  <div className="absolute left-3 top-3 z-10 flex flex-col gap-1.5">
+                  {/* <div className="absolute left-3 top-3 z-10 flex flex-col gap-1.5">
                     <span className="inline-flex items-center gap-1 rounded bg-surface-container-lowest/90 px-2 py-0.5 text-[11px] text-on-surface shadow-sm">
                       <span className="material-symbols-outlined text-[13px] text-primary">videocam</span>
                       Perspective: Observer ({witnessName})
@@ -309,7 +276,7 @@ export default function PovStudioPage() {
                       Simulated Viewport
                     </span>
                     <span className="rounded bg-surface-container-lowest/90 px-2 py-0.5 font-mono text-[11px] text-on-surface">
-                      Optics: {fov === 120 ? "35mm Prime Equivalent" : `${fov}° Conical`}
+                      Optics: Witness eye level
                     </span>
                   </div>
                   <div className="relative z-10 flex flex-col items-center text-center">
@@ -336,6 +303,49 @@ export default function PovStudioPage() {
                     <span className="text-[11px] font-semibold tracking-wide text-primary">ILLUSTRATIVE EXHIBIT</span>
                   </div>
                 </div>
+              </div> */}
+
+              <div className="flex w-full flex-col gap-4 rounded-xl bg-surface-container-lowest p-6 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-serif text-xl font-semibold text-on-surface">Generated clip</h3>
+                  <div className="flex items-center gap-2">
+                    {current?.parameters?.duration_seconds ? (
+                      <span className="rounded-full bg-surface-container px-2.5 py-0.5 font-mono text-[11px] text-secondary">
+                        {String(current.parameters.duration_seconds)}s
+                      </span>
+                    ) : null}
+                    {status ? (
+                      <span className="rounded-full bg-surface-container px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-secondary">
+                        {status.label}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+                {current?.status === "succeeded" && current.content_url && session ? (
+                  <div className="space-y-3">
+                    <AuthenticatedVideo contentUrl={current.content_url} token={session.token} />
+                    <p className="text-xs leading-5 text-muted">
+                      Illustrative visualisation generated from Witness {witnessIdentifier}&apos;s
+                      account. Source material is listed alongside.
+                    </p>
+                  </div>
+                ) : current?.status === "failed" ? (
+                  <div className="rounded-lg border border-oxblood/30 bg-[#FBEDEA] px-4 py-3 text-sm text-oxblood">
+                    {current.error_message ?? "Video generation failed. You can retry from the panel on the right."}
+                  </div>
+                ) : current?.status === "queued" || current?.status === "running" ? (
+                  <div className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-tan bg-surface-container-low/50 text-center">
+                    <span className="material-symbols-outlined animate-spin text-primary">progress_activity</span>
+                    <p className="text-sm text-secondary">Generating illustrative video…</p>
+                  </div>
+                ) : (
+                  <div className="flex min-h-32 items-center justify-center rounded-lg border border-dashed border-tan bg-surface-container-low/50 px-6 text-center">
+                    <p className="max-w-sm text-sm text-secondary">
+                      No clip generated yet for this scene specification. Review the scene plan, then
+                      generate from the panel on the right.
+                    </p>
+                  </div>
+                )}
               </div>
 
               <div className="flex w-full flex-col gap-4 rounded-xl bg-surface-container-lowest p-6 shadow-sm">
@@ -395,6 +405,8 @@ export default function PovStudioPage() {
                 </div>
               </div>
 
+              
+
               <div className="flex w-full flex-col gap-3 rounded-xl bg-surface-container-low p-6 shadow-sm" id="guidelines">
                 <div className="flex items-center gap-2 text-primary">
                   <span className="material-symbols-outlined text-[24px]">gavel</span>
@@ -419,42 +431,6 @@ export default function PovStudioPage() {
                 </div>
               </div>
 
-              <div className="flex w-full flex-col gap-4 rounded-xl bg-surface-container-lowest p-6 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-serif text-xl font-semibold text-on-surface">Generated clip</h3>
-                  {status ? (
-                    <span className="rounded-full bg-surface-container px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-secondary">
-                      {status.label}
-                    </span>
-                  ) : null}
-                </div>
-                {current?.status === "succeeded" && current.content_url && session ? (
-                  <div className="space-y-3">
-                    <AuthenticatedVideo contentUrl={current.content_url} token={session.token} />
-                    <p className="text-xs leading-5 text-muted">
-                      Illustrative visualisation generated from Witness {witnessIdentifier}&apos;s
-                      account. Source material is listed alongside.
-                    </p>
-                  </div>
-                ) : current?.status === "failed" ? (
-                  <div className="rounded-lg border border-oxblood/30 bg-[#FBEDEA] px-4 py-3 text-sm text-oxblood">
-                    {current.error_message ?? "Video generation failed. You can retry from the panel on the right."}
-                  </div>
-                ) : current?.status === "queued" || current?.status === "running" ? (
-                  <div className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-tan bg-surface-container-low/50 text-center">
-                    <span className="material-symbols-outlined animate-spin text-primary">progress_activity</span>
-                    <p className="text-sm text-secondary">Generating illustrative video…</p>
-                  </div>
-                ) : (
-                  <div className="flex min-h-32 items-center justify-center rounded-lg border border-dashed border-tan bg-surface-container-low/50 px-6 text-center">
-                    <p className="max-w-sm text-sm text-secondary">
-                      No clip generated yet for this scene specification. Review the scene plan, then
-                      generate from the panel on the right.
-                    </p>
-                  </div>
-                )}
-              </div>
-
               <div className="flex w-full flex-col gap-4 rounded-xl bg-surface-container-lowest p-6 shadow-sm" id="history">
                 <h3 className="font-serif text-xl font-semibold text-on-surface">
                   Generation history {earlier.length > 0 ? `(${earlier.length})` : ""}
@@ -474,6 +450,9 @@ export default function PovStudioPage() {
                         <p className="text-xs text-secondary">
                           {formatDateTime(generation.created_at)} ·{" "}
                           {String(generation.parameters.scene_specification_version ?? "scene version")}
+                          {generation.parameters.duration_seconds
+                            ? ` · ${String(generation.parameters.duration_seconds)}s`
+                            : ""}
                         </p>
                       </div>
                     ))}
@@ -483,22 +462,17 @@ export default function PovStudioPage() {
             </div>
 
             <aside className="sticky top-24 flex flex-col gap-4 lg:col-span-4">
-              <div className="flex w-full flex-col gap-6 rounded-xl bg-surface-container-lowest p-6 shadow-md">
+              <div className="flex w-full flex-col gap-5 rounded-xl bg-surface-container-lowest p-6 shadow-md">
                 <div className="flex flex-col gap-1 pb-1">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-serif text-xl font-semibold text-on-surface">Generation settings</h3>
-                    <span className="rounded bg-surface-container px-2 py-0.5 font-mono text-[11px] font-medium text-secondary">
-                      v3.4.1
-                    </span>
-                  </div>
+                  <h3 className="font-serif text-xl font-semibold text-on-surface">Generation settings</h3>
                   <p className="text-xs text-on-surface-variant">
-                    Model parameters calibrated for courtroom presentation.
+                    Only the finalised scene specification is sent to the configured video provider.
                   </p>
                 </div>
 
                 <div className="flex flex-col gap-1">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
-                    Source Testimony
+                    Source testimony
                   </span>
                   <div className="flex flex-col gap-1 rounded-lg bg-surface-container-low p-2">
                     <div className="flex items-center justify-between">
@@ -520,109 +494,65 @@ export default function PovStudioPage() {
                   </div>
                 </div>
 
+                <div className="flex flex-col gap-1">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-secondary" htmlFor="duration-select">
+                    Duration
+                  </label>
+                  <div className="relative">
+                    <select
+                      id="duration-select"
+                      className="w-full cursor-pointer appearance-none rounded bg-surface-container-low px-4 py-2 pr-10 text-sm text-on-surface shadow-sm focus:bg-surface-container focus:outline-none"
+                      value={durationChoice}
+                      onChange={(event) => setDurationChoice(event.target.value)}
+                    >
+                      <option value="auto">Auto — based on scene (max 30s)</option>
+                      <option value="6">6 seconds</option>
+                      <option value="10">10 seconds</option>
+                      <option value="15">15 seconds</option>
+                      <option value="20">20 seconds</option>
+                      <option value="25">25 seconds</option>
+                      <option value="30">30 seconds (max)</option>
+                    </select>
+                    <span className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-secondary">
+                      expand_more
+                    </span>
+                  </div>
+                  <p className="text-[11px] leading-4 text-secondary">
+                    Clips are capped at 30 seconds. Auto sizes the clip from the scene&apos;s action count.
+                  </p>
+                </div>
+
                 <div className="flex flex-col gap-2">
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-semibold uppercase tracking-wider text-secondary" htmlFor="perspective-select">
-                      Observer Perspective
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="perspective-select"
-                        className="w-full cursor-pointer appearance-none rounded bg-surface-container-low px-4 py-2 pr-10 text-sm text-on-surface shadow-sm focus:bg-surface-container focus:outline-none"
-                      >
-                        <option>First-person · Witness eye level (1.72m)</option>
-                        <option>Overhead Orthographic · 25m Satellite</option>
-                        <option>Secondary Pedestrian Vantage</option>
-                      </select>
-                      <span className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-secondary">
-                        expand_more
-                      </span>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
+                    Output requirements
+                  </span>
+                  <dl className="flex flex-col gap-2 rounded-lg bg-surface-container-low p-3 text-xs">
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-secondary">Format</dt>
+                      <dd className="text-right text-on-surface">MP4 · H.264</dd>
                     </div>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center justify-between">
-                      <label className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
-                        Field of View (FOV)
-                      </label>
-                      <span className="font-mono text-[11px] font-bold text-primary">{fov}°</span>
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-secondary">Resolution</dt>
+                      <dd className="text-right text-on-surface">1280 × 720 · 16:9</dd>
                     </div>
-                    <input
-                      className="h-2 w-full cursor-pointer rounded accent-oxblood"
-                      max={150}
-                      min={60}
-                      type="range"
-                      value={fov}
-                      onChange={(event) => setFov(Number(event.target.value))}
-                    />
-                    <div className="flex justify-between text-[11px] text-secondary">
-                      <span>60° Telephoto</span>
-                      <span>120° Human</span>
-                      <span>150° Wide</span>
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-secondary">Audio</dt>
+                      <dd className="text-right text-on-surface">Off</dd>
                     </div>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-semibold uppercase tracking-wider text-secondary" htmlFor="duration-select">
-                      Sequence Duration
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="duration-select"
-                        className="w-full cursor-pointer appearance-none rounded bg-surface-container-low px-4 py-2 pr-10 text-sm text-on-surface shadow-sm focus:bg-surface-container focus:outline-none"
-                      >
-                        <option>45 seconds (Full impact + aftermath)</option>
-                        <option>15 seconds (Focus impact window)</option>
-                        <option>90 seconds (Extended corridor walk)</option>
-                      </select>
-                      <span className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-secondary">
-                        expand_more
-                      </span>
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-secondary">Reference images</dt>
+                      <dd className="text-right text-on-surface">Used when attached</dd>
                     </div>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
-                      Demonstrative Style
-                    </label>
-                    <div className="grid grid-cols-2 gap-1">
-                      <button
-                        type="button"
-                        className="flex flex-col gap-1 rounded bg-oxblood p-2 text-left text-on-primary-container shadow-sm"
-                      >
-                        <span className="flex items-center justify-between text-sm font-bold">
-                          Clay Wireframe
-                          <span className="material-symbols-outlined text-[15px]">check_circle</span>
-                        </span>
-                        <span className="text-[11px] opacity-90">Unbiased FRE 702 standard</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="flex flex-col gap-1 rounded bg-surface-container-low p-2 text-left text-on-surface transition-colors hover:bg-surface-container"
-                      >
-                        <span className="text-sm font-semibold">Photoreal SIM</span>
-                        <span className="text-[11px] text-secondary">Volumetric reconstruction</span>
-                      </button>
+                    <div className="flex items-center justify-between gap-3">
+                      <dt className="text-secondary">Provider</dt>
+                      <dd className="text-right text-on-surface">
+                        {current ? `${current.provider} · ${current.model}` : "Workspace-configured"}
+                      </dd>
                     </div>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[11px] font-semibold uppercase tracking-wider text-secondary" htmlFor="model-select">
-                      Model Engine
-                    </label>
-                    <div className="relative">
-                      <select
-                        id="model-select"
-                        className="w-full cursor-pointer appearance-none rounded bg-surface-container-low px-4 py-2 pr-10 text-sm text-on-surface shadow-sm focus:bg-surface-container focus:outline-none"
-                      >
-                        <option>Workspace Video Model (Certified)</option>
-                        <option>Deterministic Physics Simulation Rig 2.1</option>
-                      </select>
-                      <span className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-secondary">
-                        expand_more
-                      </span>
-                    </div>
-                    <p className="pt-1 text-xs text-secondary">
-                      Case documents and witness contact details will not be included in the model
-                      request.
-                    </p>
-                  </div>
+                  </dl>
+                  <p className="text-[11px] leading-4 text-secondary">
+                    Case documents and witness contact details are not included in the model request.
+                  </p>
                 </div>
 
                 <div className="flex flex-col gap-4 pt-1">
@@ -667,6 +597,11 @@ export default function PovStudioPage() {
                             ? `Status: ${current.status} · attempt ${current.attempts}/${current.max_attempts}`
                             : "Not generated yet · No request sent"}
                         </span>
+                        {current?.parameters?.duration_seconds ? (
+                          <span className="text-[11px] text-secondary">
+                            Requested duration: {String(current.parameters.duration_seconds)}s
+                          </span>
+                        ) : null}
                       </div>
                     </>
                   ) : (
@@ -676,7 +611,6 @@ export default function PovStudioPage() {
                   )}
                 </div>
               </div>
-
               <div className="flex w-full items-center justify-between rounded-xl bg-surface-container-low p-4 shadow-sm">
                 <div className="flex items-center gap-2">
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary-fixed font-serif text-lg font-semibold text-on-secondary-fixed">

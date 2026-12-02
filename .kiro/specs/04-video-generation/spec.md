@@ -10,8 +10,8 @@ risk, so the MVP ships a zero-cost provider that produces a real, clearly-labell
 - R1. `VideoProvider` interface: `capabilities()`, `submit(request) -> job_ref`,
   `poll(job_ref) -> status`, `fetch(job_ref) -> bytes`. Async-friendly but poll-based.
 - R2. Default provider is **mock/ffmpeg**: composes supplied reference images (or generated
-  storyboard cards) with slow pan/zoom, crossfades and a caption overlay into a 6–10 s
-  1280×720 H.264 MP4. Runs locally via FFmpeg.
+  storyboard cards) with slow pan/zoom, crossfades and a caption overlay into a clip of up
+  to 30 s at 1280×720 H.264. Runs locally via FFmpeg.
 - R3. Generation is manual, asynchronous (`202`), capped at 2 attempts, and deduplicated by
   `(testimony_id, scene_specification_id)` while active or succeeded.
 - R4. Stored fields: provider, model, parameters, scene spec version, provider job id,

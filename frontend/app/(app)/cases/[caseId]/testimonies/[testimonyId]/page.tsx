@@ -412,10 +412,6 @@ export default function TestimonyPage() {
                 <span className="text-[11px] font-bold uppercase tracking-widest text-secondary">
                   {activeTab === "original" ? "Original Statement" : "Refined Statement · Clean Evidentiary Copy"}
                 </span>
-                <span className="flex items-center gap-1 text-[11px] text-outline-variant">
-                  <span className="material-symbols-outlined text-[14px]">lock</span>
-                  Tamper-evident log active
-                </span>
               </div>
 
               <div className="flex flex-col gap-4 text-[16px] leading-[26px] text-on-surface">

@@ -5,9 +5,13 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import computed_field
+from pydantic import Field, computed_field
 
 from app.schemas.common import APIModel
+
+
+class VideoGenerationRequest(APIModel):
+    duration_seconds: int | None = Field(default=None, ge=1, le=30)
 
 
 class VideoGenerationRead(APIModel):

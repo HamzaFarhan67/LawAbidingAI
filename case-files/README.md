@@ -205,7 +205,7 @@ For any witness with a scene specification:
 
 1. Choose **Open video**.
 2. Choose **Generate video**.
-3. The clip should be 6–10 seconds, 1280×720, H.264, with the burned-in caption
+3. The clip should be up to 30 seconds (auto by default), 1280×720, H.264, with the burned-in caption
    “Illustrative visualisation — not actual footage”.
 4. If reference images were uploaded, the clip uses up to the first three.
 5. Rebuilding the scene after adding an image creates a new scene version and a new clip;

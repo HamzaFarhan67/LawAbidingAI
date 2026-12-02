@@ -396,11 +396,11 @@ def test_video_adapter_submit_poll_fetch_and_image_reference() -> None:
                 usage_role="environment_reference",
             )
         ],
-        parameters={"generation_id": "gen-1"},
+        parameters={"generation_id": "gen-1", "duration_seconds": 12},
     )
     job_ref = provider.submit(request)
     assert job_ref == "job-1"
-    assert captured[0]["duration"] == 6
+    assert captured[0]["duration"] == 12
     assert captured[0]["resolution"] == "720p"
     assert captured[0]["generate_audio"] is False
     assert captured[0]["frame_images"][0]["frame_type"] == "first_frame"
@@ -414,3 +414,18 @@ def test_video_adapter_submit_poll_fetch_and_image_reference() -> None:
     completed = provider.poll(job_ref)
     assert completed.status == "succeeded"
     assert provider.fetch(job_ref) == b"fake-mp4-bytes"
+
+
+def test_video_adapter_clamps_duration_to_30() -> None:
+    provider = OpenRouterVideoProvider(
+        _settings(), client=_client(lambda request: httpx.Response(200))
+    )
+    request = VideoRequest(
+        witness_identifier="W001",
+        title="Test scene",
+        summary="A neutral test scene.",
+        setting="a neutral room",
+        parameters={"generation_id": "gen-1", "duration_seconds": 99},
+    )
+    payload = provider._payload(request, include_image=False)
+    assert payload["duration"] == 30

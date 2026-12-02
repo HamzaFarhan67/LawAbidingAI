@@ -28,7 +28,9 @@ from app.providers.video.base import (
 )
 
 FPS = 24
-TARGET_SECONDS = 7.0
+DEFAULT_SECONDS = 7.0
+MIN_SECONDS = 1.0
+MAX_SECONDS = 30.0
 TRANSITION_SECONDS = 0.5
 WIDTH = 1280
 HEIGHT = 720
@@ -258,11 +260,16 @@ def _zoom_view(card: Image.Image, progress: float) -> Image.Image:
     )
 
 
-def _render_frames(cards: list[Image.Image], caption: Image.Image, frame_dir: Path) -> None:
+def _render_frames(
+    cards: list[Image.Image],
+    caption: Image.Image,
+    frame_dir: Path,
+    target_seconds: float,
+) -> None:
     count = len(cards)
     transition_frames = int(TRANSITION_SECONDS * FPS)
     hold_frames = int(
-        max(1.5, (TARGET_SECONDS - (count - 1) * TRANSITION_SECONDS) / count) * FPS
+        max(1.5, (target_seconds - (count - 1) * TRANSITION_SECONDS) / count) * FPS
     )
 
     def save(frame: Image.Image, index: int) -> None:
@@ -358,6 +365,14 @@ class MockFFmpegVideoProvider(VideoProvider):
             return job_ref
 
         try:
+            try:
+                requested = float(
+                    request.parameters.get("duration_seconds", DEFAULT_SECONDS)
+                )
+            except (TypeError, ValueError):
+                requested = DEFAULT_SECONDS
+            target_seconds = max(MIN_SECONDS, min(MAX_SECONDS, requested))
+
             if request.reference_images:
                 cards = _reference_cards(request)
             else:
@@ -366,7 +381,12 @@ class MockFFmpegVideoProvider(VideoProvider):
                 raise VideoProviderError("No frames could be prepared for the video.")
             frame_dir = temp_dir / "frames"
             frame_dir.mkdir()
-            _render_frames(cards, _caption_layer(request.witness_identifier), frame_dir)
+            _render_frames(
+                cards,
+                _caption_layer(request.witness_identifier),
+                frame_dir,
+                target_seconds,
+            )
             _encode(frame_dir, output)
         except VideoProviderError:
             shutil.rmtree(temp_dir, ignore_errors=True)

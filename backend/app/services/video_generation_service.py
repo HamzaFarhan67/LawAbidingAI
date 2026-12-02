@@ -85,7 +85,10 @@ def _active_for_scene(
 
 
 def request_generation(
-    db: Session, access: TestimonyAccess
+    db: Session,
+    access: TestimonyAccess,
+    *,
+    duration_seconds: int | None = None,
 ) -> tuple[VideoGeneration, ProcessingJob | None]:
     if not access.case_access.is_operator:
         raise AppError(403, "operator_required", "This action requires the case operator role.")
@@ -99,6 +102,18 @@ def request_generation(
             "Build a scene specification before generating a video.",
         )
 
+    settings = get_settings()
+    if duration_seconds is None:
+        raw_actions = (
+            scene_record.specification.get("actions", [])
+            if isinstance(scene_record.specification, dict)
+            else []
+        )
+        actions = raw_actions if isinstance(raw_actions, list) else []
+        duration = max(6, min(30, 3 * max(1, len(actions))))
+    else:
+        duration = max(1, min(30, duration_seconds))
+
     active = _active_for_scene(db, testimony.id, scene_record.id)
     if active is not None:
         return active, None
@@ -110,7 +125,6 @@ def request_generation(
             "The testimony must be ready for generation, or have a failed or completed video.",
         )
 
-    settings = get_settings()
     latest = latest_for_testimony(db, testimony.id)
     if latest is not None and latest.scene_specification_id == scene_record.id:
         if latest.status == VideoGenerationStatus.SUCCEEDED.value:
@@ -132,6 +146,7 @@ def request_generation(
             latest.started_at = None
             latest.finished_at = None
             latest.provider_job_id = None
+            latest.parameters = {**latest.parameters, "duration_seconds": duration}
             testimony_state.transition(testimony, ProcessingStatus.GENERATING.value)
             job, _ = job_service.enqueue(
                 db,
@@ -167,6 +182,7 @@ def request_generation(
         model=settings.video_model or provider.model,
         parameters={
             "scene_specification_version": scene_record.version,
+            "duration_seconds": duration,
             "reference_image_limit": MAX_REFERENCE_IMAGES,
             "input_hash": scene_record.input_hash,
         },
@@ -238,6 +254,16 @@ def run_generation(db: Session, testimony: Testimony, job: ProcessingJob) -> Non
         raise AppError(404, "scene_specification_not_found", "The scene specification is missing.")
     scene = SceneSpecification.model_validate(scene_record.specification)
 
+    settings = get_settings()
+    raw_duration = generation.parameters.get(
+        "duration_seconds", settings.openrouter_video_duration
+    )
+    try:
+        duration = int(raw_duration)
+    except (TypeError, ValueError):
+        duration = int(settings.openrouter_video_duration)
+    duration = max(1, min(30, duration))
+
     images = list(
         db.scalars(
             select(MediaAsset)
@@ -278,6 +304,7 @@ def run_generation(db: Session, testimony: Testimony, job: ProcessingJob) -> Non
         parameters={
             "generation_id": generation.id,
             "scene_specification_version": scene_record.version,
+            "duration_seconds": duration,
             "reference_images_used": len(references),
             "reference_images_ignored": max(0, len(images) - len(references)),
         },
@@ -310,6 +337,7 @@ def run_generation(db: Session, testimony: Testimony, job: ProcessingJob) -> Non
             "provider": provider.name,
             "model": generation.model,
             "caption": ILLUSTRATIVE_CAPTION,
+            "duration_seconds": duration,
             "reference_images_used": len(references),
             "reference_images_ignored": max(0, len(images) - len(references)),
             "illustrative": True,
@@ -325,6 +353,7 @@ def run_generation(db: Session, testimony: Testimony, job: ProcessingJob) -> Non
     generation.finished_at = utcnow()
     generation.parameters = {
         **generation.parameters,
+        "duration_seconds": duration,
         "reference_images_used": len(references),
         "reference_images_ignored": max(0, len(images) - len(references)),
         "output_sha256": hashlib.sha256(data).hexdigest(),

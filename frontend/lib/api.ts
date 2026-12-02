@@ -1,3 +1,5 @@
+import { clearStoredSession } from "@/lib/session-storage";
+
 const API_BASE = (
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api"
 ).replace(/\/$/, "");
@@ -91,6 +93,9 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   }
 
   if (!response.ok) {
+    if (response.status === 401 && options.token) {
+      clearStoredSession();
+    }
     throw await toApiError(response);
   }
   if (response.status === 204) {
@@ -114,6 +119,9 @@ export async function fetchMediaBlob(
     throw new ApiError(0, "network_error", "Cannot reach the media endpoint.");
   }
   if (!response.ok) {
+    if (response.status === 401) {
+      clearStoredSession();
+    }
     throw await toApiError(response);
   }
   return response.blob();

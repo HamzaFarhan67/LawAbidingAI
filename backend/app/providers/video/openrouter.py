@@ -66,10 +66,18 @@ class OpenRouterVideoProvider(VideoProvider):
 
     def _payload(self, request: VideoRequest, *, include_image: bool) -> dict[str, Any]:
         settings = self.settings
+        raw_duration = request.parameters.get(
+            "duration_seconds", settings.openrouter_video_duration
+        )
+        try:
+            duration = int(raw_duration)
+        except (TypeError, ValueError):
+            duration = settings.openrouter_video_duration
+        duration = max(1, min(30, duration))
         payload: dict[str, Any] = {
             "model": self.model,
             "prompt": _prompt(request),
-            "duration": settings.openrouter_video_duration,
+            "duration": duration,
             "resolution": settings.openrouter_video_resolution,
             "aspect_ratio": settings.openrouter_video_aspect_ratio,
             "session_id": request.parameters.get("generation_id"),

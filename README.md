@@ -152,7 +152,7 @@ VIDEO_MODEL=heygen/heygen-video-1
 
 OPENROUTER_API_KEY=...
 OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
-OPENROUTER_VIDEO_DURATION=6
+OPENROUTER_VIDEO_DURATION=15
 OPENROUTER_VIDEO_RESOLUTION=480p
 OPENROUTER_VIDEO_ASPECT_RATIO=16:9
 OPENROUTER_VIDEO_GENERATE_AUDIO=false
@@ -240,7 +240,7 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
   label, and excerpt or explanation
 - Individual illustrative MP4 generation through a mock FFmpeg provider: storyboard
   cards or up to three reference images, slow zoom, crossfades, burned-in caption,
-  6–10 second 1280×720 H.264 output
+  up to 30-second (scene-based by default) 1280×720 H.264 output
 - Async generation with active-job deduplication, attempt cap, retry, and version-linked
   output assets that never overwrite previous clips
 - Event extraction into proposed timeline rows with actors, objects, action, location,
