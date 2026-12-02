@@ -12,7 +12,7 @@ when a phase starts, the relevant spec is expanded in place if needed.
 | 04 | [Individual video generation](04-video-generation/spec.md) | 3 | yes |
 | 05 | [Event extraction and correlation](05-event-extraction-correlation/requirements.md) | 4–5 | yes |
 | 06 | [Chronological timeline](06-chronological-timeline/spec.md) | 4–5 | **core** |
-| 07 | [Operator approval and versioning](07-approval-versioning/spec.md) | 6 | yes |
+| 07 | [Operator approval and versioning](07-approval-versioning/requirements.md) | 6 | yes |
 | 08 | [UI, roles and presentation view](08-ui-roles-presentation/spec.md) | 7 | yes |
 
 ## Phase plan (revised for hackathon time)

@@ -467,8 +467,110 @@ Response (abridged):
 }
 ```
 
-`version` is always `null` until Phase 6 adds versioning. Viewer requests always exclude
-proposed rows, even if `include_proposed=true` is supplied.
+`version` is the latest approved version (`{ "number": 2, "approved_at": "…" }`) or `null`
+before the first approval. Viewer requests always exclude proposed rows, even if
+`include_proposed=true` is supplied.
+
+## Review and approval (Phase 6)
+
+| Method | Path | Role | Purpose |
+|---|---|---|---|
+| GET | `/cases/{case_id}/updates/pending` | case operator | Pending updates, newest first |
+| GET | `/cases/{case_id}/updates?status=` | case operator | All updates, optional status filter |
+| GET | `/updates/{update_id}` | case operator | Update detail with owned rows |
+| POST | `/updates/{update_id}/approve` | case operator | Approve and create the next version |
+| POST | `/updates/{update_id}/reject` | case operator | Reject with a reason |
+
+Viewers get `403` on every route above; non-members get `404`. An unknown `status` filter
+returns `422 invalid_update_status_filter`.
+
+`UpdateSummaryRead` (list items and the base of the detail):
+
+```json
+{
+  "id": "…",
+  "case_id": "…",
+  "originating_testimony_id": "…",
+  "witness_id": "…",
+  "witness_identifier": "W002",
+  "status": "pending",
+  "summary": "Correlation for W002: 6 events, 6 proposed links, …",
+  "counts": {
+    "new_events": 6, "observations": 6, "observations_attached": 2,
+    "possible_matches": 2, "conflicts": 2, "corroborated": 2,
+    "relationships": 6, "videos": 0, "media": 1
+  },
+  "requires_correlation": false,
+  "created_by": "…", "created_by_name": "Test Operator", "created_at": "…",
+  "reviewed_by": null, "reviewed_by_name": null, "reviewed_at": null,
+  "review_reason": null, "last_error": null,
+  "version_id": null, "version_number": null
+}
+```
+
+`UpdateDetailRead` adds `blocking_update_ids` (pending upstream updates; empty unless
+pending), `events` (with `time_label`), `observations` (with `event_id` and excerpt),
+`relationships` (with source/target event titles and source references), `conflicts`,
+`inferences` and `media` for the originating testimony. Owned rows are returned for approved
+and rejected updates too.
+
+### Approve
+
+`POST /updates/{update_id}/approve` (no body). In one transaction it flips every owned row
+(events, observations, relationships, conflicts, inferences) from `proposed` to `approved`,
+marks the update approved, records the reviewer, creates the next `timeline_version` and
+writes `update.approved` and `version.created` audit entries. Strong-match links are
+approved as links; events stay separate rows.
+
+Response: `{ "update": UpdateSummaryRead, "version": VersionSummaryRead }`.
+
+| Status | Code | When |
+|---|---|---|
+| 409 | `invalid_update_status` | Update is not pending, or a concurrent request decided it |
+| 409 | `correlation_required` | `requires_correlation` is true |
+| 409 | `upstream_update_pending` | A linked update is still pending; `detail.blocking_update_ids` lists them |
+| 500 | `approval_failed` | Apply failed; everything rolled back, update stays pending with `last_error`, retry allowed |
+
+### Reject
+
+`POST /updates/{update_id}/reject` with `{ "reason": "…" }`. A blank or missing reason
+returns `422`. Owned rows become `rejected` and are kept. No version is created and the
+approved timeline does not change. Proposed correlation rows of other pending updates that
+depended on the rejected update are removed, those updates are marked
+`requires_correlation`, and correlation is re-run for them in the background.
+
+Response: `{ "update": UpdateSummaryRead, "recomputed_update_ids": ["…"] }`.
+
+## Timeline versions (Phase 6)
+
+| Method | Path | Role | Purpose |
+|---|---|---|---|
+| GET | `/cases/{case_id}/timeline/versions` | case member | Versions, newest first |
+| GET | `/cases/{case_id}/timeline/versions/{version_id}` | case member | Snapshot and diff |
+
+`VersionSummaryRead`: `id`, `case_id`, `version_number`, `source_update_id`, `approved_by`,
+`approved_by_name`, `approved_at`, `change_summary`, `counts`.
+
+`VersionDetailRead` adds:
+
+- `snapshot` — approved rows only: `case`, `witnesses`, `events` (with `time_label`),
+  `observations` (with excerpt), `relationships`, `conflicts`, `inferences`, `media`
+  metadata and `counts`. No transcript bodies, file bytes, storage keys or URLs.
+- `diff` — `previous_version_number`, `added` (IDs per collection compared with the
+  previous version) and `counts_delta`.
+
+A version from another case returns `404 version_not_found`.
+
+## Audit (Phase 6)
+
+| Method | Path | Role | Purpose |
+|---|---|---|---|
+| GET | `/cases/{case_id}/audit?limit=` | case operator | Audit entries, newest first |
+
+`limit` defaults to 100, maximum 500. Each entry: `id`, `action`, `target_type`,
+`target_id`, `user_id`, `actor_name`, `metadata`, `created_at`. Metadata keys that could
+carry witness wording (`transcript`, `text`, `answer`, `excerpt`, `raw_output` and similar)
+are removed at any depth.
 
 ## Status codes
 
@@ -481,7 +583,7 @@ proposed rows, even if `include_proposed=true` is supplied.
 | 401 | Missing/invalid/expired token |
 | 403 | Authenticated but not allowed |
 | 404 | Not found, or case not visible to this user |
-| 409 | Invalid state transition, duplicate/complete clarification, retry limit |
+| 409 | Invalid state transition, duplicate/complete clarification, retry limit, duplicate approval, correlation required, pending upstream update |
 | 413 | Upload exceeds limit |
 | 422 | Validation error or unsupported file/asset type |
 | 500 | Unhandled error (no stack trace exposed) |
@@ -491,9 +593,7 @@ proposed rows, even if `include_proposed=true` is supplied.
 
 The following are described in the product spec but have no endpoints in this build:
 
-- Proposed-update listing, approval and rejection
-- Timeline versions and version diffs
-- Audit-log read API
+- Partial (per-item) approval
 - Presentation approval and jury view
 - Case archive and membership management
 - Testimony/media deletion

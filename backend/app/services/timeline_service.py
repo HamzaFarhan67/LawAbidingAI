@@ -13,6 +13,7 @@ from app.core.permissions import CaseAccess
 from app.models.event import Conflict, Event, EventRelationship, Observation
 from app.models.inference import Inference
 from app.models.media_asset import MediaAsset
+from app.models.timeline import TimelineVersion
 from app.models.witness import Witness
 from app.schemas.timeline import (
     TimelineCaseRead,
@@ -25,6 +26,7 @@ from app.schemas.timeline import (
     TimelineObservationRead,
     TimelineRelationshipRead,
     TimelineResponse,
+    TimelineVersionRead,
 )
 
 _VISIBLE_MEDIA = {
@@ -76,6 +78,19 @@ def canonical_event_map(
     return {event_id: find(event_id) for event_id in parent}
 
 
+def current_version(db: Session, case_id: str) -> TimelineVersionRead | None:
+    """Latest approved version for the case, or None before the first approval."""
+    version = db.scalar(
+        select(TimelineVersion)
+        .where(TimelineVersion.case_id == case_id)
+        .order_by(TimelineVersion.version_number.desc())
+        .limit(1)
+    )
+    if version is None:
+        return None
+    return TimelineVersionRead(number=version.version_number, approved_at=version.approved_at)
+
+
 def build_timeline(
     db: Session,
     access: CaseAccess,
@@ -85,6 +100,7 @@ def build_timeline(
     include_proposed: bool,
 ) -> TimelineResponse:
     case = access.case
+    version = current_version(db, case.id)
     preview = include_proposed and access.is_operator
     statuses = {
         ApprovalStatus.APPROVED.value,
@@ -116,7 +132,7 @@ def build_timeline(
     if not event_ids:
         return TimelineResponse(
             case=TimelineCaseRead(id=case.id, title=case.title),
-            version=None,
+            version=version,
             proposed=False,
             view=view,
             lanes=[_lane(witness) for witness in witnesses],
@@ -178,8 +194,7 @@ def build_timeline(
     conflicts_by_event: dict[str, list[Conflict]] = defaultdict(list)
     for conflict in conflicts:
         roots = {
-            canonical.get(event_id, event_id)
-            for event_id in (conflict.related_event_ids or [])
+            canonical.get(event_id, event_id) for event_id in (conflict.related_event_ids or [])
         }
         for root in roots:
             conflicts_by_event[root].append(conflict)
@@ -200,12 +215,8 @@ def build_timeline(
 
     relationships_by_event: dict[str, list[EventRelationship]] = defaultdict(list)
     for relationship in relationships:
-        source_root = canonical.get(
-            relationship.source_event_id, relationship.source_event_id
-        )
-        target_root = canonical.get(
-            relationship.target_event_id, relationship.target_event_id
-        )
+        source_root = canonical.get(relationship.source_event_id, relationship.source_event_id)
+        target_root = canonical.get(relationship.target_event_id, relationship.target_event_id)
         relationships_by_event[source_root].append(relationship)
         if target_root != source_root:
             relationships_by_event[target_root].append(relationship)
@@ -272,9 +283,7 @@ def build_timeline(
         ordered_observations = sorted(
             event_observations,
             key=lambda item: (
-                witness_map[item.witness_id].identifier
-                if item.witness_id in witness_map
-                else ""
+                witness_map[item.witness_id].identifier if item.witness_id in witness_map else ""
             ),
         )
         for observation in ordered_observations:
@@ -309,16 +318,11 @@ def build_timeline(
                 for observation in event_observations
             )
             or any(
-                item.approval_status == ApprovalStatus.PROPOSED.value
-                for item in relationships_read
+                item.approval_status == ApprovalStatus.PROPOSED.value for item in relationships_read
             )
+            or any(item.approval_status == ApprovalStatus.PROPOSED.value for item in conflicts_read)
             or any(
-                item.approval_status == ApprovalStatus.PROPOSED.value
-                for item in conflicts_read
-            )
-            or any(
-                item.approval_status == ApprovalStatus.PROPOSED.value
-                for item in inferences_read
+                item.approval_status == ApprovalStatus.PROPOSED.value for item in inferences_read
             )
         )
         groups.append(
@@ -348,7 +352,7 @@ def build_timeline(
     groups.sort(key=sort_key)
     return TimelineResponse(
         case=TimelineCaseRead(id=case.id, title=case.title),
-        version=None,
+        version=version,
         proposed=any(group.proposed for group in groups),
         view=view,
         lanes=[_lane(witness) for witness in witnesses],

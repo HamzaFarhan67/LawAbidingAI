@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { EventDetailPanel } from "@/components/timeline/EventDetailPanel";
 import { ApiError, apiFetch } from "@/lib/api";
-import { processingMeta } from "@/lib/format";
+import { formatDateTime, processingMeta } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import type {
   CaseSummary,
@@ -26,11 +26,19 @@ function shortDate(value: string | null): string {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat(undefined, { day: "2-digit", month: "short" }).format(date);
+  return new Intl.DateTimeFormat(undefined, {
+    day: "2-digit",
+    month: "short",
+  }).format(date);
 }
 
-function observationsFor(group: TimelineGroup, lane: TimelineLane): TimelineObservation[] {
-  return group.observations.filter((item) => item.witness_id === lane.witness_id);
+function observationsFor(
+  group: TimelineGroup,
+  lane: TimelineLane,
+): TimelineObservation[] {
+  return group.observations.filter(
+    (item) => item.witness_id === lane.witness_id,
+  );
 }
 
 const NUMBER_WORDS: Record<string, number> = {
@@ -80,7 +88,17 @@ function parseClock(text: string): ParsedClock | null {
     const hour = base < 12 ? base + 12 : base;
     const word = relative[1].replace(/[- ]/g, "");
     const pastMinutes =
-      word === "quarter" ? 15 : word === "half" ? 30 : word === "twentyfive" ? 25 : word === "twenty" ? 20 : word === "ten" ? 10 : 5;
+      word === "quarter"
+        ? 15
+        : word === "half"
+          ? 30
+          : word === "twentyfive"
+            ? 25
+            : word === "twenty"
+              ? 20
+              : word === "ten"
+                ? 10
+                : 5;
     if (relative[2] === "to") {
       return { hour: hour - 1, minute: 60 - pastMinutes, explicit: false };
     }
@@ -129,10 +147,14 @@ function estimateGroupTimes(groups: TimelineGroup[]): EstimatedGroup[] {
     const hour = Math.floor(minutes / 60) % 24;
     const minute = ((minutes % 60) + 60) % 60;
     const display = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-    const description = /^\d{1,2}:\d{2}/.test(label.trim()) ? group.event.title : label;
+    const description = /^\d{1,2}:\d{2}/.test(label.trim())
+      ? group.event.title
+      : label;
     const estimated =
       !parsed?.explicit ||
-      /about|around|roughly|approximately|believe|just|before|after|later/i.test(label);
+      /about|around|roughly|approximately|believe|just|before|after|later/i.test(
+        label,
+      );
 
     return { group, display, description, estimated };
   });
@@ -161,8 +183,12 @@ export default function TimelinePage() {
     let active = true;
     Promise.all([
       apiFetch<CaseSummary>(`/cases/${caseId}`, { token: session.token }),
-      apiFetch<Witness[]>(`/cases/${caseId}/witnesses`, { token: session.token }),
-      apiFetch<Testimony[]>(`/cases/${caseId}/testimonies`, { token: session.token }),
+      apiFetch<Witness[]>(`/cases/${caseId}/witnesses`, {
+        token: session.token,
+      }),
+      apiFetch<Testimony[]>(`/cases/${caseId}/testimonies`, {
+        token: session.token,
+      }),
     ])
       .then(([loadedCase, loadedWitnesses, loadedTestimonies]) => {
         if (!active) return;
@@ -172,7 +198,11 @@ export default function TimelinePage() {
       })
       .catch((caught) => {
         if (active) {
-          setError(caught instanceof ApiError ? caught.message : "Could not load the case.");
+          setError(
+            caught instanceof ApiError
+              ? caught.message
+              : "Could not load the case.",
+          );
           setLoading(false);
         }
       });
@@ -197,7 +227,12 @@ export default function TimelinePage() {
     Promise.resolve()
       .then(loadTimeline)
       .catch((caught) => {
-        if (active) setError(caught instanceof ApiError ? caught.message : "Could not load the timeline.");
+        if (active)
+          setError(
+            caught instanceof ApiError
+              ? caught.message
+              : "Could not load the timeline.",
+          );
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -209,7 +244,11 @@ export default function TimelinePage() {
 
   function exportTimeline() {
     if (!timeline) return;
-    const payload = JSON.stringify({ case: caseItem?.title, timeline }, null, 2);
+    const payload = JSON.stringify(
+      { case: caseItem?.title, timeline },
+      null,
+      2,
+    );
     const blob = new Blob([payload], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
@@ -220,7 +259,11 @@ export default function TimelinePage() {
   }
 
   if (loading) {
-    return <div className="w-full px-8 py-16 text-sm text-saddle">Loading timeline…</div>;
+    return (
+      <div className="w-full px-8 py-16 text-sm text-saddle">
+        Loading timeline…
+      </div>
+    );
   }
 
   if (!caseItem) {
@@ -236,11 +279,13 @@ export default function TimelinePage() {
   const groups = timeline?.groups ?? [];
   const lanes = timeline?.lanes ?? [];
   const conflictGroups = groups.filter((group) => group.has_conflict);
-  const activeConflict = conflictGroups[configIndex % Math.max(conflictGroups.length, 1)] ?? null;
+  const activeConflict =
+    conflictGroups[configIndex % Math.max(conflictGroups.length, 1)] ?? null;
   const timedGroups = estimateGroupTimes(groups);
   const columnWidth = Math.round(220 * (zoom / 100));
   const gridMinWidth = 180 + timedGroups.length * columnWidth;
-  const selectedGroup = groups.find((group) => group.event.id === selectedEventId) ?? null;
+  const selectedGroup =
+    groups.find((group) => group.event.id === selectedEventId) ?? null;
   const witnessById = new Map(witnesses.map((item) => [item.id, item]));
 
   return (
@@ -262,13 +307,53 @@ export default function TimelinePage() {
               <p className="text-base text-on-surface-variant">
                 Compare accounts in time. Trace every event to its source.
               </p>
+              <p className="text-xs text-on-surface-variant">
+                {timeline?.version ? (
+                  <>
+                    Approved version{" "}
+                    <span className="font-semibold text-on-surface">
+                      V{timeline.version.number}
+                    </span>
+                    {timeline.version.approved_at
+                      ? ` · approved ${formatDateTime(timeline.version.approved_at)}`
+                      : ""}
+                  </>
+                ) : (
+                  "No approved version yet"
+                )}
+                {isOperator && timeline?.proposed
+                  ? " · showing proposed material for review"
+                  : ""}
+              </p>
             </div>
-            <div className="flex flex-shrink-0 items-center gap-2">
+            <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
+              {isOperator ? (
+                <Link
+                  href={`/cases/${caseId}/review`}
+                  className="flex cursor-pointer items-center gap-1 rounded-lg bg-surface-container-low px-6 py-2 text-sm font-medium text-on-surface shadow-sm transition-all hover:bg-surface-container-high"
+                >
+                  <span className="material-symbols-outlined text-[18px]">
+                    fact_check
+                  </span>
+                  <span>Review queue</span>
+                </Link>
+              ) : null}
+              <Link
+                href={`/cases/${caseId}/versions`}
+                className="flex cursor-pointer items-center gap-1 rounded-lg bg-surface-container-low px-6 py-2 text-sm font-medium text-on-surface shadow-sm transition-all hover:bg-surface-container-high"
+              >
+                <span className="material-symbols-outlined text-[18px]">
+                  history
+                </span>
+                <span>Version history</span>
+              </Link>
               <Link
                 href={`/cases/${caseId}/comparison`}
                 className="flex cursor-pointer items-center gap-1 rounded-lg bg-surface-container-low px-6 py-2 text-sm font-medium text-on-surface shadow-sm transition-all hover:bg-surface-container-high"
               >
-                <span className="material-symbols-outlined text-[18px]">compare_arrows</span>
+                <span className="material-symbols-outlined text-[18px]">
+                  compare_arrows
+                </span>
                 <span>Compare witnesses</span>
               </Link>
               <button
@@ -276,7 +361,9 @@ export default function TimelinePage() {
                 onClick={exportTimeline}
                 className="flex cursor-pointer items-center gap-1 rounded-lg bg-surface-container-low px-6 py-2 text-sm font-medium text-on-surface shadow-sm transition-all hover:bg-surface-container-high"
               >
-                <span className="material-symbols-outlined text-[18px]">ios_share</span>
+                <span className="material-symbols-outlined text-[18px]">
+                  ios_share
+                </span>
                 <span>Export timeline</span>
               </button>
               <button
@@ -284,7 +371,9 @@ export default function TimelinePage() {
                 onClick={() => void loadTimeline()}
                 className="flex cursor-pointer items-center gap-1 rounded-lg bg-oxblood px-6 py-2 text-sm font-medium text-on-primary shadow-sm transition-all hover:bg-primary"
               >
-                <span className="material-symbols-outlined text-[18px]">refresh</span>
+                <span className="material-symbols-outlined text-[18px]">
+                  refresh
+                </span>
                 <span>Rebuild timeline</span>
               </button>
             </div>
@@ -292,7 +381,9 @@ export default function TimelinePage() {
         </section>
 
         {error ? (
-          <div className="rounded-lg border border-oxblood/30 bg-[#FBEDEA] px-4 py-3 text-sm text-oxblood">{error}</div>
+          <div className="rounded-lg border border-oxblood/30 bg-[#FBEDEA] px-4 py-3 text-sm text-oxblood">
+            {error}
+          </div>
         ) : null}
 
         <section className="grid grid-cols-2 gap-6 rounded-xl bg-surface-container-lowest p-6 shadow-sm lg:grid-cols-4">
@@ -300,26 +391,33 @@ export default function TimelinePage() {
             <span className="font-serif text-[32px] font-semibold leading-[40px] text-on-surface">
               {String(lanes.length).padStart(2, "0")}
             </span>
-            <span className="text-xs text-on-surface-variant">witnesses shown</span>
+            <span className="text-xs text-on-surface-variant">
+              witnesses shown
+            </span>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="font-serif text-[32px] font-semibold leading-[40px] text-on-surface">
               {String(groups.length).padStart(2, "0")}
             </span>
-            <span className="text-xs text-on-surface-variant">mapped events</span>
+            <span className="text-xs text-on-surface-variant">
+              mapped events
+            </span>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="font-serif text-[32px] font-semibold leading-[40px] text-primary-container">
               {String(conflictGroups.length).padStart(2, "0")}
             </span>
-            <span className="text-xs font-medium text-primary-container">open discrepancies</span>
+            <span className="text-xs font-medium text-primary-container">
+              open discrepancies
+            </span>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="font-serif text-[32px] font-semibold leading-[40px] text-on-surface">
               {shortDate(lastLoaded)}
             </span>
             <span className="text-xs text-on-surface-variant">
-              {timeline?.version ? `V${timeline.version.number}` : "draft"} · last rebuilt
+              {timeline?.version ? `V${timeline.version.number}` : "draft"} ·
+              last rebuilt
             </span>
           </div>
         </section>
@@ -328,14 +426,22 @@ export default function TimelinePage() {
           <div className="flex flex-wrap items-center gap-2">
             <button className="flex cursor-pointer items-center gap-1 rounded-lg bg-surface-container-lowest px-4 py-1.5 text-sm font-medium text-on-surface shadow-sm transition-colors hover:bg-surface-container-high">
               <span>All dates</span>
-              <span className="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+              <span className="material-symbols-outlined text-[16px] text-on-surface-variant">
+                expand_more
+              </span>
             </button>
             <button className="flex cursor-pointer items-center gap-1 rounded-lg bg-surface-container-lowest px-4 py-1.5 text-sm font-medium text-on-surface shadow-sm transition-colors hover:bg-surface-container-high">
-              <span>Witnesses: {lanes.length} of {witnesses.length}</span>
-              <span className="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+              <span>
+                Witnesses: {lanes.length} of {witnesses.length}
+              </span>
+              <span className="material-symbols-outlined text-[16px] text-on-surface-variant">
+                expand_more
+              </span>
             </button>
             {timeline?.proposed ? (
-              <span className="px-2 py-1 text-xs text-on-surface-variant">Draft accounts included</span>
+              <span className="px-2 py-1 text-xs text-on-surface-variant">
+                Draft accounts included
+              </span>
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-6">
@@ -359,15 +465,21 @@ export default function TimelinePage() {
                 onClick={() => setZoom((value) => Math.max(70, value - 10))}
                 className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
               >
-                <span className="material-symbols-outlined text-[16px]">remove</span>
+                <span className="material-symbols-outlined text-[16px]">
+                  remove
+                </span>
               </button>
-              <span className="w-11 text-center text-[12px] text-on-surface">{zoom}%</span>
+              <span className="w-11 text-center text-[12px] text-on-surface">
+                {zoom}%
+              </span>
               <button
                 type="button"
                 onClick={() => setZoom((value) => Math.min(150, value + 10))}
                 className="flex h-6 w-6 cursor-pointer items-center justify-center rounded text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
               >
-                <span className="material-symbols-outlined text-[16px]">add</span>
+                <span className="material-symbols-outlined text-[16px]">
+                  add
+                </span>
               </button>
             </div>
           </div>
@@ -376,7 +488,9 @@ export default function TimelinePage() {
         {groups.length === 0 ? (
           <section className="rounded-xl border border-dashed border-tan bg-surface-container-lowest px-6 py-16 text-center">
             <p className="font-serif text-xl font-semibold text-on-surface">
-              {isOperator ? "No timeline events yet" : "No approved timeline yet"}
+              {isOperator
+                ? "No timeline events yet"
+                : "No approved timeline yet"}
             </p>
             <p className="mx-auto mt-1 max-w-lg text-sm text-saddle">
               {isOperator
@@ -423,19 +537,30 @@ export default function TimelinePage() {
 
                 {lanes.map((lane, laneIndex) => {
                   const witness = witnessById.get(lane.witness_id);
-                  const own = testimonies.filter((item) => item.witness_id === lane.witness_id);
-                  const status = own[0] ? processingMeta(own[0].processing_status) : null;
+                  const own = testimonies.filter(
+                    (item) => item.witness_id === lane.witness_id,
+                  );
+                  const status = own[0]
+                    ? processingMeta(own[0].processing_status)
+                    : null;
                   return (
                     <div key={lane.witness_id} className="contents">
                       <div
                         className={`sticky left-0 z-10 flex items-center gap-2 border-b border-line px-4 py-4 ${
-                          laneIndex % 2 === 1 ? "bg-surface-container-low" : "bg-surface-container-lowest"
+                          laneIndex % 2 === 1
+                            ? "bg-surface-container-low"
+                            : "bg-surface-container-lowest"
                         }`}
                       >
-                        <span className="h-8 w-1 shrink-0 rounded-full bg-saddle/60" aria-hidden="true" />
+                        <span
+                          className="h-8 w-1 shrink-0 rounded-full bg-saddle/60"
+                          aria-hidden="true"
+                        />
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium text-on-surface">
-                            {witness?.display_name || lane.display_name || lane.identifier}
+                            {witness?.display_name ||
+                              lane.display_name ||
+                              lane.identifier}
                           </p>
                           <p className="text-[11px] text-on-surface-variant">
                             {own[0]
@@ -453,13 +578,17 @@ export default function TimelinePage() {
                           <div
                             key={`${lane.witness_id}-${timed.group.event.id}`}
                             className={`border-b border-l border-line p-2 ${
-                              laneIndex % 2 === 1 ? "bg-surface-container-low/40" : ""
+                              laneIndex % 2 === 1
+                                ? "bg-surface-container-low/40"
+                                : ""
                             }`}
                           >
                             {observations.length > 0 ? (
                               <button
                                 type="button"
-                                onClick={() => setSelectedEventId(timed.group.event.id)}
+                                onClick={() =>
+                                  setSelectedEventId(timed.group.event.id)
+                                }
                                 className={`flex h-full min-h-[104px] w-full flex-col justify-between rounded-lg border border-l-[3px] px-3 py-3 text-left transition-colors ${
                                   conflict
                                     ? "border-line border-l-primary-container bg-primary-fixed/50 hover:bg-primary-fixed/70"
@@ -473,7 +602,8 @@ export default function TimelinePage() {
                                     {timed.group.event.title}
                                   </p>
                                   <p className="mt-1 text-[11px] text-on-surface-variant">
-                                    {observations[0].witness_identifier} · {timed.display}
+                                    {observations[0].witness_identifier} ·{" "}
+                                    {timed.display}
                                   </p>
                                 </div>
                                 <div className="mt-2 flex flex-wrap items-center gap-1">
@@ -508,7 +638,8 @@ export default function TimelinePage() {
               </div>
             </div>
             <div className="bg-surface-container-low px-6 py-2 text-xs text-on-surface-variant">
-              All times local · Estimated times are shown with ~ and retain the witness&apos;s stated uncertainty.
+              All times local · Estimated times are shown with ~ and retain the
+              witness&apos;s stated uncertainty.
             </div>
           </section>
         )}
@@ -521,29 +652,43 @@ export default function TimelinePage() {
                   REQUIRES REVIEW
                 </span>
                 <h2 className="font-serif text-2xl font-semibold text-on-surface">
-                  {activeConflict.conflicts[0]?.description || activeConflict.event.title}
+                  {activeConflict.conflicts[0]?.description ||
+                    activeConflict.event.title}
                 </h2>
               </div>
               <div className="flex flex-shrink-0 items-center gap-2">
                 <span className="text-xs text-on-surface-variant">
-                  {(configIndex % conflictGroups.length) + 1} of {conflictGroups.length} discrepancies
+                  {(configIndex % conflictGroups.length) + 1} of{" "}
+                  {conflictGroups.length} discrepancies
                 </span>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() =>
-                      setConfigIndex((value) => (value - 1 + conflictGroups.length) % conflictGroups.length)
+                      setConfigIndex(
+                        (value) =>
+                          (value - 1 + conflictGroups.length) %
+                          conflictGroups.length,
+                      )
                     }
                     className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-container-low text-on-surface transition-colors hover:bg-surface-container-high"
                   >
-                    <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+                    <span className="material-symbols-outlined text-[18px]">
+                      arrow_back
+                    </span>
                   </button>
                   <button
                     type="button"
-                    onClick={() => setConfigIndex((value) => (value + 1) % conflictGroups.length)}
+                    onClick={() =>
+                      setConfigIndex(
+                        (value) => (value + 1) % conflictGroups.length,
+                      )
+                    }
                     className="flex h-8 w-8 items-center justify-center rounded-lg bg-surface-container-low text-on-surface transition-colors hover:bg-surface-container-high"
                   >
-                    <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    <span className="material-symbols-outlined text-[18px]">
+                      arrow_forward
+                    </span>
                   </button>
                 </div>
               </div>
@@ -551,11 +696,15 @@ export default function TimelinePage() {
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               {activeConflict.observations.slice(0, 2).map((observation) => (
-                <div key={observation.id} className="flex flex-col justify-between gap-4 rounded-xl bg-surface-container-low p-4">
+                <div
+                  key={observation.id}
+                  className="flex flex-col justify-between gap-4 rounded-xl bg-surface-container-low p-4"
+                >
                   <div className="flex flex-col gap-2">
                     <div className="text-[12px] font-semibold text-tertiary">
-                      {observation.witness_display_name || observation.witness_identifier} ·{" "}
-                      {observation.witness_identifier}
+                      {observation.witness_display_name ||
+                        observation.witness_identifier}{" "}
+                      · {observation.witness_identifier}
                     </div>
                     <p className="font-serif text-[15px] italic leading-6 text-on-surface">
                       “{observation.excerpt}”
@@ -569,17 +718,21 @@ export default function TimelinePage() {
                       className="flex items-center gap-1 text-on-surface transition-colors hover:text-primary-container"
                     >
                       <span>Open source</span>
-                      <span className="material-symbols-outlined text-[14px]">north_east</span>
+                      <span className="material-symbols-outlined text-[14px]">
+                        north_east
+                      </span>
                     </Link>
                   </div>
                 </div>
               ))}
               <div className="flex flex-col justify-between gap-4 rounded-xl bg-primary-fixed/25 p-4">
                 <div className="flex flex-col gap-1">
-                  <div className="text-sm font-medium text-on-surface">Suggested follow-up</div>
+                  <div className="text-sm font-medium text-on-surface">
+                    Suggested follow-up
+                  </div>
                   <p className="text-sm text-on-surface-variant">
-                    Compare the accounts against independent material and record your review. Do not
-                    alter either witness statement directly.
+                    Compare the accounts against independent material and record
+                    your review. Do not alter either witness statement directly.
                   </p>
                 </div>
                 <Link
@@ -587,7 +740,9 @@ export default function TimelinePage() {
                   className="inline-flex items-center gap-1 text-sm font-medium text-primary-container transition-colors hover:text-primary"
                 >
                   <span>Assign review</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  <span className="material-symbols-outlined text-[16px]">
+                    arrow_forward
+                  </span>
                 </Link>
               </div>
             </div>
@@ -600,8 +755,8 @@ export default function TimelinePage() {
 
         <footer className="pt-1">
           <p className="text-xs text-on-surface-variant">
-            A discrepancy is not a finding of false testimony. Corroborate with independent evidence
-            and record your review.
+            A discrepancy is not a finding of false testimony. Corroborate with
+            independent evidence and record your review.
           </p>
         </footer>
       </div>

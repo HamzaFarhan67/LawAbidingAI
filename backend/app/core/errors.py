@@ -21,12 +21,15 @@ class AppError(Exception):
         message: str,
         *,
         field: str | None = None,
+        extra: dict[str, Any] | None = None,
     ) -> None:
         super().__init__(message)
         self.status_code = status_code
         self.code = code
         self.message = message
         self.field = field
+        # Additional structured detail fields, e.g. blocking update IDs. Never raw errors.
+        self.extra = extra or {}
 
 
 def _detail(code: str, message: str, field: str | None = None, **extra: Any) -> dict[str, Any]:
@@ -43,7 +46,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
         return JSONResponse(
             status_code=exc.status_code,
-            content=_detail(exc.code, exc.message, exc.field),
+            content=_detail(exc.code, exc.message, exc.field, **exc.extra),
             headers=headers,
         )
 

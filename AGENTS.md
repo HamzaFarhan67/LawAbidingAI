@@ -125,12 +125,20 @@ Before declaring work done:
 | Combined timeline / discrepancy matrix | `/cases/[caseId]/timeline` | `.../timeline/page.tsx` |
 | Witness comparison | `/cases/[caseId]/comparison` | `.../comparison/page.tsx` |
 | Witness POV studio | `/cases/[caseId]/testimonies/[testimonyId]/video` | `.../video/page.tsx` |
+| Review queue (operator) | `/cases/[caseId]/review` | `.../review/page.tsx` |
+| Update review: summary, details, approve/reject (operator) | `/cases/[caseId]/review/[updateId]` | `.../review/[updateId]/page.tsx` |
+| Version history | `/cases/[caseId]/versions` | `.../versions/page.tsx` |
+| Read-only version snapshot | `/cases/[caseId]/versions/[versionId]` | `.../versions/[versionId]/page.tsx` |
 | Testimony intake (legacy) | `/cases/[caseId]/intake` | redirects to the witness directory |
 | Testimonies / POV shortcuts | `.../testimonies`, `.../pov` | redirect to first testimony |
 
 Testimony creation lives in `components/testimony/AddTestimonyDrawer.tsx` (witness select,
 transcript, sample fixtures, browser recording, audio upload). Reuse it rather than adding new
 intake forms. Witness table rows navigate to the witness profile.
+
+Approval UI lives in `components/approvals/` (`ApprovalSummary`, `Breadcrumb`). The Review nav
+item shows only for operators; pages also check `caseItem.role` and the backend returns 403.
+Read `ApiError.details.blocking_update_ids` for `upstream_update_pending` 409s.
 
 ## Known gaps
 
@@ -139,6 +147,8 @@ intake forms. Witness table rows navigate to the witness profile.
   backend model + schemas before claiming these work.
 - Timeline blocks are positioned by event order, not exact timestamps.
 - POV schematic/telemetry is illustrative; the generated MP4 is the real output.
+- Approval is all-or-nothing per update. Two pending updates that each cite the other block
+  each other; rejecting one releases the other.
 - `/login` is outside the new shell and may need a future design pass; `/` redirects to
   `/login`.
 

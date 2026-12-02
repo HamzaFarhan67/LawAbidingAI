@@ -55,6 +55,23 @@ export function AppShell({ children }: { children: ReactNode }) {
       href: caseId ? `/cases/${caseId}/timeline` : "/cases",
       active: pathname.endsWith("/timeline"),
     },
+    // Review is operator-only. The backend enforces this; hiding it avoids a dead end.
+    ...(session.user.role === "operator"
+      ? [
+          {
+            label: "Review",
+            href: caseId ? `/cases/${caseId}/review` : "/cases",
+            active:
+              caseId !== null && pathname.startsWith(`/cases/${caseId}/review`),
+          },
+        ]
+      : []),
+    {
+      label: "History",
+      href: caseId ? `/cases/${caseId}/versions` : "/cases",
+      active:
+        caseId !== null && pathname.startsWith(`/cases/${caseId}/versions`),
+    },
   ];
 
   return (
@@ -106,13 +123,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-5">
-            
-
-
             <div className="flex items-center gap-3">
-              
               <div className="hidden text-left lg:block">
-                <p className="text-xs font-bold leading-none text-espresso">{session.user.name}</p>
+                <p className="text-xs font-bold leading-none text-espresso">
+                  {session.user.name}
+                </p>
                 <p className="mt-0.5 text-[11px] leading-tight text-saddle">
                   {roleLabel(session.user.role)}
                 </p>
@@ -127,7 +142,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 }}
                 className="rounded-full p-1.5 text-saddle transition-colors hover:bg-linen/30 hover:text-espresso"
               >
-                <span className="material-symbols-outlined text-[20px]">logout</span>
+                <span className="material-symbols-outlined text-[20px]">
+                  logout
+                </span>
               </button>
             </div>
           </div>
@@ -138,7 +155,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <footer className="mt-12 w-full border-t border-linen/80 bg-[#F4EDE2]/50 py-6 text-center text-xs text-saddle/80">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 sm:flex-row">
-          <p>© 2024 Mason &amp; Cole LLP. Confidential Work Product. All Rights Reserved.</p>
+          <p>
+            © 2024 Mason &amp; Cole LLP. Confidential Work Product. All Rights
+            Reserved.
+          </p>
           <div className="flex items-center gap-4 text-[11px]">
             <span>Security Policy</span>
             <span>•</span>

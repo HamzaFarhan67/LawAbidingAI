@@ -10,7 +10,7 @@ from app.models.job import ProcessingJob
 from app.models.media_asset import MediaAsset
 from app.models.scene import SceneSpecificationRecord
 from app.models.testimony import Testimony, TranscriptVersion
-from app.models.timeline import TimelineUpdate
+from app.models.timeline import TimelineUpdate, TimelineVersion
 from app.models.user import User
 from app.models.video import VideoGeneration
 from app.models.witness import Witness
@@ -32,6 +32,7 @@ __all__ = [
     "Testimony",
     "TestimonyAnalysisRecord",
     "TimelineUpdate",
+    "TimelineVersion",
     "TranscriptVersion",
     "User",
     "VideoGeneration",

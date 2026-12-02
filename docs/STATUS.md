@@ -12,7 +12,7 @@ Snapshot: **2 December 2026**. This describes the code currently in the reposito
 | 3 | Individual video generation | complete |
 | 4 | Event extraction, single-witness timeline | complete |
 | 5 | Multi-witness correlation, conflicts, comparison | **complete** |
-| 6 | Operator approval, versioning, audit UI | not started |
+| 6 | Operator approval, versioning, audit | **complete** |
 | 7 | UI polish, roles, presentation view | not started |
 | 8 | Testing, deployment, demo | in progress |
 
@@ -89,23 +89,52 @@ Snapshot: **2 December 2026**. This describes the code currently in the reposito
 - Shop correlation fixtures for `shop-w1` / `shop-w2`, including punch/push and north/east
   conflicts.
 
+### Phase 6 approval and versioning
+
+- Review queue, update detail, approve and reject endpoints (operator only, backend
+  enforced).
+- Approval flips the update's staged rows to `approved` in one transaction, creates the next
+  numbered `timeline_version` with a snapshot, and writes `update.approved` and
+  `version.created` audit entries.
+- Guards: conditional status update (duplicate approval → 409), `correlation_required`,
+  `upstream_update_pending` with blocking update IDs.
+- Failure rolls back everything; the update stays pending with `last_error` and can be
+  retried.
+- Rejection requires a reason, keeps rows as `rejected`, never changes the approved timeline,
+  and invalidates and recomputes other pending updates that depended on it.
+- Strong-match links are approved as links; events stay separate and the read models merge
+  them for display.
+- Snapshots contain approved graph rows and media metadata only. Earlier versions never
+  change. Version detail includes a diff against the previous version.
+- `GET /timeline` reports the current version.
+- Audit read API with metadata scrubbing.
+- Frontend: Review and History nav items, review queue, update review page (summary →
+  "Review details" → approve/reject), version list, read-only version snapshot, version line
+  on the timeline header.
+
 ## Verification status
 
 | Check | Result |
 |---|---|
-| `uv run pytest` | 66 passed |
-| `uv run pytest tests/test_phase5.py -q` | 8 passed |
+| `uv run pytest` | 79 passed |
+| `uv run pytest tests/test_phase6.py -q` | 13 passed |
 | `uv run ruff check app tests` | clean |
 | `npm run typecheck` | clean |
-| `npm run build` | passes, 17 routes |
+| `npm run build` | passes, 19 routes |
 | `npm run lint` | 0 errors, 3 expected font warnings |
 
 ## Known gaps
 
 ### Product
 
-- **Phase 6 is absent.** No approval/rejection endpoints, review queue, timeline versions,
-  version diffs or audit read API. Correlation rows remain proposed.
+- Approval is all-or-nothing per update; there is no per-item approval.
+- **Mutual dependency.** If W001 is correlated after W002 was extracted, each pending update
+  can list the other as upstream, and both are blocked with `upstream_update_pending`.
+  Rejecting one releases the other (its links are recomputed). Correlating witnesses in order
+  avoids this.
+- Approval does not recompute `chronology_index`; ordering stays the witness-described
+  sequence.
+- There is no audit UI yet; the audit API is operator-only.
 - **Phase 7 is absent.** No jury/presentation view and no endpoint to toggle
   `media_assets.presentation_approved`.
 - Judge/lawyer/jury roles are defined but behave as viewer; only operator/viewer are seeded.
@@ -114,7 +143,7 @@ Snapshot: **2 December 2026**. This describes the code currently in the reposito
 ### Timeline and correlation
 
 - Strong matches are merged for display through a reversible link; the database rows are not
-  physically merged. Phase 6 must decide the approval application.
+  physically merged, including after approval.
 - Cross-witness `before`/`after`/`during`/`overlaps` relationships are not generated unless a
   future implementation establishes temporal basis. `possibly_same_event` and
   `conflicts_with` are generated.
@@ -129,7 +158,6 @@ Snapshot: **2 December 2026**. This describes the code currently in the reposito
 - `PROPOSE_UPDATE` remains an enum value with no worker branch.
 - `VISION_PROVIDER` is not read by the provider factory; image analysis uses `VISION_MODEL`.
 - Only local storage is implemented. Selecting `s3` returns `501`.
-- No audit-log read endpoint.
 - No case archive endpoint, membership management or delete flows.
 - No idempotency-key handling, pagination or rate limiting.
 - Correlation failure stores the error and an audit row, but not the raw provider payload.
@@ -150,16 +178,6 @@ Snapshot: **2 December 2026**. This describes the code currently in the reposito
 - No CI pipeline or dependency audit automation.
 
 ## Next work
-
-### Phase 6 — Approval and versioning
-
-1. Add `timeline_versions` and the approval application transaction.
-2. Add pending-update list/detail/approve/reject endpoints.
-3. Enforce duplicate-approval protection and rollback.
-4. Apply strong-match links into approved observations/events.
-5. Add version snapshots and diffs.
-6. Add audit read API and review queue UI.
-7. Verify approved correlation rows remain unchanged on rejection.
 
 ### Phase 7 — Presentation and polish
 
@@ -185,4 +203,5 @@ The project is demo-ready offline with mock providers:
 - No API key or credits are required in mock mode.
 - The seed creates the shop case with two witnesses.
 - `case-files/` provides a six-witness wedding case for a richer demo.
-- The flow stops at proposed correlation because Phase 6 approval does not exist.
+- The full flow runs: extract and correlate W001 → approve V1 → extract and correlate W002
+  → approve V2 → open V1 and V2 in History.

@@ -24,6 +24,8 @@ erDiagram
     media_assets ||--o| video_generations : output
     testimonies ||--o{ timeline_updates : originates
     timeline_updates ||--o{ events : proposes
+    timeline_updates ||--o| timeline_versions : approved_as
+    cases ||--o{ timeline_versions : versions
     events ||--o{ observations : groups
     testimonies ||--o{ observations : describes
     witnesses ||--o{ observations : observes
@@ -39,6 +41,12 @@ erDiagram
 Phase 5 adds structured fields to events/observations, match metadata to relationships,
 witness/excerpt/upstream fields to conflicts, a `requires_correlation` flag and an `inferences`
 table. See the table dictionary below.
+
+## Phase 6 additions
+
+Phase 6 adds `review_reason` and `last_error` to `timeline_updates` and a new
+`timeline_versions` table (migration `9e595a7ecc28`). Approval flips the `approval_status` of
+rows already staged by an update; it does not create rows from `proposed_changes`.
 
 ## Table dictionary
 
@@ -241,11 +249,30 @@ Unique on `(testimony_id, version)`.
 | `proposed_changes` | JSON counts/manifest |
 | `requires_correlation` | Boolean; set when an upstream update is superseded/rejected |
 | `created_by` | FK users |
-| `reviewed_by`, `reviewed_at` | Reserved for Phase 6 |
+| `reviewed_by`, `reviewed_at` | Operator and time of approval or rejection |
+| `review_reason` | Rejection reason (required on reject) |
+| `last_error` | Last user-facing approval failure; cleared on successful approval |
 | `created_at`, `updated_at` | UTC |
 
-No approval endpoint exists yet. A new extraction supersedes any pending update for the same
-testimony and deletes its proposed rows before re-creating them.
+State machine: `pending → approved` (creates a version) or `pending → rejected`. Both
+transitions use a conditional `UPDATE … WHERE status='pending'`, so a second decision returns
+409. A new extraction supersedes any pending update for the same testimony and deletes its
+proposed rows before re-creating them. Approved and rejected rows are never deleted.
+
+### `timeline_versions`
+
+| Column | Notes |
+|---|---|
+| `id` | UUID |
+| `case_id` | FK cases |
+| `version_number` | 1, 2, 3… per case; unique on `(case_id, version_number)` |
+| `source_update_id` | FK timeline_updates (the approved update) |
+| `approved_by`, `approved_at` | Operator and time |
+| `change_summary` | Human-readable counts from the update |
+| `snapshot` | JSON: approved case graph and media metadata; no transcripts, bytes or storage keys |
+| `created_at` | UTC |
+
+Versions are written once inside the approval transaction and never edited.
 
 ### `events`
 

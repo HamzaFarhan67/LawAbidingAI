@@ -8,6 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
 from app.api.routes import (
+    approvals,
+    audit,
     auth,
     cases,
     clarification,
@@ -20,6 +22,7 @@ from app.api.routes import (
     scene,
     testimonies,
     timeline,
+    versions,
     video,
     witnesses,
 )
@@ -72,6 +75,9 @@ def create_app() -> FastAPI:
         correlation,
         timeline,
         comparisons,
+        approvals,
+        versions,
+        audit,
     ):
         app.include_router(module.router, prefix=settings.api_prefix)
 

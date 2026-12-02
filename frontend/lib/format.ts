@@ -56,6 +56,17 @@ export function sourceLabel(sourceType: string): string {
   return SOURCE_LABELS[sourceType] ?? sourceType.replaceAll("_", " ");
 }
 
+const UPDATE_STATUS_META: Record<string, { label: string; tone: BadgeTone }> = {
+  pending: { label: "Pending review", tone: "amber" },
+  approved: { label: "Approved", tone: "green" },
+  rejected: { label: "Rejected", tone: "gray" },
+  superseded: { label: "Superseded", tone: "gray" },
+};
+
+export function updateStatusMeta(status: string): { label: string; tone: BadgeTone } {
+  return UPDATE_STATUS_META[status] ?? { label: humanize(status), tone: "neutral" };
+}
+
 export function humanize(value: string): string {
   return value.replaceAll("_", " ");
 }

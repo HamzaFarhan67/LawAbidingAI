@@ -8,13 +8,22 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly field?: string | null;
+  /** Extra structured fields from the error body, e.g. `blocking_update_ids`. */
+  readonly details: Record<string, unknown>;
 
-  constructor(status: number, code: string, message: string, field?: string | null) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    field?: string | null,
+    details: Record<string, unknown> = {},
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.field = field;
+    this.details = details;
   }
 }
 
@@ -28,15 +37,21 @@ interface RequestOptions {
 async function toApiError(response: Response): Promise<ApiError> {
   try {
     const payload = (await response.json()) as {
-      detail?: { code?: string; message?: string; field?: string | null };
+      detail?: {
+        code?: string;
+        message?: string;
+        field?: string | null;
+      } & Record<string, unknown>;
     };
     const detail = payload.detail;
     if (detail && typeof detail === "object") {
+      const { code, message, field, ...rest } = detail;
       return new ApiError(
         response.status,
-        detail.code ?? "http_error",
-        detail.message ?? "Request failed.",
-        detail.field,
+        code ?? "http_error",
+        message ?? "Request failed.",
+        field,
+        rest,
       );
     }
   } catch {

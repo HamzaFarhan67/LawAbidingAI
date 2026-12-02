@@ -433,3 +433,202 @@ export interface ComparisonResponse {
   rows: ComparisonRow[];
   include_proposed: boolean;
 }
+
+// --- Phase 6: review queue, approval, versions, audit ---------------------------------
+
+export type TimelineUpdateStatus = "pending" | "approved" | "rejected" | "superseded";
+
+export interface UpdateCounts {
+  new_events: number;
+  observations: number;
+  observations_attached: number;
+  possible_matches: number;
+  conflicts: number;
+  corroborated: number;
+  relationships: number;
+  videos: number;
+  media: number;
+}
+
+export interface UpdateSummary {
+  id: string;
+  case_id: string;
+  originating_testimony_id: string;
+  witness_id: string | null;
+  witness_identifier: string | null;
+  status: TimelineUpdateStatus;
+  summary: string;
+  counts: UpdateCounts;
+  requires_correlation: boolean;
+  created_by: string | null;
+  created_by_name: string | null;
+  created_at: string;
+  reviewed_by: string | null;
+  reviewed_by_name: string | null;
+  reviewed_at: string | null;
+  review_reason: string | null;
+  last_error: string | null;
+  version_id: string | null;
+  version_number: number | null;
+}
+
+export interface UpdateEvent extends TimelineEvent {
+  time_label: string;
+}
+
+export interface UpdateRelationship extends TimelineRelationship {
+  source_event_title: string | null;
+  target_event_title: string | null;
+  source_references: Array<Record<string, unknown>>;
+}
+
+export interface UpdateObservation extends TimelineObservation {
+  event_id: string;
+}
+
+export interface UpdateDetail extends UpdateSummary {
+  blocking_update_ids: string[];
+  events: UpdateEvent[];
+  observations: UpdateObservation[];
+  relationships: UpdateRelationship[];
+  conflicts: TimelineConflict[];
+  inferences: TimelineInference[];
+  media: TimelineMedia[];
+}
+
+export interface SnapshotCounts {
+  witnesses: number;
+  events: number;
+  observations: number;
+  relationships: number;
+  conflicts: number;
+  inferences: number;
+  media: number;
+  videos: number;
+}
+
+export interface VersionSummary {
+  id: string;
+  case_id: string;
+  version_number: number;
+  source_update_id: string | null;
+  approved_by: string | null;
+  approved_by_name: string | null;
+  approved_at: string;
+  change_summary: string;
+  counts: SnapshotCounts;
+}
+
+export interface SnapshotEvent {
+  id: string;
+  title: string;
+  summary: string;
+  actors: string[];
+  objects: string[];
+  action: string | null;
+  temporal_data: Record<string, unknown>;
+  location_data: Record<string, unknown>;
+  chronology_index: number | null;
+  time_label: string;
+  timeline_update_id: string | null;
+}
+
+export interface SnapshotObservation {
+  id: string;
+  event_id: string;
+  witness_id: string;
+  witness_identifier: string;
+  testimony_id: string;
+  description: string;
+  excerpt: string;
+  certainty: string;
+  source_type: string;
+}
+
+export interface SnapshotRelationship {
+  id: string;
+  source_event_id: string;
+  target_event_id: string;
+  relationship_type: string;
+  match_class: string | null;
+  confidence: string;
+  explanation: string;
+}
+
+export interface SnapshotConflict {
+  id: string;
+  conflict_type: string;
+  description: string;
+  status: string;
+  related_event_ids: string[];
+  involved_witness_ids: string[];
+  excerpts: TimelineConflict["excerpts"];
+}
+
+export interface SnapshotInference {
+  id: string;
+  kind: string;
+  label: string;
+  description: string;
+  related_event_ids: string[];
+  supporting_observation_ids: string[];
+  assumptions: string[];
+  confidence: string;
+}
+
+export interface SnapshotMedia {
+  id: string;
+  testimony_id: string | null;
+  witness_id: string | null;
+  asset_type: string;
+  filename: string;
+  mime_type: string;
+  file_size: number;
+  presentation_approved: boolean;
+  uploaded_at: string;
+}
+
+export interface TimelineSnapshot {
+  schema_version: number;
+  case: { id: string; title: string; description: string | null };
+  witnesses: Array<{ id: string; identifier: string; display_name: string | null }>;
+  events: SnapshotEvent[];
+  observations: SnapshotObservation[];
+  relationships: SnapshotRelationship[];
+  conflicts: SnapshotConflict[];
+  inferences: SnapshotInference[];
+  media: SnapshotMedia[];
+  counts: SnapshotCounts;
+}
+
+export interface VersionDiff {
+  previous_version_number: number | null;
+  added: Record<string, string[]>;
+  counts_delta: Record<string, number>;
+}
+
+export interface VersionDetail extends VersionSummary {
+  snapshot: TimelineSnapshot;
+  diff: VersionDiff;
+}
+
+export interface ApprovalResponse {
+  update: UpdateSummary;
+  version: VersionSummary;
+}
+
+export interface RejectionResponse {
+  update: UpdateSummary;
+  recomputed_update_ids: string[];
+}
+
+export interface AuditEntry {
+  id: string;
+  action: string;
+  target_type: string;
+  target_id: string | null;
+  user_id: string | null;
+  actor_name: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}

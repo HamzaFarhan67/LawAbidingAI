@@ -22,7 +22,7 @@ differ, and what remains unknown.
 | 3 | Individual video generation | **complete** |
 | 4 | Event extraction, single-witness timeline | **complete** |
 | 5 | Multi-witness correlation and conflicts | **complete** |
-| 6 | Operator approval and versioning | planned |
+| 6 | Operator approval and versioning | **complete** |
 | 7 | UI polish, roles, presentation view | planned |
 | 8 | Testing, deployment, demo | in progress |
 
@@ -243,8 +243,15 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
   temporal label, excerpt, certainty and witness source
 - Combined and individual-witness timeline views with witness lanes, chronological
   ordering, event cards, source excerpts, media links and a detail panel
-- Operator-only proposed-event preview; viewers see approved rows only (approval arrives
-  in Phase 6)
+- Operator-only proposed-event preview; viewers see approved rows only
+- Review queue and update review: summary first, details on demand, approve or reject with
+  a required reason; duplicate approval, pending upstream updates and missing correlation
+  return clear 409s
+- Approval in one transaction: staged rows become approved, a numbered timeline version is
+  created with a snapshot, and audit entries are written; failures roll back and can be
+  retried
+- Version history with read-only snapshots (V1 stays readable after V2) and an operator audit
+  API
 - Multi-witness correlation with six structured signals, strong/possible/ambiguous/no-match
   classifications and deterministic guardrails
 - Conflict detection with both witness excerpts, corroboration classification and reversible
@@ -268,11 +275,15 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
 6. Open **POV Studio**, choose **Generate video**, and watch the labelled illustrative clip.
 7. Choose **Extract events**, then **Correlate events**. Open the **Timeline** to inspect
    proposed links and conflicts, then **Compare witnesses** to read the accounts side by side.
-8. Repeat for `W002`: add a testimony, analyse, answer the single scene question (which person
-   pushed the other), build the scene, generate a video, extract events, and correlate.
-9. Sign out and sign in as the viewer: processing controls are hidden, and the timeline shows no
-   proposed events. Analysis, clarifications, scene specifications and generated clips remain
-   readable.
+8. Open **Review**, open W001's update and choose **Approve update**. This creates V1.
+9. Repeat for `W002`: add a testimony, analyse, answer the single scene question (which person
+   pushed the other), build the scene, generate a video, extract events, and correlate. Approve
+   W002's update to create V2. The timeline now shows corroborated events and the punch/push
+   and north/east differences.
+10. Open **History** to compare V1 and V2.
+11. Sign out and sign in as the viewer: processing and review controls are hidden. The viewer
+    sees the approved timeline, version history, analysis, clarifications, scene
+    specifications and generated clips.
 
 ## Roadmap
 

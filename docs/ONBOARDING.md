@@ -38,11 +38,11 @@ Generated videos are labelled illustrative visualisations of one witness's accou
 | 3 | Individual video generation | complete |
 | 4 | Event extraction, single-witness timeline | complete |
 | 5 | Multi-witness correlation, conflicts, comparison | complete |
-| 6 | Operator approval, versioning, audit UI | not started |
+| 6 | Operator approval, versioning, audit | complete |
 | 7 | UI polish, roles, presentation view | not started |
 | 8 | Full test/deploy/demo pass | in progress |
 
-The backend has 66 passing tests. The frontend builds and type-checks.
+The backend has 79 passing tests. The frontend builds and type-checks.
 
 ## The 30-minute catch-up
 
@@ -95,8 +95,12 @@ six wedding witnesses, audio, reference images and expected results.
 5. Open the full **Analysis** and **Scene specification** pages to inspect structured detail.
 6. Open **POV Studio**, generate the video, and watch the labelled clip.
 7. Choose **Extract events**, then **Correlate events**.
-8. Open the **Timeline** to inspect proposed links and conflicts, then **Compare witnesses**.
-9. Repeat for `W002`, then sign in as the viewer to see the read-only experience.
+8. Open **Review**, open W001's update, read the summary and **Review details**, then
+   **Approve update**. This creates version V1.
+9. Repeat for `W002` and approve it as V2. Open the **Timeline** to see linked events and
+   conflicts, **Compare witnesses**, and **History** to open V1 and V2.
+10. Sign in as the viewer to see the read-only experience: the approved timeline and history,
+    with no review controls.
 
 ## The mental model
 
@@ -117,7 +121,8 @@ Case
 
 The **observation** is the key join: it connects one witness's description and excerpt to an
 event. A single event can hold observations from multiple witnesses. Nothing becomes part of
-the approved timeline until Phase 6 adds operator approval.
+the approved timeline until an operator approves the update that proposed it. Each approval
+creates a numbered, read-only `TimelineVersion` snapshot.
 
 ## Repository map
 
@@ -157,7 +162,9 @@ AGENTS.md           contributor rules
 | Understand a status stuck in the UI | `docs/ARCHITECTURE.md` → status machines |
 | Understand proposed vs approved | `docs/ARCHITECTURE.md` → timeline staging |
 | Work on Phase 5 (maintenance) | `.kiro/specs/05-event-extraction-correlation/requirements.md` |
-| Work on Phase 6 | `.kiro/specs/07-approval-versioning/spec.md` |
+| Work on approval/versioning | `.kiro/specs/07-approval-versioning/requirements.md`, `design.md` |
+| Approval transaction | `backend/app/services/approval_service.py` |
+| Version snapshots | `backend/app/services/timeline_version_service.py` |
 | Change visual design | `DESIGN.md` first |
 
 ## Glossary
@@ -174,7 +181,9 @@ AGENTS.md           contributor rules
 | **POV Studio** | The frontend name for the individual witness video screen |
 | **Timeline update** | A batch of proposed timeline rows awaiting review |
 | **Proposed** | Visible to operators, not part of the approved timeline |
-| **Approved** | Accepted timeline material (approval flow is Phase 6) |
+| **Approved** | Timeline material an operator accepted; part of a version |
+| **Timeline version** | Numbered read-only snapshot created by each approval (V1, V2, …) |
+| **Upstream update** | Another witness's pending update a correlation link depends on; it must be decided first |
 | **Source type** | Where a detail came from: testimony, clarification, image, correction, AI |
 | **Certainty** | `explicit`, `corroborated`, `inferred`, `uncertain`, `unknown` |
 | **Scenario key** | Demo-only selector that chooses deterministic mock fixtures |
@@ -207,10 +216,11 @@ uv run alembic upgrade head
 
 1. **Mock mode is the default.** `PROVIDER_MODE=mock` forces all providers to mocks even if
    individual provider settings say otherwise. Tests always force mock mode.
-2. **Proposed events are not approved events.** Viewers see an empty timeline until Phase 6
-   exists. Operators can request `include_proposed=true`.
-3. **Strong matches are reversible display links.** Correlation does not physically merge event
-   rows; Phase 6 decides whether approval applies the merge.
+2. **Proposed events are not approved events.** Viewers see only approved rows. Operators can
+   request `include_proposed=true`. Approve updates in the order witnesses were correlated;
+   a link to a still-pending update blocks approval with `upstream_update_pending`.
+3. **Strong matches are reversible display links.** Neither correlation nor approval
+   physically merges event rows; the read models merge them for display.
 3. **`scenario_key` is not evidence.** It only selects mock fixtures. Never display it as a
    factual attribute.
 4. **The original transcript is immutable.** Corrections append a new `transcript_version`;
