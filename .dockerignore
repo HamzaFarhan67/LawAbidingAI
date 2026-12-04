@@ -5,6 +5,11 @@ docs
 case-files
 frontend
 scripts
+node_modules
+.neon
+neon.ts
+package.json
+package-lock.json
 **/__pycache__
 **/*.pyc
 **/var
