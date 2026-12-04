@@ -127,6 +127,8 @@ Snapshot: **4 December 2026**. This describes the code currently in the reposito
 - POV Studio shows an operator-only presentation toggle for the current clip.
 - The timeline header links to presentation mode for operators and viewers alike.
 - Viewer access remains read-only; every mutation is enforced by the backend.
+- The shell carries a global notice that the tool organises accounts and does not determine
+  what happened. The timeline detail panel is a labelled dialog and closes on Escape.
 
 ### Phase 8 delivery
 

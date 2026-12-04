@@ -181,6 +181,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
+      <div className="border-b border-linen/70 bg-surface-container-low/50">
+        <p className="mx-auto max-w-7xl px-6 py-1.5 text-center text-[11px] leading-5 text-saddle">
+          This workspace organises witness accounts. It does not determine what happened.
+        </p>
+      </div>
+
       <main className="flex flex-1 flex-col">{children}</main>
 
       <footer className="mt-12 w-full border-t border-linen/80 bg-[#F4EDE2]/50 py-6 text-center text-xs text-saddle/80">

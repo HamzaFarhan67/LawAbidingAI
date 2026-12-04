@@ -435,6 +435,15 @@ export default function TimelinePage() {
   }, [caseId, session, caseItem, isOperator]);
 
   useEffect(() => {
+    if (!selectedEventId) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setSelectedEventId(null);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedEventId]);
+
+  useEffect(() => {
     if (!session || !caseItem) return;
     let active = true;
     Promise.resolve()
@@ -991,7 +1000,12 @@ export default function TimelinePage() {
             onClick={() => setSelectedEventId(null)}
             className="fixed inset-0 bg-espresso/30"
           />
-          <aside className="relative z-10 h-full w-full max-w-md overflow-y-auto bg-parchment p-4 shadow-2xl">
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Event details"
+            className="relative z-10 h-full w-full max-w-md overflow-y-auto bg-parchment p-4 shadow-2xl"
+          >
             <EventDetailPanel
               caseId={caseId}
               group={selectedGroup}
