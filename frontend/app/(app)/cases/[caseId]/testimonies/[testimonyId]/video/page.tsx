@@ -591,18 +591,18 @@ export default function PovStudioPage() {
                       value={durationChoice}
                       onChange={(event) => setDurationChoice(event.target.value)}
                     >
-                      <option value="auto">Auto — workspace default (8s)</option>
-                      <option value="4">4 seconds</option>
-                      <option value="6">6 seconds</option>
-                      <option value="8">8 seconds</option>
+                      <option value="auto">Auto — 20 seconds</option>
+                      <option value="15">15 seconds</option>
+                      <option value="20">20 seconds</option>
+                      <option value="30">30 seconds</option>
                     </select>
                     <span className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-secondary">
                       expand_more
                     </span>
                   </div>
                   <p className="text-[11px] leading-4 text-secondary">
-                    The live HeyGen model supports 4, 6 and 8-second clips. Auto uses the
-                    workspace default of 8 seconds.
+                    Longer clips give the viewer more context. The configured video model
+                    supports 15–30-second scenes; Auto uses 20 seconds.
                   </p>
                 </div>
 

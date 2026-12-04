@@ -149,12 +149,12 @@ LLM_PROVIDER=mock
 SPEECH_PROVIDER=mock
 
 VIDEO_PROVIDER=openrouter
-VIDEO_MODEL=heygen/heygen-video-1
+VIDEO_MODEL=bytedance/seedance-2.5-flash
 
 OPENROUTER_API_KEY=...
 OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
-OPENROUTER_VIDEO_DURATION=8
-OPENROUTER_VIDEO_RESOLUTION=480p
+OPENROUTER_VIDEO_DURATION=20
+OPENROUTER_VIDEO_RESOLUTION=720p
 OPENROUTER_VIDEO_ASPECT_RATIO=16:9
 OPENROUTER_VIDEO_GENERATE_AUDIO=false
 ```
@@ -172,11 +172,11 @@ Notes:
   blocked for free-tier keys even through a multimodal chat fallback, so the optional
   `SPEECH_FALLBACK_MODEL` only helps when audio access exists but the dedicated STT model
   fails. Video generation likewise returns `402` until credits are added.
-- `heygen/heygen-video-1` is a low-cost general text-to-video model. At 480p it is about
-  $0.02 per second (roughly $0.12 for a six-second clip) at current list prices. This model
-  supports 4, 6 and 8-second clips; the demo uses 8 seconds. Verify live pricing before a
-  demo. `tbc/mischief-1` is cheaper but image-only and limited to 3/5s;
-  `google/veo-3.1-lite` is a higher-quality option at about $0.03/s for 720p without audio.
+- `bytedance/seedance-2.5-flash` supports 4–30-second clips at 480p/720p. The demo uses
+  **20 seconds at 720p** so the viewer can see the setting, the action and the immediate
+  aftermath. Longer clips cost more; check your OpenRouter key limit before a run.
+- `google/veo-3.1-lite` supports 4, 6 and 8 seconds at 720p/1080p and is a lower-cost fallback
+  for short clips. `heygen/heygen-video-1` is also available for short 480p clips.
 - If you want to test the rest of the workflow without buying credits, set
   `SPEECH_PROVIDER=mock` and `VIDEO_PROVIDER=mock` while keeping the LLM and vision
   providers live.
@@ -276,7 +276,7 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
   label, and excerpt or explanation
 - Individual illustrative MP4 generation through a mock FFmpeg provider: storyboard
   cards or up to three reference images, slow zoom, crossfades, burned-in caption,
-  1280×720 H.264 output (the live HeyGen path is 480p)
+  1280×720 H.264 output (the live Seedance path is 720p)
 - Async generation with active-job deduplication, attempt cap, retry, and version-linked
   output assets that never overwrite previous clips
 - Event extraction into proposed timeline rows with actors, objects, action, location,

@@ -35,6 +35,11 @@ def _prompt(request: VideoRequest) -> str:
     uncertainties = _join(request.uncertainties, "No specific uncertainties were listed.")
     dialogue = _join(request.dialogue, "No spoken dialogue was described.")
     notes = _join(request.notes, "None.")
+    try:
+        duration = int(request.parameters.get("duration_seconds", 20))
+    except (TypeError, ValueError):
+        duration = 20
+    duration = max(1, min(30, duration))
     reference = (
         "A first-frame reference image is supplied for environment and geography only. "
         "Do not treat it as footage of the event, as proof, or as a source for people's "
@@ -43,17 +48,32 @@ def _prompt(request: VideoRequest) -> str:
         else "No reference image is supplied."
     )
     return (
-        "Create a short, neutral, observational-style illustrative visualisation of one "
-        "witness's account. This is not actual footage, a reconstruction, or evidence of "
-        "what happened. "
+        "Create a continuous, neutral, observational-style illustrative visualisation of one "
+        "witness's account, approximately "
+        f"{duration} seconds long. This is not actual footage, a reconstruction, or evidence "
+        "of what happened. Build a coherent mini-scene, not a slideshow, storyboard, montage "
+        "of still cards, or sequence of captions. Do not use static cards or freeze frames. "
+        "Establishing context: open with a short establishing view from the witness's position "
+        "that shows the setting, room layout, important objects and the relative positions of "
+        "the people, so a viewer can understand where the event happens. Then follow the "
+        "described actions in chronological order, giving each action enough screen time to be "
+        "understood. End on the last thing the witness saw, with a brief hold on the immediate "
+        "aftermath. Use smooth, motivated camera movement and at most two or three simple cuts; "
+        "do not rush the sequence. "
         "Camera: first-person point of view from the witness's eyes, at the witness's eye "
         "height and position, looking where the witness looked. Do not show the witness; "
         "the witness's hands or forearms may appear only when the account describes their "
         "own actions. Do not use a third-person, omniscient, or cinematic observer camera. "
+        "Keep the camera at the witness's physical position for the entire clip. Do not move "
+        "the camera through walls, doors, windows, vehicles or shelving. If the witness looked "
+        "through glass, keep the glass between the camera and the interior and do not place "
+        "the camera inside. "
         "Use restrained documentary framing, natural lighting, and consistent location and "
         "geography. Avoid dramatic effects, stylised animation, slow motion, camera "
         "tricks, and identifiable real people. "
-        "Use generic, neutral people and objects when details were not described. "
+        "Keep the same people, clothing, objects and room layout throughout the clip; nothing "
+        "may change or disappear between shots. Use generic, neutral people and objects when "
+        "details were not described. "
         "Do not invent faces, clothing, vehicle plates, exact clock times, or new actions. "
         "Do not render text, subtitles, captions, logos, watermarks, timestamps, or "
         "on-screen titles; captions are added in post-production. Keep the lower third of "

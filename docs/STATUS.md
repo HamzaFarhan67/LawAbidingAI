@@ -224,8 +224,8 @@ The project is demo-ready offline with mock providers:
 - `case-files/` provides a six-witness wedding case for a richer demo.
 - The full flow runs: extract and correlate W001 → approve V1 → extract and correlate W002
   → approve V2 → open V1 and V2 in History.
-- For a live HeyGen clip, set `VIDEO_PROVIDER=openrouter`, `VIDEO_MODEL=heygen/heygen-video-1`
-  and `OPENROUTER_VIDEO_DURATION=8` (the model supports 4, 6 and 8 seconds at 480p). Restart
-  the backend after changing `.env`.
+- For a live 20-second clip, set `VIDEO_PROVIDER=openrouter`,
+  `VIDEO_MODEL=bytedance/seedance-2.5-flash`, `OPENROUTER_VIDEO_DURATION=20` and
+  `OPENROUTER_VIDEO_RESOLUTION=720p`. Restart the backend after changing `.env`.
 - `python scripts/demo_smoke.py` verifies health, sign-in, case access and presentation mode
   without writing data.
