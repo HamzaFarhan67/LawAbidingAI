@@ -15,7 +15,7 @@ Guidance for AI agents and contributors working in this repository.
 
 ## Project
 
-LawAbidingAI / Mason & Cole LLP. An AI-assisted multi-witness case visualisation platform:
+Evince (repository: LawAbidingAI). An AI-assisted multi-witness case visualisation platform:
 testimonies → transcription/analysis/clarification → witness-specific illustrative video →
 shared, versioned, chronological case timeline. The product organises accounts; it never
 decides what happened. Preserve uncertainty, provenance and operator approval.

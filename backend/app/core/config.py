@@ -17,7 +17,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "LawAbidingAI"
+    app_name: str = "Evince"
     app_env: str = "development"
     api_prefix: str = "/api"
     version: str = "0.1.0"
@@ -47,7 +47,7 @@ class Settings(BaseSettings):
 
     openrouter_api_key: str = ""
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
-    openrouter_app_title: str = "LawAbidingAI"
+    openrouter_app_title: str = "Evince"
     openrouter_http_referer: str = ""
     openrouter_timeout_seconds: int = Field(default=180, ge=10, le=600)
     openrouter_video_poll_seconds: int = Field(default=10, ge=2, le=60)

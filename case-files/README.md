@@ -1,6 +1,6 @@
 # Case files — For Better, For Worse
 
-A fictional, copy-paste test case for LawAbidingAI. The material is adapted from the
+A fictional, copy-paste test case for Evince. The material is adapted from the
 murder-mystery game **For Better, For Worse — A Murder Case in Three Envelopes**. All names,
 places, companies and documents are fictional.
 

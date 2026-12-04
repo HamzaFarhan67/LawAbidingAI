@@ -1,3 +1,3 @@
-"""LawAbidingAI backend application package."""
+"""Evince backend application package."""
 
 __version__ = "0.1.0"

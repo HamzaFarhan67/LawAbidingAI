@@ -1,10 +1,10 @@
-# Onboarding — LawAbidingAI
+# Onboarding — Evince
 
 This is the fastest path from "new to the repo" to "can make a safe change".
 
 ## What the project is
 
-LawAbidingAI (branded **Mason & Cole LLP** in the UI) is an AI-assisted multi-witness case
+Evince is an AI-assisted multi-witness case
 visualisation platform.
 
 A case operator collects independent witness accounts. Each account is:

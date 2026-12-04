@@ -39,7 +39,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mx-auto flex h-12 w-full max-w-6xl items-center justify-between gap-4 px-6">
             <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest">
               <span className="material-symbols-outlined text-[16px]">slideshow</span>
-              Mason &amp; Cole · Presentation view
+              Evince · Presentation view
             </span>
             <Link
               href={`/cases/${caseId}/timeline`}
@@ -115,14 +115,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="group flex items-center gap-3 focus:outline-none"
             >
               <div className="flex h-8 w-8 items-center justify-center rounded bg-oxblood font-serif text-lg font-bold text-parchment shadow-sm">
-                M
+                E
               </div>
               <div className="leading-tight">
                 <span className="font-serif text-lg font-bold tracking-wider text-espresso transition-colors group-hover:text-oxblood">
-                  MASON &amp; COLE
+                  EVINCE
                 </span>
                 <span className="-mt-1 block text-[10px] font-semibold uppercase tracking-widest text-saddle">
-                  Litigation Counsel
+                  Case Intelligence
                 </span>
               </div>
             </Link>
@@ -192,8 +192,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <footer className="mt-12 w-full border-t border-linen/80 bg-[#F4EDE2]/50 py-6 text-center text-xs text-saddle/80">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 sm:flex-row">
           <p>
-            © 2024 Mason &amp; Cole LLP. Confidential Work Product. All Rights
-            Reserved.
+            © 2024 Evince. Confidential Work Product. All Rights Reserved.
           </p>
           <div className="flex items-center gap-4 text-[11px]">
             <span>Security Policy</span>

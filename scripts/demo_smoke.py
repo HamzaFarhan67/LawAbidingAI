@@ -1,4 +1,4 @@
-"""Non-destructive demo smoke test for a running LawAbidingAI deployment.
+"""Non-destructive demo smoke test for a running Evince deployment.
 
 Checks the public surface a reviewer touches: health, sign-in, case access,
 witnesses, testimonies and the presentation-filtered timeline.
@@ -178,7 +178,7 @@ def main() -> int:
         version_label = f"V{version['number']}" if isinstance(version, dict) else "not approved"
         return f"{len(groups)} approved events, {len(media)} cleared clips, {version_label}"
 
-    print(f"LawAbidingAI demo smoke test -> {base_url}\n")
+    print(f"Evince demo smoke test -> {base_url}\n")
     check("Health", health)
     check("Sign in", sign_in)
     check("Case access", cases)

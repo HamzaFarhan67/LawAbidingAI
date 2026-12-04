@@ -55,7 +55,7 @@ the Next 16 production build.
 
 - checks `useSession()` and redirects to `/login` when there is no session,
 - extracts `caseId` from the path,
-- renders the Mason & Cole top bar and case-scoped navigation
+- renders the Evince top bar and case-scoped navigation
   (Case Files, Witnesses, Testimonies, POV Studio, Timeline),
 - shows the signed-in user, role and sign-out,
 - renders the shared footer.

@@ -1,7 +1,7 @@
 # Solution notes — SPOILERS
 
 This file is for the human tester. It is not app output, not a finding of fact, and not
-material to paste into LawAbidingAI. The app must keep every account separate and must not
+material to paste into Evince. The app must keep every account separate and must not
 declare a solution.
 
 ## Answer key

@@ -1,8 +1,8 @@
-# LawAbidingAI
+# Evince
 
 **Multi-witness case visualisation and chronological timeline.**
 
-LawAbidingAI turns independent witness testimonies into source-linked, witness-specific
+Evince turns independent witness testimonies into source-linked, witness-specific
 illustrative videos and organises them on one shared, versioned case timeline. It does not
 decide what happened. It preserves who described what, where accounts agree, where they
 differ, and what remains unknown.

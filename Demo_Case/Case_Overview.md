@@ -1,7 +1,7 @@
 # Case Overview — The Harbour Lane Service Station Robbery
 
 > **Fictional test data.** Every person, place, business, vehicle and event in this pack is
-> invented. The case is for exercising the LawAbidingAI workflow only. It is not based on a
+> invented. The case is for exercising the Evince workflow only. It is not based on a
 > real incident and must not be presented as a real record.
 
 | Field | Value |

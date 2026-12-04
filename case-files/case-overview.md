@@ -56,7 +56,7 @@ The victim is **Jonas Lind, 34**, who ran the property firm Lind Fastighetsutvec
 
 ## The six test witnesses
 
-The case has many documents. For LawAbidingAI, six accounts are modelled as witness
+The case has many documents. For Evince, six accounts are modelled as witness
 testimonies. Each has its own scenario fixture and clarification question.
 
 | ID | Display name | Vantage point | Account highlights | Source documents |

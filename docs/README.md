@@ -1,6 +1,6 @@
 # Documentation
 
-This directory is the working documentation for LawAbidingAI. It describes the code that
+This directory is the working documentation for Evince. It describes the code that
 exists today, not the full product vision.
 
 ## Start here

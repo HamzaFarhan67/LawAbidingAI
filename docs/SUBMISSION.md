@@ -1,6 +1,6 @@
 # Submission Checklist
 
-Use this before submitting or presenting LawAbidingAI.
+Use this before submitting or presenting Evince.
 
 ## 1. Repository readiness
 

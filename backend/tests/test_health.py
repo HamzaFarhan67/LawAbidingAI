@@ -9,7 +9,7 @@ def test_root_returns_service_metadata() -> None:
     response = client.get("/")
     assert response.status_code == 200
     body = response.json()
-    assert body["service"] == "LawAbidingAI"
+    assert body["service"] == "Evince"
     assert body["health"] == "/api/health"
 
 

@@ -1,4 +1,4 @@
-# Design System — Heritage Juridique (Mason & Cole LLP)
+# Design System — Heritage Juridique (Evince)
 
 This is the implemented UI system for the authenticated workspace. It was ported from the
 Google Stitch "visual moodboard" export (`heritage_juridique` / `case_intelligence`) and the
@@ -88,7 +88,7 @@ the standard Tailwind scale.
 
 `AppShell` wraps every authenticated route:
 
-- Sticky top bar (64px, `#F4EDE2`): Mason & Cole brand, pill navigation
+- Sticky top bar (64px, `#F4EDE2`): Evince brand, pill navigation
   (Case Files · Witnesses · Testimonies · POV Studio · Timeline), Privileged tag,
   notifications, user initials/role, sign-out.
 - Active nav uses a `linen` pill with an oxblood dot; links are case-scoped when a case is open.

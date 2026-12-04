@@ -1,4 +1,4 @@
-# LawAbidingAI — frontend
+# Evince — frontend
 
 Next.js (App Router) + React + TypeScript + Tailwind CSS.
 

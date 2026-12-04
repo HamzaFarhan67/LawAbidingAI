@@ -5,8 +5,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Mason & Cole LLP — Case Intelligence",
-    template: "%s · Mason & Cole LLP",
+    default: "Evince — Case Intelligence",
+    template: "%s · Evince",
   },
   description:
     "Multi-witness case visualisation and chronological timeline for litigation counsel.",

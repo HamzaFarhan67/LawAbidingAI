@@ -5,7 +5,7 @@
 This test case is adapted from the fictional murder-mystery game **For Better, For Worse — A
 Murder Case in Three Envelopes**. The supplied PDF is a 45-page case file containing a cast
 list, a document list, a timeline worksheet, three envelopes of documents and hints. The
-material here extracts the witness accounts and the evidence needed to test LawAbidingAI.
+material here extracts the witness accounts and the evidence needed to test Evince.
 
 The game's solution file is not part of the supplied PDF. The tester's answer key in
 [`solution-notes.md`](solution-notes.md) is reconstructed from the case material and the

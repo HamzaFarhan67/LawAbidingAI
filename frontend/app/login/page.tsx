@@ -71,9 +71,9 @@ export default function LoginPage() {
             aria-hidden="true"
             className="grid h-9 w-9 place-items-center rounded-md bg-accent text-sm font-semibold text-canvas"
           >
-            V
+            E
           </span>
-          <span className="text-sm font-semibold tracking-tight">VERITY</span>
+          <span className="text-sm font-semibold tracking-tight">EVINCE</span>
         </Link>
 
         <div className="max-w-md">
@@ -100,7 +100,7 @@ export default function LoginPage() {
         <div className="w-full max-w-sm">
           <div className="lg:hidden">
             <Link href="/login" className="text-sm font-semibold tracking-tight">
-              ← VERITY
+              ← EVINCE
             </Link>
           </div>
 
