@@ -41,3 +41,4 @@ Thumbs.db
 
 # The .kiro directory is required by the hackathon and must stay tracked.
 !.kiro/
+.neon
