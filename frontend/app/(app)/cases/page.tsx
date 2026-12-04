@@ -298,15 +298,17 @@ export default function CasesPage() {
                   </div>
 
                   <div className="flex items-center justify-end gap-2.5">
-                    <Link
-                      href={`/cases/${item.id}`}
-                      className="flex items-center gap-1.5 rounded-lg border border-linen bg-linen/30 px-3 py-2 text-xs font-semibold text-saddle transition-colors hover:bg-linen/60 hover:text-espresso"
-                    >
-                      <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 4v16m8-8H4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-                      </svg>
-                      Add witness
-                    </Link>
+                    {item.role === "operator" ? (
+                      <Link
+                        href={`/cases/${item.id}`}
+                        className="flex items-center gap-1.5 rounded-lg border border-linen bg-linen/30 px-3 py-2 text-xs font-semibold text-saddle transition-colors hover:bg-linen/60 hover:text-espresso"
+                      >
+                        <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path d="M12 4v16m8-8H4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+                        </svg>
+                        Add witness
+                      </Link>
+                    ) : null}
                     <Link
                       href={`/cases/${item.id}/timeline`}
                       className="rounded-lg border border-linen bg-linen/30 px-3 py-2 text-xs font-semibold text-saddle transition-colors hover:bg-linen/60 hover:text-espresso"
