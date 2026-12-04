@@ -29,6 +29,7 @@ npm run build
 | `.../testimonies/[testimonyId]/scene` | `.../scene/page.tsx` | Full scene specification view and build action |
 | `.../testimonies/[testimonyId]/video` | `.../video/page.tsx` | POV studio, generation settings, video playback |
 | `/cases/[caseId]/timeline` | `.../timeline/page.tsx` | Combined timeline and discrepancy matrix |
+| `/cases/[caseId]/present` | `.../present/page.tsx` | Focused presentation view: approved events and cleared clips only |
 | `/cases/[caseId]/comparison` | `.../comparison/page.tsx` | Side-by-side witness comparison |
 | `/cases/[caseId]/intake` | `.../intake/page.tsx` | Legacy route; redirects to the case witness directory |
 | `/cases/[caseId]/testimonies` | `.../testimonies/page.tsx` | Redirects to the first testimony |
@@ -36,6 +37,11 @@ npm run build
 
 Authenticated routes live in the `(app)` route group. Testimony creation lives in
 `components/testimony/AddTestimonyDrawer.tsx`; reuse it instead of adding a new intake form.
+
+The presentation route bypasses the normal workspace chrome inside `AppShell`: it renders a
+minimal top bar with an exit link, so review, processing, version and operator controls are
+absent. The page fetches `/cases/{id}/timeline?presentation=true` and supports arrow keys,
+Home and End for navigation.
 
 ## Layout and session
 

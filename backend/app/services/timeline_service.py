@@ -98,10 +98,12 @@ def build_timeline(
     view: str,
     witness_ids: list[str],
     include_proposed: bool,
+    presentation: bool = False,
 ) -> TimelineResponse:
     case = access.case
     version = current_version(db, case.id)
-    preview = include_proposed and access.is_operator
+    # Presentation mode is always approved-only, even for operators.
+    preview = include_proposed and access.is_operator and not presentation
     statuses = {
         ApprovalStatus.APPROVED.value,
         *([ApprovalStatus.PROPOSED.value] if preview else []),
@@ -134,6 +136,7 @@ def build_timeline(
             case=TimelineCaseRead(id=case.id, title=case.title),
             version=version,
             proposed=False,
+            presentation=presentation,
             view=view,
             lanes=[_lane(witness) for witness in witnesses],
             groups=[],
@@ -178,6 +181,14 @@ def build_timeline(
         if testimony_ids
         else []
     )
+    if presentation:
+        # A jury-facing view exposes only clips an operator has explicitly cleared.
+        media_assets = [
+            asset
+            for asset in media_assets
+            if asset.asset_type == AssetType.GENERATED_VIDEO.value
+            and asset.presentation_approved
+        ]
     media_by_testimony: dict[str, list[MediaAsset]] = defaultdict(list)
     for asset in media_assets:
         if asset.testimony_id:
@@ -354,6 +365,7 @@ def build_timeline(
         case=TimelineCaseRead(id=case.id, title=case.title),
         version=version,
         proposed=any(group.proposed for group in groups),
+        presentation=presentation,
         view=view,
         lanes=[_lane(witness) for witness in witnesses],
         groups=groups,

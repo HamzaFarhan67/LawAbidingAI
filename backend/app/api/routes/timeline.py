@@ -19,6 +19,7 @@ def get_timeline(
     view: str = Query(default="combined"),
     witness_ids: str | None = Query(default=None),
     include_proposed: bool = Query(default=False),
+    presentation: bool = Query(default=False),
     access: CaseAccess = Depends(get_case_access),
     db: Session = Depends(get_db),
 ) -> TimelineResponse:
@@ -38,4 +39,5 @@ def get_timeline(
         view=view,
         witness_ids=parsed_witness_ids,
         include_proposed=include_proposed,
+        presentation=presentation,
     )

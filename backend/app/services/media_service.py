@@ -16,7 +16,7 @@ from app.core.enums import (
 )
 from app.core.errors import AppError
 from app.core.ids import new_id
-from app.core.permissions import TestimonyAccess
+from app.core.permissions import MediaAccess, TestimonyAccess
 from app.models.media_asset import MediaAsset
 from app.providers.storage import get_storage
 from app.schemas.media import MediaAssetRead
@@ -238,6 +238,45 @@ def upload(
             "filename": asset.filename,
             "bytes": asset.file_size,
         },
+    )
+    db.commit()
+    db.refresh(asset)
+    return to_read(asset)
+
+
+def set_presentation(
+    db: Session,
+    access: MediaAccess,
+    *,
+    approved: bool,
+) -> MediaAssetRead:
+    """Mark or unmark an illustrative video for the read-only presentation view."""
+    if not access.case_access.is_operator:
+        raise AppError(403, "operator_required", "This action requires the case operator role.")
+    asset = access.asset
+    if asset.asset_type != AssetType.GENERATED_VIDEO.value:
+        raise AppError(
+            422,
+            "not_presentable",
+            "Only generated illustrative videos can be approved for presentation.",
+            field="asset_id",
+        )
+    if asset.presentation_approved == approved:
+        return to_read(asset)
+
+    asset.presentation_approved = approved
+    audit_service.record(
+        db,
+        action=(
+            "media.presentation_approved"
+            if approved
+            else "media.presentation_unapproved"
+        ),
+        target_type="media_asset",
+        target_id=asset.id,
+        case_id=asset.case_id,
+        user_id=access.case_access.user.id,
+        metadata={"filename": asset.filename, "asset_type": asset.asset_type},
     )
     db.commit()
     db.refresh(asset)

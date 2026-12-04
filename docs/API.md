@@ -146,6 +146,7 @@ Returns the new `TranscriptVersionRead`. The original `testimony.transcript` is 
 | GET | `/testimonies/{testimony_id}/media` | case member | List media metadata |
 | GET | `/media/{asset_id}` | case member | Media metadata |
 | GET | `/media/{asset_id}/content` | case member | Authenticated file bytes |
+| PATCH | `/media/{asset_id}/presentation` | case operator | Approve or unapprove a generated video for presentation |
 
 Multipart fields:
 
@@ -165,6 +166,10 @@ Validation:
 
 `MediaAssetRead` includes a computed `content_url` (`/api/media/{id}/content`). The content
 endpoint is the only supported way to read file bytes.
+
+`PATCH /media/{asset_id}/presentation` accepts `{ "presentation_approved": true }`. Only
+`generated_video` assets are presentable (`422 not_presentable` otherwise). Viewers receive
+`403`; the decision is written to the case audit trail.
 
 ## Processing
 
@@ -406,6 +411,7 @@ Query parameters:
 | `view` | `combined`, `witness`, `compare` | `combined` | Invalid values return 422 |
 | `witness_ids` | comma-separated UUIDs | empty | Used by witness/compare views |
 | `include_proposed` | `true` / `false` | `false` | Honoured only for case operators |
+| `presentation` | `true` / `false` | `false` | Approved events only; media limited to presentation-cleared generated videos |
 
 Response (abridged):
 
@@ -414,6 +420,7 @@ Response (abridged):
   "case": { "id": "…", "title": "…" },
   "version": null,
   "proposed": true,
+  "presentation": false,
   "view": "combined",
   "lanes": [
     { "witness_id": "…", "identifier": "W001", "display_name": "Witness 1" }
@@ -594,6 +601,5 @@ are removed at any depth.
 The following are described in the product spec but have no endpoints in this build:
 
 - Partial (per-item) approval
-- Presentation approval and jury view
 - Case archive and membership management
 - Testimony/media deletion

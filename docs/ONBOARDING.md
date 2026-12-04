@@ -39,10 +39,10 @@ Generated videos are labelled illustrative visualisations of one witness's accou
 | 4 | Event extraction, single-witness timeline | complete |
 | 5 | Multi-witness correlation, conflicts, comparison | complete |
 | 6 | Operator approval, versioning, audit | complete |
-| 7 | UI polish, roles, presentation view | not started |
-| 8 | Full test/deploy/demo pass | in progress |
+| 7 | UI polish, roles, presentation view | complete |
+| 8 | Full test/deploy/demo pass | complete |
 
-The backend has 79 passing tests. The frontend builds and type-checks.
+The backend has 92 passing tests. The frontend builds, type-checks and lints cleanly.
 
 ## The 30-minute catch-up
 

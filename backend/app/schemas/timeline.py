@@ -125,6 +125,7 @@ class TimelineResponse(APIModel):
     case: TimelineCaseRead
     version: TimelineVersionRead | None = None
     proposed: bool = False
+    presentation: bool = False
     view: str
     lanes: list[TimelineLaneRead] = []
     groups: list[TimelineGroupRead] = []

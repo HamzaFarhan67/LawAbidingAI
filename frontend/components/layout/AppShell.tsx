@@ -30,6 +30,31 @@ export function AppShell({ children }: { children: ReactNode }) {
   const caseMatch = pathname.match(/^\/cases\/([^/]+)/);
   const caseId = caseMatch?.[1] ?? null;
 
+  // Presentation view is a focused, jury-facing mode: no workspace chrome,
+  // processing controls, review queue or version history.
+  if (caseId && pathname.startsWith(`/cases/${caseId}/present`)) {
+    return (
+      <div className="flex min-h-dvh flex-col bg-parchment text-espresso antialiased">
+        <div className="sticky top-0 z-50 border-b border-espresso/20 bg-espresso text-parchment">
+          <div className="mx-auto flex h-12 w-full max-w-6xl items-center justify-between gap-4 px-6">
+            <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest">
+              <span className="material-symbols-outlined text-[16px]">slideshow</span>
+              Mason &amp; Cole · Presentation view
+            </span>
+            <Link
+              href={`/cases/${caseId}/timeline`}
+              className="flex items-center gap-1 rounded-full border border-parchment/30 px-3 py-1 text-[11px] font-medium text-parchment transition-colors hover:bg-parchment/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-parchment"
+            >
+              <span className="material-symbols-outlined text-[15px]">close</span>
+              Exit presentation
+            </Link>
+          </div>
+        </div>
+        <main className="flex flex-1 flex-col">{children}</main>
+      </div>
+    );
+  }
+
   const nav = [
     { label: "Case Files", href: "/cases", active: pathname === "/cases" },
     {
@@ -54,6 +79,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       label: "Timeline",
       href: caseId ? `/cases/${caseId}/timeline` : "/cases",
       active: pathname.endsWith("/timeline"),
+    },
+    {
+      label: "Present",
+      href: caseId ? `/cases/${caseId}/present` : "/cases",
+      active: pathname.endsWith("/present"),
     },
     // Review is operator-only. The backend enforces this; hiding it avoids a dead end.
     ...(session.user.role === "operator"

@@ -1,6 +1,6 @@
 # Status, Gaps and Next Work
 
-Snapshot: **2 December 2026**. This describes the code currently in the repository.
+Snapshot: **4 December 2026**. This describes the code currently in the repository.
 
 ## Phase status
 
@@ -11,10 +11,10 @@ Snapshot: **2 December 2026**. This describes the code currently in the reposito
 | 2 | Transcription, analysis, clarification, scene spec | complete |
 | 3 | Individual video generation | complete |
 | 4 | Event extraction, single-witness timeline | complete |
-| 5 | Multi-witness correlation, conflicts, comparison | **complete** |
-| 6 | Operator approval, versioning, audit | **complete** |
-| 7 | UI polish, roles, presentation view | not started |
-| 8 | Testing, deployment, demo | in progress |
+| 5 | Multi-witness correlation, conflicts, comparison | complete |
+| 6 | Operator approval, versioning, audit | complete |
+| 7 | UI polish, roles, presentation view | **complete** |
+| 8 | Testing, deployment, demo | **complete** |
 
 ## What is built
 
@@ -112,15 +112,39 @@ Snapshot: **2 December 2026**. This describes the code currently in the reposito
   "Review details" → approve/reject), version list, read-only version snapshot, version line
   on the timeline header.
 
+### Phase 7 presentation and roles
+
+- `PATCH /api/media/{asset_id}/presentation` lets a case operator approve or unapprove a
+  generated illustrative clip. Only `generated_video` assets are presentable; decisions are
+  audited.
+- `GET /api/cases/{case_id}/timeline?presentation=true` returns approved events only and
+  limits media to presentation-approved generated videos. The flag overrides
+  `include_proposed`, so operators cannot leak drafts into presentation.
+- `/cases/[caseId]/present` is a focused, jury-facing view: one event at a time, attributed
+  witness excerpts, approved clips, keyboard navigation (arrows, Home/End) and neutral
+  uncertainty/discrepancy badges. The shell hides review, processing, versions and operator
+  actions in this mode.
+- POV Studio shows an operator-only presentation toggle for the current clip.
+- The timeline header links to presentation mode for operators and viewers alike.
+- Viewer access remains read-only; every mutation is enforced by the backend.
+
+### Phase 8 delivery
+
+- GitHub Actions CI: backend `ruff` + `pytest`; frontend `typecheck`, `lint` and `build`.
+- Backend and frontend Dockerfiles plus a full-stack `docker-compose.yml`
+  (Postgres, migrations on start, media volume, health checks).
+- `scripts/demo_smoke.py`: non-destructive end-to-end smoke check against a running API.
+- Submission checklist in [`SUBMISSION.md`](SUBMISSION.md).
+
 ## Verification status
 
 | Check | Result |
 |---|---|
-| `uv run pytest` | 79 passed |
-| `uv run pytest tests/test_phase6.py -q` | 13 passed |
+| `uv run pytest` | 92 passed |
+| `uv run pytest tests/test_phase7.py -q` | 4 passed |
 | `uv run ruff check app tests` | clean |
 | `npm run typecheck` | clean |
-| `npm run build` | passes, 19 routes |
+| `npm run build` | passes |
 | `npm run lint` | 0 errors, 3 expected font warnings |
 
 ## Known gaps
@@ -135,8 +159,8 @@ Snapshot: **2 December 2026**. This describes the code currently in the reposito
 - Approval does not recompute `chronology_index`; ordering stays the witness-described
   sequence.
 - There is no audit UI yet; the audit API is operator-only.
-- **Phase 7 is absent.** No jury/presentation view and no endpoint to toggle
-  `media_assets.presentation_approved`.
+- Presentation mode shows approved events only, but the operator toggle in POV Studio is
+  exposed for the current clip; earlier clips are approved through the API or by regenerating.
 - Judge/lawyer/jury roles are defined but behave as viewer; only operator/viewer are seeded.
 - `/login` is outside the authenticated shell.
 
@@ -174,34 +198,32 @@ Snapshot: **2 December 2026**. This describes the code currently in the reposito
 ### Security and operations
 
 - JWT is stored in `localStorage`; no refresh tokens or httpOnly cookies.
-- No deployment manifests beyond `docker-compose.yml` for PostgreSQL.
-- No CI pipeline or dependency audit automation.
+- Docker Compose is the reference deployment, not a hardened production platform. It uses
+  a local media volume and a single Uvicorn process.
+- CI covers tests, lint and build, but there is no dependency-audit automation or image
+  scanning.
 
-## Next work
+## Future work
 
-### Phase 7 — Presentation and polish
-
-1. Presentation-approved media toggle.
-2. Jury/presentation view.
-3. Role-specific navigation and empty states.
-4. Error/loading/empty-state audit.
-5. Responsive and accessibility pass.
-
-### Phase 8 — Delivery
-
-1. CI: backend tests + frontend typecheck/build.
-2. Deployment configuration.
-3. Demo smoke script and three-minute flow.
-4. Security review.
-5. Submission checklist.
+1. Per-item approval rather than all-or-nothing updates.
+2. A queued worker for correlation recompute and video polling.
+3. S3 storage, database backups and retention policy.
+4. Audit UI and membership management.
+5. Client-side component tests and accessibility automation.
+6. Judge/lawyer/jury accounts with narrower case grants.
 
 ## Demo readiness
 
 The project is demo-ready offline with mock providers:
 
-- FFmpeg is required for the mock video provider.
+- FFmpeg is required for the mock video provider; the backend image installs it.
 - No API key or credits are required in mock mode.
 - The seed creates the shop case with two witnesses.
 - `case-files/` provides a six-witness wedding case for a richer demo.
 - The full flow runs: extract and correlate W001 → approve V1 → extract and correlate W002
   → approve V2 → open V1 and V2 in History.
+- For a live HeyGen clip, set `VIDEO_PROVIDER=openrouter`, `VIDEO_MODEL=heygen/heygen-video-1`
+  and `OPENROUTER_VIDEO_DURATION=8` (the model supports 4, 6 and 8 seconds at 480p). Restart
+  the backend after changing `.env`.
+- `python scripts/demo_smoke.py` verifies health, sign-in, case access and presentation mode
+  without writing data.

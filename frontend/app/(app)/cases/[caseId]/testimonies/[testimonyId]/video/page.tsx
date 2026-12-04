@@ -11,6 +11,7 @@ import { useSession } from "@/lib/session";
 import type {
   CaseSummary,
   ClarificationState,
+  MediaAsset,
   SceneSpecificationRecord,
   Testimony,
   VideoGeneration,
@@ -45,6 +46,8 @@ export default function PovStudioPage() {
   const [scene, setScene] = useState<SceneSpecificationRecord | null>(null);
   const [generations, setGenerations] = useState<VideoGeneration[]>([]);
   const [clarification, setClarification] = useState<ClarificationState | null>(null);
+  const [outputAsset, setOutputAsset] = useState<MediaAsset | null>(null);
+  const [presentationBusy, setPresentationBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -95,6 +98,26 @@ export default function PovStudioPage() {
     };
   }, [load, session]);
 
+  useEffect(() => {
+    if (!session || !current?.output_asset_id) return;
+    let active = true;
+    optional(
+      apiFetch<MediaAsset>(`/media/${current.output_asset_id}`, {
+        token: session.token,
+      }),
+    )
+      .then((asset) => {
+        if (active) setOutputAsset(asset);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [current?.output_asset_id, session]);
+
+  const currentAsset =
+    outputAsset && outputAsset.id === current?.output_asset_id ? outputAsset : null;
+
   const activeStatus = current?.status;
   useEffect(() => {
     if (!activeStatus || !["queued", "running"].includes(activeStatus)) return;
@@ -119,6 +142,31 @@ export default function PovStudioPage() {
       setError(caught instanceof ApiError ? caught.message : "Could not start generation.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function togglePresentation() {
+    if (!session || !currentAsset) return;
+    setPresentationBusy(true);
+    setError(null);
+    try {
+      const updated = await apiFetch<MediaAsset>(
+        `/media/${currentAsset.id}/presentation`,
+        {
+          method: "PATCH",
+          token: session.token,
+          body: { presentation_approved: !currentAsset.presentation_approved },
+        },
+      );
+      setOutputAsset(updated);
+    } catch (caught) {
+      setError(
+        caught instanceof ApiError
+          ? caught.message
+          : "Could not update the presentation setting.",
+      );
+    } finally {
+      setPresentationBusy(false);
     }
   }
 
@@ -329,6 +377,43 @@ export default function PovStudioPage() {
                       Illustrative visualisation generated from Witness {witnessIdentifier}&apos;s
                       account. Source material is listed alongside.
                     </p>
+                    {isOperator && currentAsset ? (
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-tan bg-surface-container-low px-3 py-2">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`material-symbols-outlined text-[20px] ${
+                              currentAsset.presentation_approved
+                                ? "text-tertiary"
+                                : "text-secondary"
+                            }`}
+                          >
+                            {currentAsset.presentation_approved ? "slideshow" : "visibility_off"}
+                          </span>
+                          <div>
+                            <p className="text-xs font-semibold text-on-surface">
+                              {currentAsset.presentation_approved
+                                ? "Approved for presentation"
+                                : "Not in the presentation view"}
+                            </p>
+                            <p className="text-[11px] leading-4 text-secondary">
+                              Only approved clips appear in Present mode.
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void togglePresentation()}
+                          disabled={presentationBusy}
+                          className="rounded border border-oxblood/30 px-3 py-1.5 text-xs font-semibold text-oxblood transition-colors hover:bg-oxblood hover:text-parchment disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {presentationBusy
+                            ? "Saving…"
+                            : currentAsset.presentation_approved
+                              ? "Remove from presentation"
+                              : "Approve for presentation"}
+                        </button>
+                      </div>
+                    ) : null}
                   </div>
                 ) : current?.status === "failed" ? (
                   <div className="rounded-lg border border-oxblood/30 bg-[#FBEDEA] px-4 py-3 text-sm text-oxblood">
@@ -506,20 +591,18 @@ export default function PovStudioPage() {
                       value={durationChoice}
                       onChange={(event) => setDurationChoice(event.target.value)}
                     >
-                      <option value="auto">Auto — based on scene (max 30s)</option>
+                      <option value="auto">Auto — workspace default (8s)</option>
+                      <option value="4">4 seconds</option>
                       <option value="6">6 seconds</option>
-                      <option value="10">10 seconds</option>
-                      <option value="15">15 seconds</option>
-                      <option value="20">20 seconds</option>
-                      <option value="25">25 seconds</option>
-                      <option value="30">30 seconds (max)</option>
+                      <option value="8">8 seconds</option>
                     </select>
                     <span className="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-secondary">
                       expand_more
                     </span>
                   </div>
                   <p className="text-[11px] leading-4 text-secondary">
-                    Clips are capped at 30 seconds. Auto sizes the clip from the scene&apos;s action count.
+                    The live HeyGen model supports 4, 6 and 8-second clips. Auto uses the
+                    workspace default of 8 seconds.
                   </p>
                 </div>
 
@@ -534,7 +617,7 @@ export default function PovStudioPage() {
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <dt className="text-secondary">Resolution</dt>
-                      <dd className="text-right text-on-surface">1280 × 720 · 16:9</dd>
+                      <dd className="text-right text-on-surface">Provider default · 16:9</dd>
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <dt className="text-secondary">Audio</dt>

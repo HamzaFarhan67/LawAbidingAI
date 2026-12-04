@@ -8,6 +8,12 @@ from pydantic import computed_field
 from app.schemas.common import APIModel
 
 
+class PresentationUpdate(APIModel):
+    """Operator decision to include or exclude a video from the presentation view."""
+
+    presentation_approved: bool
+
+
 class MediaAssetRead(APIModel):
     id: str
     case_id: str

@@ -1,0 +1,16 @@
+.git
+.github
+.kiro
+docs
+case-files
+frontend
+scripts
+**/__pycache__
+**/*.pyc
+**/var
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+.env
+.env.*
+!.env.example

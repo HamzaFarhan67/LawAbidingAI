@@ -13,7 +13,7 @@ from app.core.permissions import (
     get_testimony_access,
 )
 from app.db.session import get_db
-from app.schemas.media import MediaAssetRead
+from app.schemas.media import MediaAssetRead, PresentationUpdate
 from app.services import media_service
 
 router = APIRouter(tags=["media"])
@@ -59,6 +59,20 @@ def get_media(
     access: MediaAccess = Depends(get_media_access),
 ) -> MediaAssetRead:
     return media_service.to_read(access.asset)
+
+
+@router.patch("/media/{asset_id}/presentation", response_model=MediaAssetRead)
+def update_presentation(
+    payload: PresentationUpdate,
+    access: MediaAccess = Depends(get_media_access),
+    db: Session = Depends(get_db),
+) -> MediaAssetRead:
+    """Operator-only: include or exclude this clip from the presentation view."""
+    return media_service.set_presentation(
+        db,
+        access,
+        approved=payload.presentation_approved,
+    )
 
 
 @router.get("/media/{asset_id}/content")

@@ -23,8 +23,8 @@ differ, and what remains unknown.
 | 4 | Event extraction, single-witness timeline | **complete** |
 | 5 | Multi-witness correlation and conflicts | **complete** |
 | 6 | Operator approval and versioning | **complete** |
-| 7 | UI polish, roles, presentation view | planned |
-| 8 | Testing, deployment, demo | in progress |
+| 7 | UI polish, roles, presentation view | **complete** |
+| 8 | Testing, deployment, demo | **complete** |
 
 ## Documentation
 
@@ -36,6 +36,7 @@ New contributors start with [`docs/ONBOARDING.md`](docs/ONBOARDING.md). The rest
 - [`docs/FRONTEND.md`](docs/FRONTEND.md) — routes, components, design patterns
 - [`docs/API.md`](docs/API.md) — endpoint reference
 - [`docs/STATUS.md`](docs/STATUS.md) — implemented features, gaps and next work
+- [`docs/SUBMISSION.md`](docs/SUBMISSION.md) — pre-submission checklist and demo flow
 
 ## Stack
 
@@ -152,7 +153,7 @@ VIDEO_MODEL=heygen/heygen-video-1
 
 OPENROUTER_API_KEY=...
 OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
-OPENROUTER_VIDEO_DURATION=15
+OPENROUTER_VIDEO_DURATION=8
 OPENROUTER_VIDEO_RESOLUTION=480p
 OPENROUTER_VIDEO_ASPECT_RATIO=16:9
 OPENROUTER_VIDEO_GENERATE_AUDIO=false
@@ -172,8 +173,9 @@ Notes:
   `SPEECH_FALLBACK_MODEL` only helps when audio access exists but the dedicated STT model
   fails. Video generation likewise returns `402` until credits are added.
 - `heygen/heygen-video-1` is a low-cost general text-to-video model. At 480p it is about
-  $0.02 per second (roughly $0.12 for a six-second clip) at current list prices. Verify live
-  pricing before a demo. `tbc/mischief-1` is cheaper but image-only and limited to 3/5s;
+  $0.02 per second (roughly $0.12 for a six-second clip) at current list prices. This model
+  supports 4, 6 and 8-second clips; the demo uses 8 seconds. Verify live pricing before a
+  demo. `tbc/mischief-1` is cheaper but image-only and limited to 3/5s;
   `google/veo-3.1-lite` is a higher-quality option at about $0.03/s for 720p without audio.
 - If you want to test the rest of the workflow without buying credits, set
   `SPEECH_PROVIDER=mock` and `VIDEO_PROVIDER=mock` while keeping the LLM and vision
@@ -200,6 +202,40 @@ npm run build
 npm run lint
 npm run typecheck
 ```
+
+### Demo smoke test
+
+With the backend running and seeded:
+
+```powershell
+cd backend
+uv run python ../scripts/demo_smoke.py --case-title "Shop Forecourt"
+```
+
+It checks health, sign-in, case access, witnesses, testimonies and the presentation-filtered
+timeline without writing data. Exit code `0` means the surface a reviewer touches is healthy.
+
+## Deployment
+
+`docker-compose.yml` runs PostgreSQL, the migrated FastAPI backend and the Next.js frontend:
+
+```powershell
+copy .env.example .env
+# set SECRET_KEY to a long random value
+docker compose up --build
+```
+
+- App: <http://localhost:3000>
+- API health: <http://localhost:8000/api/health>
+- Media persists in the `backend_media` volume; migrations run before Uvicorn starts.
+- `NEXT_PUBLIC_API_BASE_URL` is inlined when the frontend image is built, so it must be an
+  origin the browser can reach (the default `http://localhost:8000/api` works when ports are
+  published locally).
+- CI runs the backend test/lint suite and the frontend typecheck/lint/build on every push and
+  pull request to `main` (`.github/workflows/ci.yml`).
+
+This Compose file is a reference deployment, not a hardened court-production platform: it uses
+a single Uvicorn process, local disk media and JWT in `localStorage`.
 
 ## Troubleshooting
 
@@ -240,7 +276,7 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
   label, and excerpt or explanation
 - Individual illustrative MP4 generation through a mock FFmpeg provider: storyboard
   cards or up to three reference images, slow zoom, crossfades, burned-in caption,
-  up to 30-second (scene-based by default) 1280×720 H.264 output
+  1280×720 H.264 output (the live HeyGen path is 480p)
 - Async generation with active-job deduplication, attempt cap, retry, and version-linked
   output assets that never overwrite previous clips
 - Event extraction into proposed timeline rows with actors, objects, action, location,
@@ -256,6 +292,11 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
   retried
 - Version history with read-only snapshots (V1 stays readable after V2) and an operator audit
   API
+- Presentation mode: `/cases/[caseId]/present` shows approved events only and clips an
+  operator has explicitly cleared, with keyboard navigation and no review or processing
+  controls
+- Operator presentation toggle on the current generated clip; decisions are audited
+- Viewer read-only enforcement across every mutation route
 - Multi-witness correlation with six structured signals, strong/possible/ambiguous/no-match
   classifications and deterministic guardrails
 - Conflict detection with both witness excerpts, corroboration classification and reversible
@@ -266,6 +307,7 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
 - Case dashboard, witness directory, witness profile, testimony workspace, full analysis and
   scene specification pages, audio playback, processing panels
 - Idempotent demo seed
+- GitHub Actions CI, Docker deployment and a non-destructive demo smoke script
 
 ## Demo path
 
@@ -279,20 +321,24 @@ and can be interrupted. If problems persist, develop from a path outside OneDriv
 6. Open **POV Studio**, choose **Generate video**, and watch the labelled illustrative clip.
 7. Choose **Extract events**, then **Correlate events**. Open the **Timeline** to inspect
    proposed links and conflicts, then **Compare witnesses** to read the accounts side by side.
-8. Open **Review**, open W001's update and choose **Approve update**. This creates V1.
+8. Open **Review**, open W001's update and choose **Approve update**. This creates V1. In POV
+   Studio, mark the clip **Approve for presentation**.
 9. Repeat for `W002`: add a testimony, analyse, answer the single scene question (which person
    pushed the other), build the scene, generate a video, extract events, and correlate. Approve
    W002's update to create V2. The timeline now shows corroborated events and the punch/push
    and north/east differences.
 10. Open **History** to compare V1 and V2.
-11. Sign out and sign in as the viewer: processing and review controls are hidden. The viewer
-    sees the approved timeline, version history, analysis, clarifications, scene
-    specifications and generated clips.
+11. Open **Present** to show the approved chronology one event at a time. Use the arrow keys to
+    navigate. Review, processing and version controls are not shown.
+12. Sign out and sign in as the viewer: processing and review controls are hidden. The viewer
+    sees the approved timeline, presentation view, version history, analysis, clarifications,
+    scene specifications and generated clips.
 
 ## Roadmap
 
-The MVP cut line is the end of Phase 6: two witnesses, linked and conflicting events,
-individual videos, an operator-approved timeline and version history.
+The MVP is complete through Phase 8: two witnesses, linked and conflicting events, individual
+videos, an operator-approved versioned timeline, a filtered presentation view, CI and a
+reference deployment. See [`docs/STATUS.md`](docs/STATUS.md) for future work.
 
 ## Licence
 

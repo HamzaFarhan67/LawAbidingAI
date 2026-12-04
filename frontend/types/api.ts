@@ -369,6 +369,7 @@ export interface TimelineResponse {
   case: TimelineCase;
   version: TimelineVersion | null;
   proposed: boolean;
+  presentation?: boolean;
   view: string;
   lanes: TimelineLane[];
   groups: TimelineGroup[];
