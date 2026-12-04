@@ -294,7 +294,8 @@ tokens, httpOnly cookies or token rotation exist.
 - Identical files for the same testimony and asset type are deduplicated by SHA-256.
 - Reference images carry a usage role: `environment_reference`, `evidence_reference` or
   `context_reference`.
-- The S3 provider is not implemented; selecting `s3` returns `501`.
+- The S3-compatible provider supports Cloudflare R2, AWS S3 and MinIO. Buckets stay private;
+  media is served only through the authenticated API.
 
 ## Idempotency and cost control
 
@@ -315,7 +316,6 @@ tokens, httpOnly cookies or token rotation exist.
 - `TimelineVersionRead` exists in the API schema, but there is no version table or endpoint.
 - `PROPOSE_UPDATE` is an enum value without a worker branch.
 - `VISION_PROVIDER` is not wired to the factory.
-- S3 storage is not implemented.
 - No presentation approval endpoint or jury view.
 - No SSE/WebSocket; the frontend polls or reloads.
 - Exact timestamp ordering across witnesses is not implemented.

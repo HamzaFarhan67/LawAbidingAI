@@ -447,7 +447,8 @@ def get_thing(
 - `PROPOSE_UPDATE` job type has no dispatcher branch.
 - No approval/rejection/version service.
 - No audit-log read endpoint.
-- No S3 provider.
+- S3-compatible storage is implemented in `app/providers/storage/s3.py`; set
+  `STORAGE_PROVIDER=s3` and the `S3_*` settings.
 - `VISION_PROVIDER` is not wired into a factory.
 - Cross-witness `before`/`after`/`during`/`overlaps` relationships are not generated unless a
   temporal basis exists.

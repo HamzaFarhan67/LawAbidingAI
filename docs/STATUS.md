@@ -183,7 +183,8 @@ Snapshot: **4 December 2026**. This describes the code currently in the reposito
 
 - `PROPOSE_UPDATE` remains an enum value with no worker branch.
 - `VISION_PROVIDER` is not read by the provider factory; image analysis uses `VISION_MODEL`.
-- Only local storage is implemented. Selecting `s3` returns `501`.
+- Local disk is the default; the S3-compatible provider is implemented for Cloudflare R2,
+  AWS S3 and MinIO. The hosted deployment uses Neon PostgreSQL and R2 storage.
 - No case archive endpoint, membership management or delete flows.
 - No idempotency-key handling, pagination or rate limiting.
 - Correlation failure stores the error and an audit row, but not the raw provider payload.
@@ -209,7 +210,7 @@ Snapshot: **4 December 2026**. This describes the code currently in the reposito
 
 1. Per-item approval rather than all-or-nothing updates.
 2. A queued worker for correlation recompute and video polling.
-3. S3 storage, database backups and retention policy.
+3. Database backups and retention policy.
 4. Audit UI and membership management.
 5. Client-side component tests and accessibility automation.
 6. Judge/lawyer/jury accounts with narrower case grants.
