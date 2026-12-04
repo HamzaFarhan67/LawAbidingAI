@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import shutil
+import subprocess
+import tempfile
 import time
 
 from sqlalchemy import select
@@ -40,6 +43,55 @@ from app.services import audit_service, job_service, scene_generation_service, t
 from app.services.testimony_service import effective_transcript
 
 MAX_REFERENCE_IMAGES = 3
+WEB_VIDEO_MAX_BYTES = 4_000_000
+WEB_VIDEO_CRF = 26
+
+
+def _web_optimise_video(data: bytes) -> tuple[bytes, bool]:
+    """Return a smaller H.264 MP4 for browser playback when FFmpeg is available."""
+    if len(data) <= WEB_VIDEO_MAX_BYTES:
+        return data, False
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        return data, False
+    with tempfile.TemporaryDirectory(prefix="lawabiding-web-video-") as temp_dir:
+        source = f"{temp_dir}/source.mp4"
+        target = f"{temp_dir}/web.mp4"
+        with open(source, "wb") as handle:
+            handle.write(data)
+        command = [
+            ffmpeg,
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-y",
+            "-i",
+            source,
+            "-vf",
+            "scale=1280:720:force_original_aspect_ratio=decrease",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-crf",
+            str(WEB_VIDEO_CRF),
+            "-pix_fmt",
+            "yuv420p",
+            "-an",
+            "-movflags",
+            "+faststart",
+            target,
+        ]
+        result = subprocess.run(command, capture_output=True, text=True)
+        if result.returncode != 0:
+            return data, False
+        with open(target, "rb") as handle:
+            compressed = handle.read()
+        if not compressed or len(compressed) >= len(data):
+            return data, False
+        return compressed, True
+
+
 _ACTIVE_STATUSES = {
     VideoGenerationStatus.QUEUED.value,
     VideoGenerationStatus.RUNNING.value,
@@ -346,6 +398,7 @@ def run_generation(db: Session, testimony: Testimony, job: ProcessingJob) -> Non
     subtitles_burned = subtitled is not None
     if subtitled is not None:
         data = subtitled
+    data, web_optimised = _web_optimise_video(data)
 
     key = f"cases/{testimony.case_id}/generated_video/{new_id()}.mp4"
     stored = storage.save(key, data)
@@ -372,6 +425,7 @@ def run_generation(db: Session, testimony: Testimony, job: ProcessingJob) -> Non
             "reference_images_used": len(references),
             "reference_images_ignored": max(0, len(images) - len(references)),
             "subtitles_burned": subtitles_burned,
+            "web_optimised": web_optimised,
             "illustrative": True,
         },
         uploaded_by=job.payload.get("requested_by"),
